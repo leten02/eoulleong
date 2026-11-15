@@ -1,0 +1,16 @@
+import {readFile,readdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {database} from '../server/community-db.mjs';
+const sql=await database(process.env.DATABASE_URL);
+await sql.unsafe('CREATE TABLE IF NOT EXISTS public.eoulleong_migrations(name text PRIMARY KEY,checksum text NOT NULL,applied_at timestamptz NOT NULL DEFAULT now())');
+for(const name of (await readdir('server/migrations')).filter(n=>n.endsWith('.sql')).sort()){
+ const source=await readFile('server/migrations/'+name,'utf8'),checksum=createHash('sha256').update(source).digest('hex');
+ const applied=await sql.unsafe('SELECT checksum FROM public.eoulleong_migrations WHERE name=$1',[name]);
+ if(applied.length){if(applied[0].checksum!==checksum)throw Error('Applied migration changed: '+name);console.log('Already applied '+name);continue}
+ const statements=source.split('-- migrate-breakpoint').map(s=>s.trim()).filter(Boolean);
+ // A non-interactive transaction keeps a failed migration from partially changing the schema.
+ await sql.begin(async tx=>{for(const statement of statements)await tx.unsafe(statement);await tx.unsafe('INSERT INTO public.eoulleong_migrations(name,checksum) VALUES($1,$2)',[name,checksum])});
+ console.log('Applied '+name);
+}
+
+await sql.end({timeout:5});

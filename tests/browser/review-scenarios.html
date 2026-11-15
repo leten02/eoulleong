@@ -1,0 +1,18 @@
+<!doctype html><html><body><div id="root"></div><script type="module">
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import CommunityApp from '/src/CommunityApp.tsx';
+import {LiveParticipation} from '/src/CommunityForms.tsx';
+if(!['localhost','127.0.0.1'].includes(location.hostname))throw Error('Local review fixture only');
+const mode=new URLSearchParams(location.search).get('case');
+const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',userId='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const persona={name:'리뷰이웃',avatar:'grape',accessory:'wave',nameMode:'nickname',mood:''};
+const event={id,title:'리뷰용 모임',description:'격리된 화면 검증',activity:'같이 저녁 먹기',date:'2026-11-20',start:'18:30',end:'20:30',startsAt:'2026-11-20T18:30:00+09:00',endsAt:'2026-11-20T20:30:00+09:00',meetingPoint:'옥천역',meetingLocation:null,rideTimes:['20:50'],capacity:5,count:1,hostAlias:'리뷰이웃',source:'member',status:'open',cost:'각자 부담'};
+const user={id:userId,role:'member',workplace:'',verification:'verified',verificationNote:'',lastPersona:persona,activityInterests:[]};
+const plan={mode:'self',area:'',time:'',gender:'',sameGender:false,seats:0};
+const room={event,isHost:true,me:{id:userId,persona,card:{intro:'',interests:[],visible:false},plan},members:[{id:userId,name:persona.name,avatar:'grape',accessory:'wave',mood:'',intro:'',interests:[],isMe:true,isHost:true,verified:true,returnMode:'self',area:'',time:''}],messages:[],neighbors:[],proposals:[]};
+window.reviewState={started:0,completed:0,failed:0};window.failSnapshots=false;
+const original=window.fetch.bind(window);window.fetch=async(url,options)=>{const u=new URL(String(url),location.origin);if(u.pathname!=='/api/community')return original(url,options);const op=u.searchParams.get('op');if(op==='bootstrap')return Response.json({data:{me:user,events:[event],mine:[event],participationRecords:[]}});if(op==='snapshot'){window.reviewState.started++;if(mode==='slow')await new Promise(r=>setTimeout(r,3500));if(window.failSnapshots){window.reviewState.failed++;return Response.json({error:'격리된 대기실 조회 실패'},{status:503})}window.reviewState.completed++;return Response.json({data:room})}throw Error('Writes disabled in review fixture')};
+if(mode==='draft'){location.hash='today';createRoot(document.getElementById('root')).render(React.createElement(LiveParticipation,{event,user,busy:false,onSubmit:async()=>false}));}
+else{location.hash='room/'+id;createRoot(document.getElementById('root')).render(React.createElement(CommunityApp,{config:{loginEnabled:false,mapsKey:''}}));}
+</script></body></html>

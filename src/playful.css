@@ -1,0 +1,124 @@
+/* Warm, simple character-led direction. The original grape brand stays intact. */
+:root {
+  --play-cream: #fbf6ed;
+  --play-ink: #595365;
+  --play-muted: #857a8b;
+  --play-line: #eae1d9;
+  --background: var(--play-cream);
+  --app-ink: var(--play-ink);
+  --app-secondary: #7c7084;
+  --app-line: var(--play-line);
+}
+body { background: #eae2da; }
+.app, .app-body, .main { background: var(--play-cream); }
+.topbar { background: #fbf6edf2; border-bottom-color: transparent; }
+.mobile-logo { color: #5c4668; }
+.mobile-logo > span:not(.logo-mark) { color: #95819e; }
+.topbar .icon-btn { color: var(--play-ink); }
+.topbar .avatar { background: #eee2f0; color: #9772a6; }
+.topbar .avatar > img { width: 33px; height: 33px; object-fit: contain; }
+.friendly-greeting { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 3px 0 24px; }
+.friendly-greeting > div { min-width: 0; }
+.friendly-greeting span { font-size: 12px; color: #a08e9c; font-weight: 500; }
+.friendly-greeting h1 { font-size: 28px; line-height: 1.36; letter-spacing: -1.1px; font-weight: 720; margin-top: 8px; color: #665171; }
+.friendly-greeting > img { width: 110px; height: 116px; object-fit: contain; transform: rotate(7deg); margin-right: 3px; }
+.discovery-location { display: none; }
+.discovery-search { border: 1px solid #eee5dc; background: #fffdf8; height: 50px; }
+.discovery-search input { color: #685c70; }
+.discovery-search input::placeholder { color: #ad9da9; }
+.discovery-periods { margin: 16px 0 14px; }
+.discovery-periods button { font-size: 13px; color: #968495; }
+.discovery-periods button.active { background: #9872aa; color: #fffdf7; }
+.discovery-categories { border-bottom-color: var(--play-line); }
+.discovery-categories button { color: #a18ba3; min-height: 73px; gap: 8px; }
+.discovery-categories button > span { width: 35px; height: 32px; border-radius: 13px 16px 11px 14px; background: #e9deef; color: #a181b0; }
+.discovery-categories button:nth-child(2) > span { background: #f5dfbf; color: #bf9561; border-radius: 16px 12px 14px 10px; }
+.discovery-categories button:nth-child(3) > span { background: #f1d8d5; color: #b98987; }
+.discovery-categories button:nth-child(4) > span { background: #e0e7d4; color: #9dab7d; }
+.discovery-categories button.active { color: #765184; }
+.discovery-categories button.active:after { background: #b394bf; height: 3px; width: 26px; border-radius: 20px; }
+.discovery-list-head { padding-top: 13px; }
+.discovery-context { color: #aa97a7; font-size: 12px; }
+.discovery-joined { background: #eee4f0; border-radius: 18px; }
+.discovery-joined .mini-calendar { border-radius: 11px; background: #fffaf2; }
+.discovery-feed { gap: 33px; }
+.program-cover { border-radius: 24px; background: #fbf3e5; aspect-ratio: 1.47; }
+.program-photo img { object-position: center; }
+.program-bookmark { background: #fffaf0d9; color: #ad8fba; box-shadow: none; top: 11px; right: 11px; width: 35px; height: 35px; }
+.program-bookmark.saved { background: #e9d9ef; color: var(--primary); }
+.program-mine { background: #ac8cb7; color: #fffaf3; border-radius: 18px; padding: 5px 10px; }
+.program-date { color: #ae8bb7; font-size: 12px; font-weight: 550; }
+.program-body h2 { color: #6b5375!important; font-weight: 700; font-size: 20px!important; letter-spacing: -.7px; margin-top: 5px; }
+.program-body > p, .program-bottom, .program-cost { color: #a28bA8; }
+.program-attendees i { border-color: var(--play-cream); border-radius: 45% 55% 47% 50%; }
+.program-attendees i:nth-child(1) { background: #dcc9e4; color: #9d7aa8; }
+.program-attendees i:nth-child(2) { background: #f0d6b3; color: #bb9a6e; }
+.program-attendees i:nth-child(3) { background: #d7e0c7; color: #97a27d; }
+.discovery-ride { background: #f1e8f2; border: 0; border-radius: 21px; }
+.discovery-ride > span { border-radius: 14px 17px 12px 16px; background: #e6d7ed; }
+.discovery-ride strong { color: #92729f; }
+.discovery-ride small { color: #a68bb2; }
+.discovery-empty > img { width: 95px; height: 100px; object-fit: contain; transform: rotate(-6deg); margin-bottom: 3px; }
+.discovery-empty h2 { color: #9b7ca8; }
+.bottom-nav { background: #fffaf1f2; border-top-color: #ece2da; box-shadow: none; }
+.bottom-nav > button { color: #ae9caf; }
+.bottom-nav > button.active { color: #9565a7; }
+.bottom-nav > button.active > svg { fill: #a77bb314; }
+.app-footer { color: #baabb9; }
+/* Carry the same softness into actual tasks, without hiding state or labels. */
+.panel, .benefit-card, .profile-panel { background: #fffaf3; border-color: #e9e0d8; border-radius: 23px; box-shadow: none; }
+.panel h2, .section-title h2, .modal-head h2, .native-appbar > strong { color: #73617c; }
+.btn { border-radius: 25px; }
+.btn.primary { background: #9365a5; color: #fffaf4; }
+.btn.primary:hover:not(:disabled) { background: #80508f; }
+.btn.soft { background: #ede2f1; color: #9876a7; }
+.btn.outlined { background: #fffaf3; border-color: #e4d4e8; color: #9d7caf; }
+.inline-note { background: #f1e9f1; border-radius: 17px; }
+.modal, .modal.wide { background: var(--play-cream); border-radius: 30px 30px 0 0; }
+.modal:before { background: #e1d2e6; height: 4px; width: 32px; left: calc(50% - 16px); }
+.modal-head .icon-btn { background: #efe5ef; color: #aa91b4; }
+.prototype-note, .modal-description.prototype-note { background: #f3eaf1; }
+.profile-form input:not([type=checkbox]):not([type=file]), .profile-form select { background: #fffdf8; border-radius: 16px; border-color: #e8ded9; }
+.profile-form label:not(.checkbox-row):not(.file-upload), .modal form .form-section-title { color: #9b80a7; }
+.modal form .form-section.form-section-optional { border-color: #e6d9e9; border-radius: 18px; }
+.sample-action { border-radius: 18px; border-color: #e4d3eb; }
+.form-section-optional > summary { color: #a286af; }
+.program-detail > img { border-radius: 23px; }
+.program-detail h2 { color: #9a7aa8; }
+.program-detail .btn { border-radius: 26px; }
+.modal-event, .request-summary { border-radius: 19px; }
+.modal-event { background: #efe4f1; }
+.flow-steps { border-bottom-color: #e8dce9; }
+.flow-steps li.current > span { background: #aa87b7; }
+.enrolled-success > span { width: 90px; height: 94px; background: transparent; margin-bottom: 15px; }
+.enrolled-success > span > img { width: 90px; height: 94px; object-fit: contain; }
+.enrolled-success h3 { color: #9c7aab; }
+.empty-state { background: transparent; }
+.empty-state > span { height: 110px; width: 110px; background: transparent; }
+.empty-state > span > img { height: 110px; width: 110px; object-fit: contain; }
+.ride-page-intro { background: #ede1f0; border-radius: 24px; }
+.ride-page-intro .route-large { color: #b390c1; }
+.joined-banner { background: #e5eddf; border-radius: 20px; }
+.evening-next-action { background: #efe3f1; border-radius: 21px; }
+.evening-next-action .btn { border-radius: 23px; }
+.match-card { background: #e8efdf; border-radius: 20px; }
+.install-card { background: #fffaf2; border-color: #e8ded4; border-radius: 22px; }
+.admin-demo { background: #f9ecd4; border-color: #ebdfc9; border-radius: 19px; }
+.stat-grid > div { background: #fffaf3; border-color: #e9e0d8; border-radius: 20px; }
+.notice-list > button { background: #efe3f1; border-radius: 18px; }
+.notice-list > button.read { background: #f6eeeF; }
+.toast { background: #8f6b9f; border-radius: 23px; }
+@media(min-width:540px) { .modal,.modal.wide { border-radius: 30px; } }
+@media(max-width:370px) { .friendly-greeting h1 { font-size:25px; } .friendly-greeting > img { width:94px; height:105px; } .friendly-greeting { padding-bottom:21px; } .program-body h2 { font-size:18px!important; } }
+@media(display-mode:standalone) { .modal,.modal.wide { border-radius:30px 30px 0 0; } }
+/* Keep the quiet palette legible for task information. */
+.discovery-context,.discovery-location,.discovery-list-head,.discovery-list-head button,.program-body>p,.program-bottom,.program-cost,.discovery-ride small,.friendly-greeting span,.discovery-search input::placeholder,.profile-form label:not(.checkbox-row):not(.file-upload),.modal form .form-section-title,.form-section-optional>summary { color:#7c6b85; }
+.program-date { color:#91659e; }
+.discovery-categories button,.discovery-periods button { color:#8a7494; }
+.discovery-periods button.active { color:#fffaf4; }
+.program-body h2,.enrolled-success h3,.program-detail h2,.discovery-ride strong { color:#80618f!important; }
+.bottom-nav>button { color:#8b7794; }
+.bottom-nav>button.active { color:var(--primary); }
+.ride-page-intro .route-large { color:#9d76ad; }
+.btn.primary { background:var(--primary); }
+.btn.soft,.btn.outlined,.install-card h3 { color:#8b679c; }

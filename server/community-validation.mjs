@@ -1,0 +1,34 @@
+const areas=['대전 동구','대전 중구','대전 서구','대전 유성구','대전 대덕구','옥천읍'];
+const activities=['같이 저녁 먹기','보드게임 한 판','동네 한 바퀴','커피와 수다'];
+const moods=['','편하게 이야기할래요','조용히 듣고 싶어요','새로운 걸 해볼래요'];
+export class InputError extends Error{}
+const fail=message=>{throw new InputError(message)};
+const text=(v,min,max,label)=>{if(typeof v!=='string')fail(`${label}을 확인해 주세요.`);const s=v.trim().normalize('NFC');if(s.length<min||s.length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(s))fail(`${label}은 ${min}~${max}자로 입력해 주세요.`);return s};
+const one=(v,choices,label)=>choices.includes(v)?v:fail(`${label}을 골라 주세요.`);
+const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)?v:fail('대상을 다시 선택해 주세요.');
+const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max?v:fail('인원과 빈자리를 확인해 주세요.');
+const boolean=v=>typeof v==='boolean'?v:fail('선택 조건을 확인해 주세요.');
+export function persona(v={}){if(!v||typeof v!=='object'||Array.isArray(v))fail('이번 이름과 캐릭터를 확인해 주세요.');return {name:text(v.name,1,12,'이번 이름'),avatar:one(v.avatar,['grape','apricot','sage'],'캐릭터 색'),accessory:one(v.accessory||'wave',['wave','meal','book','walk'],'소품'),nameMode:one(v.nameMode||'nickname',['nickname','name'],'이름 표시 방식'),mood:one(v.mood||'',moods,'오늘의 기분')}}
+export function plan(v={}){if(!v||typeof v!=='object'||Array.isArray(v))fail('귀가 조건을 확인해 주세요.');const mode=one(v.mode,['self','driver','passenger'],'돌아가는 방법');if(mode==='self')return {mode,area:'',time:'',gender:'',sameGender:false,seats:0};const sameGender=boolean(v.sameGender);const gender=one(v.gender||'',['','여성','남성'],'성별');if(sameGender&&!gender)fail('동성 조건에는 성별 선택이 필요해요.');const time=typeof v.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v.time)?v.time:fail('출발 시간을 확인해 주세요.');return {mode,area:one(v.area,areas,'돌아갈 동네'),time,gender,sameGender,seats:mode==='driver'?integer(v.seats,1,3):0}}
+function publicPlace(v){if(v==null)return null;if(!v||typeof v!=='object'||Array.isArray(v)||typeof v.lat!=='number'||!Number.isFinite(v.lat)||Math.abs(v.lat)>90||typeof v.lng!=='number'||!Number.isFinite(v.lng)||Math.abs(v.lng)>180)fail('지도에서 장소를 다시 골라 주세요.');return {id:text(v.id,1,80,'장소 ID'),name:text(v.name,1,160,'장소 이름'),address:text(v.address||'',0,240,'장소 주소'),lat:v.lat,lng:v.lng}}
+function event(v={}){if(!v||typeof v!=='object'||Array.isArray(v))fail('모임 정보를 확인해 주세요.');const start=text(v.startsAt,20,35,'시작 시간'),end=text(v.endsAt,20,35,'종료 시간');const pattern=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?(Z|[+-]\d{2}:\d{2})$/;if(!pattern.test(start)||!pattern.test(end)||!Number.isFinite(Date.parse(start))||!Number.isFinite(Date.parse(end)))fail('모임 날짜와 시간을 확인해 주세요.');if(!Array.isArray(v.rideTimes)||!v.rideTimes.length||v.rideTimes.length>4||v.rideTimes.some(t=>typeof t!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)))fail('귀가 시간을 1~4개 골라 주세요.');return {title:text(v.title,2,80,'모임 이름'),description:text(v.description||'',0,1000,'모임 소개'),activity:one(v.activity,activities,'활동'),startsAt:start,endsAt:end,meetingPoint:text(v.meetingPoint,2,160,'만날 장소'),meetingLocation:publicPlace(v.meetingLocation),capacity:integer(v.capacity,2,30),cost:text(v.cost,1,120,'비용 안내'),rideTimes:[...new Set(v.rideTimes)].sort()}}
+export const readOperations=new Set(['bootstrap','snapshot','admin.queue']);
+export function validateOperation(op,v={}){
+ if(!v||typeof v!=='object'||Array.isArray(v))fail('요청 형식을 확인해 주세요.');
+ if(op==='bootstrap'||op==='admin.queue')return {};
+ if(op==='interest.set')return {activity:one(v.activity,activities,'관심 활동'),interested:boolean(v.interested)};
+ if(op==='verification.request')return {workplace:text(v.workplace,2,80,'근무처')};
+ if(op==='verification.review')return {userId:uuid(v.userId),decision:one(v.decision,['verified','rejected'],'검토 결과'),note:text(v.note,2,300,'확인 방법과 메모')};
+ if(op==='event.create')return {clientId:uuid(v.clientId),event:event(v.event),persona:persona(v.persona),plan:plan(v.plan)};
+ const base={gatheringId:uuid(v.gatheringId)};
+ if(op==='reflection.set')return {...base,feeling:v.feeling===null?null:one(v.feeling,['happy','sad'],'그날의 느낌')};
+ if(['snapshot','event.cancel','event.leave'].includes(op))return base;
+ if(op==='event.join')return {...base,persona:persona(v.persona),plan:plan(v.plan)};
+ if(op==='persona.update'){const card=v.card||{};if(card.interests!==undefined&&(!Array.isArray(card.interests)||card.interests.length>8||card.interests.some(x=>!['밥 한 끼','보드게임','산책','커피','책','음악'].includes(x))))fail('관심사를 다시 골라 주세요.');return {...base,persona:persona(v.persona),card:{intro:text(card.intro||'',0,160,'한마디'),interests:card.interests||[],visible:card.visible===true}}}
+ if(op==='plan.update')return {...base,plan:plan(v.plan)};
+ if(op==='message.send')return {...base,body:text(v.body,1,500,'메시지'),clientId:uuid(v.clientId)};
+ if(op==='message.delete')return {...base,messageId:uuid(v.messageId)};
+ if(op==='proposal.create')return {...base,peerId:uuid(v.peerId)};
+ if(op==='proposal.respond')return {...base,proposalId:uuid(v.proposalId),decision:one(v.decision,['accept','decline','cancel'],'응답')};
+ fail('지원하지 않는 요청이에요.');
+}

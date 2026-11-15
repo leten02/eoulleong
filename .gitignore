@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vercel/
+.gstack/
+output/
+.worktrees/
+.env*
+!.env.example
+*.tsbuildinfo
+*.log
+.DS_Store
+ChatGPT*.png
+coverage/

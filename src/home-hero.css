@@ -3,7 +3,6 @@
 .home-mascot-hero{position:sticky;top:24px;min-width:0;border-radius:0;overflow:visible;background:transparent}
 .home-mascot-stage{height:290px;background:transparent;position:relative;overflow:visible;isolation:isolate;border-radius:0}
 
-.home-scene-caption{position:absolute;left:25px;top:22px;font-size:14px;font-weight:650;color:var(--color-community-ink)}
 
 .home-mascot-speech{position:absolute;left:50%;top:65px;transform:translateX(-50%) rotate(-5deg);z-index:3;white-space:nowrap;border-radius:22px;background:var(--card);padding:12px 22px;font:700 27px/1.2 var(--font-display);color:var(--text-strong);box-shadow:0 3px 14px rgb(35 42 50 / 5%)}
 .home-mascot-speech:after{content:'';position:absolute;left:40%;bottom:-6px;width:15px;height:15px;background:var(--card);transform:rotate(35deg);border-radius:3px}

@@ -1,3 +1,4 @@
+import useMobileChrome from './useMobileChrome';
 import AmbientWeather,{useAmbientWeather} from './AmbientWeather';
 import WeatherPrecipitation from './WeatherPrecipitation';
 import HomeMeetingMap from './HomeMeetingMap';
@@ -37,6 +38,7 @@ function EventCard({event,joined,onOpen,record,onReflect,entryLabel}:{event:Comm
 function Empty({title,body,action,onClick,mascot='wave'}:{title:string;body:string;action:string;onClick:()=>void;mascot?:MascotAction}){return <section className="live-empty"><div className="live-empty-art" aria-hidden="true"><MascotMotion action={mascot}/></div><h2>{title}</h2><p>{body}</p><button className="btn primary" onClick={onClick}>{action}<ArrowRight size={16}/></button></section>}
 export default function CommunityApp({config}:{config:KakaoConfig}){
  const ambient=useAmbientWeather();
+ useMobileChrome(ambient.scene);
  const initial=useRef(route());
  const [page,setPage]=useState<Screen>(initial.current.page),[selected,setSelected]=useState<string|null>(initial.current.id),[boot,setBoot]=useState<CommunityBoot|null>(null),[room,setRoom]=useState<CommunityRoom|null>(null),[roomError,setRoomError]=useState(''),[error,setError]=useState(''),[bootError,setBootError]=useState(''),[busy,setBusy]=useState(false),[expired,setExpired]=useState(false),[notice,setNotice]=useState('');
  const [modal,setModal]=useState<null|'login'|'details'|'join'|'create'|'persona'|'plan'|'verify'|'leave'|'cancelEvent'|'reflection'>(null),[detail,setDetail]=useState<CommunityEvent|null>(null);

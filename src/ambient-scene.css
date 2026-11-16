@@ -21,12 +21,11 @@
 .live-app[data-scene=sunset]{--weather-plate:url('/backgrounds/weather-v1/sunset.png')}
 .live-app[data-scene=night]{--weather-plate:url('/backgrounds/weather-v2/night.png')}
 .live-app[data-scene=night] .app-body:before,.live-app[data-scene=night] .topbar{background-color:#252c51}
-.live-app[data-scene=night] :is(.ambient-trigger,.home-scene-caption,.map-page-heading h1,.map-page-heading>p,.live-loading>p,.web-appbar>strong,.native-appbar>strong){color:#f6f4ff}
+.live-app[data-scene=night] :is(.ambient-trigger,.map-page-heading h1,.map-page-heading>p,.live-loading>p,.web-appbar>strong,.native-appbar>strong){color:#f6f4ff}
 .live-app[data-scene=night] .ambient-trigger:focus-visible{outline-color:#e6d4fa}
 .live-app[data-scene=night] .ambient-trigger{background:#252c51;border-radius:99px;padding-inline:12px}
 .live-app:not([data-scene=default]) .app-body:before{background-image:var(--weather-plate);background-size:cover;background-position:75% bottom}
 .live-app[data-scene=night] .app-body:before{background-position:right bottom}
-.live-app[data-scene=night] .home-scene-caption{align-self:flex-end;margin-left:0;margin-right:24px}
 .home-mascot-copy{container-type:inline-size}
 .live-app .home-mascot-hero h1.home-one-line{max-width:100%;white-space:nowrap;text-wrap:nowrap;font-size:clamp(24px,8.5cqw,38px)}
 .live-app:is([data-period=morning],[data-period=day])[data-scene=clear]:not([data-preview]) .app-body:before{transform:scaleX(-1)}
@@ -67,7 +66,6 @@
 @media(min-width:1100px){.map-page .discovery-other-meetings{grid-column:1;grid-row:3}.map-page .discovery-map-detail{grid-column:2;grid-row:2/5;position:sticky;top:100px}.map-page .discovery-map-note{grid-column:1;grid-row:4}}
 /* The speech and the art occupy separate rows, so no face can be covered. */
 .home-mascot-stage{display:flex;flex-direction:column;align-items:center;height:auto!important;min-height:0;gap:10px;padding-top:12px}
-.home-scene-caption{position:static;align-self:flex-start;margin-left:24px;line-height:1.5}
 .home-mascot-speech,.home-mascot-hero:not(.is-resting) .home-mascot-speech,.is-resting .home-mascot-speech{position:relative;left:auto;top:auto;bottom:auto;transform:rotate(-3deg);margin-top:8px;flex-shrink:0}
 .home-mascot-art,.home-mascot-hero:not(.is-resting) .home-mascot-art,.is-resting .home-mascot-art{position:relative;left:auto;bottom:auto;transform:none;margin-top:10px;flex-shrink:0}
 .home-mascot-hero .home-mascot-copy{padding-top:14px}

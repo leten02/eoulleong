@@ -1,7 +1,8 @@
+export type SharedOrder={persona?:ParticipationPersona|null;isHost?:boolean;kind:'split'|'visit';item:string;unit:string;unitPrice:number;minimum:number;maximum:number;deadline:string;supplier:string;confirmedAt:string|null;quantity:number;mine:number};
 import type {Gathering} from './planning';
 import type {AvatarTone} from './data';
 import type {ParticipationPersona,CharacterAccessory} from './persona';
-export type CommunityEvent=Gathering&{source:'member';isExample?:boolean;description:string;count:number;hostAlias:string;status:'open'|'cancelled';startsAt:string;endsAt:string};
+export type CommunityEvent=Gathering&{order?:SharedOrder|null;source:'member';isExample?:boolean;description:string;count:number;hostAlias:string;status:'open'|'cancelled';startsAt:string;endsAt:string};
 export type CommunityUser={id:string;role:'member'|'admin';workplace:string;verification:'none'|'pending'|'verified'|'rejected';verificationNote:string;lastPersona:ParticipationPersona|null;activityInterests:string[]};
 export type ReturnPlan={mode:'self'|'driver'|'passenger';area:string;time:string;gender:string;sameGender:boolean;seats:number};
 export type CommunityMember={id:string;name:string;avatar:AvatarTone;accessory:CharacterAccessory;mood:string;intro:string;interests:string[];isMe:boolean;isHost:boolean;verified:boolean;returnMode:ReturnPlan['mode'];area:string;time:string};
@@ -10,6 +11,6 @@ export type CommunityNeighbor={id:string;name:string;avatar:AvatarTone;accessory
 export type CommunityProposal={id:string;status:'pending'|'accepted';myRole:'driver'|'passenger';myAccepted:boolean;peerAccepted:boolean;peer:{id:string;name:string;avatar:AvatarTone;accessory:CharacterAccessory};area:string;time:string;createdAt:string};
 export type MeetingFeeling='happy'|'sad';
 export type ParticipationRecord={gatheringId:string;avatar:AvatarTone;name:string;feeling:MeetingFeeling|null;recordedAt:string|null};
-export type CommunityBoot={me:CommunityUser|null;events:CommunityEvent[];mine:CommunityEvent[];participationRecords:ParticipationRecord[]};
+export type CommunityBoot={ordersEnabled?:boolean;me:CommunityUser|null;events:CommunityEvent[];mine:CommunityEvent[];participationRecords:ParticipationRecord[]};
 export type CommunityRoom={event:CommunityEvent;isHost:boolean;me:{id:string;persona:ParticipationPersona;card:{intro:string;interests:string[];visible:boolean};plan:ReturnPlan};members:CommunityMember[];messages:CommunityMessage[];neighbors:CommunityNeighbor[];proposals:CommunityProposal[]};
 export type ReviewRequest={id:string;name:string;workplace:string;status:string};

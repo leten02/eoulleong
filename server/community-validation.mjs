@@ -19,8 +19,12 @@ export function validateOperation(op,v={}){
  if(op==='interest.set')return {activity:one(v.activity,activities,'관심 활동'),interested:boolean(v.interested)};
  if(op==='verification.request')return {workplace:text(v.workplace,2,80,'근무처')};
  if(op==='verification.review')return {userId:uuid(v.userId),decision:one(v.decision,['verified','rejected'],'검토 결과'),note:text(v.note,2,300,'확인 방법과 메모')};
+ if(op==='order.create'){const e=event(v.event),o=v.order||{};const minimum=integer(o.minimum,2,29),maximum=integer(o.maximum,minimum,29);const deadline=text(o.deadline,20,35,'모집 마감');if(!Number.isFinite(Date.parse(deadline))||Date.parse(deadline)>=Date.parse(e.startsAt))fail('마감은 이용 시작 전으로 정해 주세요.');return {clientId:uuid(v.clientId),event:{...e,capacity:30},persona:persona(v.persona),plan:plan(v.plan),order:{kind:one(o.kind,['split','visit'],'주문 종류'),item:text(o.item,2,160,'받을 것'),unit:text(o.unit,1,12,'수량 단위'),unitPrice:integer(o.unitPrice,0,1000000),minimum,maximum,deadline,supplier:text(o.supplier,2,80,'제공자')}};}
  if(op==='event.create')return {clientId:uuid(v.clientId),event:event(v.event),persona:persona(v.persona),plan:plan(v.plan)};
  const base={gatheringId:uuid(v.gatheringId)};
+ if(op==='order.reserve')return {...base,quantity:integer(v.quantity,1,5),persona:persona(v.persona),plan:plan(v.plan)};
+ if(op==='order.withdraw')return base;
+ if(op==='order.confirm')return {...base,supplierAgreed:boolean(v.supplierAgreed)};
  if(op==='reflection.set')return {...base,feeling:v.feeling===null?null:one(v.feeling,['happy','sad'],'그날의 느낌')};
  if(['snapshot','event.cancel','event.leave'].includes(op))return base;
  if(op==='event.join')return {...base,persona:persona(v.persona),plan:plan(v.plan)};

@@ -9,7 +9,7 @@ const connection=process.env.ORDER_TEST_DB;if(!connection)throw Error('Set ORDER
 const parsed=new URL(connection);if(!['127.0.0.1','localhost'].includes(parsed.hostname)||!parsed.pathname.startsWith('/eoulleong_orders_test_'))throw Error('Only an isolated local test database is allowed.');
 const pool=new pg.Pool({connectionString:connection,max:5});
 const port=5189,origin=`http://127.0.0.1:${port}`,secret='shared-orders-local-preview-only';
-const env={DATABASE_URL:'isolated-local-test',COMMUNITY_ENABLED:'true',COMMUNITY_TEST_MODE:'true',APP_ORIGIN:origin,SESSION_SECRET:secret,ADMIN_KAKAO_IDS:'qa:preview:admin'};
+const env={BIZROUTER_API_KEY:process.env.BIZROUTER_API_KEY,BIZROUTER_MODEL:process.env.BIZROUTER_MODEL,DATABASE_URL:'isolated-local-test',COMMUNITY_ENABLED:'true',COMMUNITY_TEST_MODE:'true',APP_ORIGIN:origin,SESSION_SECRET:secret,ADMIN_KAKAO_IDS:'qa:preview:admin'};
 const request=async(subject,op,data={})=>(await pool.query('SELECT eoulleong.request($1,$2,true,$3,$4::jsonb) AS data',[subject,subject==='qa:preview:admin',op,JSON.stringify(data)])).rows[0].data;
 if(process.argv.includes('--seed')){
  const day=new Date(Date.now()+86400000+9*3600000).toISOString().slice(0,10);

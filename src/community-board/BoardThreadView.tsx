@@ -1,9 +1,11 @@
+import PostCoordinationPanel from "../coordination/PostCoordinationPanel";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import { FriendAvatar } from "../FriendAvatar";
 import Modal from "../Modal";
 import { communityApi } from "../community-api";
 import type {
+  CoordinationAccess,
   BoardComment,
   BoardPost,
   BoardThread,
@@ -22,6 +24,7 @@ import {
   copyPost,
 } from "./shared";
 export default function BoardThreadView({
+  coordination,
   postId,
   user,
   enabled,
@@ -29,6 +32,7 @@ export default function BoardThreadView({
   onBack,
   onChanged,
 }: {
+  coordination: CoordinationAccess;
   postId: string;
   user: CommunityUser | null;
   enabled: boolean;
@@ -211,6 +215,14 @@ export default function BoardThreadView({
               />
             </div>
           </article>
+          <PostCoordinationPanel
+            post={post!}
+            user={user}
+            enabled={coordination.enabled}
+            mapsKey={coordination.mapsKey}
+            onMeeting={coordination.onMeeting}
+            onLogin={onLogin}
+          />
           <div className="board-replies-heading">
             <h3>답글 {post!.commentCount}</h3>
             <span>

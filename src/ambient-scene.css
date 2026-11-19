@@ -6,7 +6,7 @@
 .weather-precipitation[data-paused]>i{animation-play-state:paused}
 @keyframes weather-fall{from{transform:translate3d(0,-20px,0)}to{transform:translate3d(var(--fall-drift),calc(var(--precipitation-height) + 45px),0)}}
 .app-body:has(.main[data-page=today])>.weather-precipitation{--precipitation-height:var(--home-scene-height,480px)}
-.app-body:has(.main:is([data-page=evening],[data-page=ride]))>.weather-precipitation{--precipitation-height:var(--page-scene-height,400px)}
+.app-body:has(.main:is([data-page=evening],[data-page=ride],[data-page=map]))>.weather-precipitation{--precipitation-height:var(--page-scene-height,400px)}
 .live-app .main[data-page=today]>.home-tools{margin-bottom:0}
 .live-app .main[data-page=today]>.ambient-weather{margin-bottom:8px}
 @media(max-width:1023px){.weather-precipitation{--precipitation-height:355px}}
@@ -40,7 +40,7 @@
 /* Space separates scene sections; decorative rules must not cross the landscape. */
 .live-app .gathering-calendar>footer,.live-app .hello-launcher,.live-app .live-chat .live-topic,.live-app .live-room-plan,.live-app .live-chat-form,.live-app .ride-map-entry{border-top:0;border-bottom:0}
 .ambient-preview{border-top:0}
-.live-app .app-body:has(.main:is([data-page=evening],[data-page=ride])):before{height:var(--page-scene-height,400px)}
+.live-app .app-body:has(.main:is([data-page=evening],[data-page=ride],[data-page=map])):before{height:var(--page-scene-height,400px)}
 .page-character-scene{text-align:center;margin:0 0 36px}
 .page-character-ground{display:flex;flex-direction:column;align-items:center;gap:22px;padding:12px 0 0}
 .page-character-speech{position:relative;display:inline-block;background:#fff;border-radius:22px;padding:12px 22px;font:700 27px/1.25 var(--font-display);color:var(--text-strong);transform:rotate(-3deg)}
@@ -85,3 +85,5 @@
 @media(max-width:360px){.is-resting .home-mascot-art{height:165px}.is-resting .home-mascot-art>.mascot-motion{margin-top:-45px}}
 
 @media(min-width:1024px){.live-app[data-scene=night] .home-live-heading{color:#f6f4ff}}
+/* The map caption starts on the plain page, below the landscape that ends under the search. */
+.live-app .map-page-search{margin-bottom:36px}

@@ -12,3 +12,4 @@
 .coordination-host-actions,.coordination-availability{grid-template-columns:minmax(0,1fr)}
 .coordination-host-actions .btn,.coordination-candidate .btn{white-space:normal;text-align:center}
 .coordination-secondary-actions .text-link{white-space:normal;text-align:center}
+.coordination-saved{margin:4px 0 12px;padding:12px 14px;border-radius:14px;background:#edf3ef;color:#315e48;font-size:14px;line-height:1.6;font-weight:600}

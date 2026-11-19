@@ -70,7 +70,7 @@
 .home-mascot-art,.home-mascot-hero:not(.is-resting) .home-mascot-art,.is-resting .home-mascot-art{position:relative;left:auto;bottom:auto;transform:none;margin-top:10px;flex-shrink:0}
 .home-mascot-hero .home-mascot-copy{padding-top:14px}
 .splash-stage{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-top:18px;flex:0 0 auto;min-height:0}
-.splash-stage .splash-speech,.splash-together .splash-stage .splash-speech{position:relative;order:0;left:auto;top:auto;bottom:auto;transform:rotate(-3deg);margin:0 0 16px;flex-shrink:0}
+.splash-stage .splash-speech{position:relative;order:0;left:auto;top:auto;bottom:auto;transform:rotate(-3deg);margin:0 0 16px;flex-shrink:0}
 .splash-stage .splash-hero{position:relative;order:1;left:auto;bottom:auto;transform:none;width:min(300px,85%);flex-shrink:0}
 @media(max-width:600px){.ambient-weather{margin-bottom:6px}.ambient-trigger{font-size:13px}.home-mascot-stage{gap:8px}.home-mascot-speech{font-size:24px}.splash-stage .splash-hero{width:min(245px,85%)}.splash-stage .splash-speech{font-size:17px}.discovery-other-meetings{margin-top:24px}}
 @media(max-height:700px){.splash-stage .splash-hero{width:190px}.splash-stage .splash-speech{font-size:15px;margin-bottom:12px}.splash-stage{padding-top:10px}}

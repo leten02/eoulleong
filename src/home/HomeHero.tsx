@@ -1,0 +1,25 @@
+import {orderLabels,orderState} from '../orders/shared-orders';
+import {ArrowRight,Plus} from 'lucide-react';
+import {useLayoutEffect,useRef} from 'react';
+import MascotMotion from '../characters/MascotMotion';
+import {FriendAvatar} from '../characters/FriendAvatar';
+import {dateText} from '../meetings/planning';
+import type {CommunityEvent,ParticipationRecord} from '../api/community-types';
+import './home-hero.css';
+export default function HomeHero({ready,count,next,record,onCreate,onBrowse,onNext}:{ready:boolean;count:number;next:CommunityEvent|null;record?:ParticipationRecord;onCreate:()=>void;onBrowse:()=>void;onNext:()=>void}){
+ const resting=ready&&!next&&!count;
+ const stage=useRef<HTMLDivElement>(null);
+ useLayoutEffect(()=>{
+  const element=stage.current,body=element?.closest<HTMLElement>('.app-body'),overview=element?.closest<HTMLElement>('.home-overview');
+  if(!element||!body||!overview)return;
+  // Anchor the horizon to the character's feet, including wrapped mobile tools.
+  const update=()=>{const height=Math.ceil(overview.getBoundingClientRect().top-body.getBoundingClientRect().top+body.scrollTop+element.offsetTop+element.offsetHeight+18);body.style.setProperty('--home-scene-height',`${height}px`)};
+  const observer=new ResizeObserver(update);observer.observe(element);observer.observe(overview);const tools=body.querySelector('.home-tools');if(tools)observer.observe(tools);window.addEventListener('resize',update);update();
+  return()=>{observer.disconnect();window.removeEventListener('resize',update);body.style.removeProperty('--home-scene-height')};
+ },[]);
+ return <section className={`home-mascot-hero${resting?' is-resting':''}`} aria-labelledby="home-welcome-title">
+  <div className="home-mascot-stage" ref={stage}><span className="home-mascot-speech">{resting?'심심해…':next?(next.order?.confirmedAt?'곧 만나요!':next.order?'같이 모으는 중!':'곧 만나요!'):'같이 주문할까?'}</span><div className="home-mascot-art" aria-hidden="true">{next?<FriendAvatar tone={record?.avatar||'grape'}/>:<MascotMotion action={resting?'rest':'wait'}/>}</div></div>
+  <div className="home-mascot-copy">{(next||resting||!ready)&&<span className="home-hero-eyebrow">{next?'내 다음 어울렁':resting?'필요한 만큼, 함께':'오늘의 어울렁'}</span>}<h1 id="home-welcome-title" className={!next&&!resting?'home-one-line':undefined}>{next?(next.order?orderLabels[orderState(next.order)]:'다음 어울렁이 기다려요'):resting?'같이 필요한 걸 모아봐요':'혼자 필요한 만큼, 함께.'}</h1>{next?<><p className="home-next-title">{next.title}</p><p className="home-next-date">{dateText(next.date)} · {next.start}</p></>:resting?<p>반쪽 주문부터 우리 동네로 오는 서비스까지.</p>:!ready?<p>함께할 모임을 불러오고 있어요.</p>:null}
+  <div className="home-hero-actions"><button type="button" className="btn primary" disabled={!ready} onClick={next?onNext:resting?onCreate:onBrowse}>{next?'대기실로 가기':resting?'함께 주문 제안':'같이 주문 둘러보기'}{resting?<Plus size={18}/>:<ArrowRight size={18}/>}</button>{ready&&!resting&&<button type="button" className="home-create-link" onClick={onCreate}><Plus size={16}/>함께 주문 제안</button>}</div></div>
+ </section>;
+}

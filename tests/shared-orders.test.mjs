@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {orderState} from '../src/shared-orders.ts';
+import {orderState} from '../src/orders/shared-orders.ts';
 import {validateOperation} from '../server/community-validation.mjs';
 const id=crypto.randomUUID();
 const o={quantity:1,minimum:2,maximum:4,deadline:'2030-01-02T00:00:00Z',confirmedAt:null};

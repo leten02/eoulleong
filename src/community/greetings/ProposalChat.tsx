@@ -1,0 +1,242 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Send } from "lucide-react";
+import Modal from "../../ui/Modal";
+import { CharacterPrompt } from "../../ui/GuidedSheet";
+import { communityApi } from "../../api/community-api";
+import { StartCoordination } from "../coordination/CoordinationForms";
+import type { CommunityUser } from "../../api/community-types";
+import "./greetings.css";
+
+type Turn = { role: "user" | "assistant"; content: string };
+type Draft = { title: string; body: string; activity: string };
+
+export default function ProposalChat({
+  user,
+  onClose,
+  onSaved,
+}: {
+  user: CommunityUser;
+  onClose: () => void;
+  onSaved: (id: string) => void;
+}) {
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [input, setInput] = useState("");
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [review, setReview] = useState(false);
+  const [name, setName] = useState(user.lastPersona?.name ?? "");
+  const [clientId] = useState(() => crypto.randomUUID());
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const content = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!turns.length || review) return;
+    const area = content.current;
+    if (area) area.scrollTop = area.scrollHeight;
+  }, [turns, review]);
+
+  async function chat() {
+    if (busy || !input.trim()) return;
+    setBusy(true);
+    setError("");
+    const next: Turn[] = [...turns, { role: "user", content: input.trim() }];
+    try {
+      const reply = await communityApi<{ reply: string; draft: Draft | null }>(
+        "greeting.draft",
+        {
+          turns: next.slice(-7),
+        },
+      );
+      setTurns([...next, { role: "assistant", content: reply.reply }]);
+      setDraft(reply.draft);
+      setInput("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "다시 시도해 주세요.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function publish(plan: Record<string, unknown>) {
+    if (!draft || busy) return false;
+    setBusy(true);
+    setError("");
+    try {
+      const { id } = await communityApi<{ id: string }>("greeting.propose", {
+        clientId,
+        plan,
+        body: draft.body,
+        persona: { name, avatar: user.lastPersona?.avatar ?? "grape" },
+      });
+      onSaved(id);
+      return true;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "제안을 올리지 못했어요.");
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal
+      variant="guided"
+      title={review ? "약속 조건 확인" : "포동이와 약속 제안"}
+      onClose={() => !busy && onClose()}
+    >
+      {review && draft ? (
+        <StartCoordination
+          post={draft}
+          initialActivity={draft.activity}
+          busy={busy}
+          error={error}
+          onSubmit={publish}
+          onBack={() => {
+            setReview(false);
+            setError("");
+          }}
+          submitLabel="제안 올리고 시간 모으기"
+        />
+      ) : (
+        <section className="guided-flow podongi-proposal">
+          <div className="guided-body" ref={content}>
+            <CharacterPrompt text="어떤 약속을 열어볼까요?" />
+            <p className="greeting-hint">
+              하고 싶은 활동과 동네를 말해 주세요. 포동이가 제안 초안을
+              정리해요. 연락처나 집 주소는 쓰지 마세요.
+            </p>
+            <ol className="greeting-log" aria-label="포동이와 나눈 대화">
+              {turns.map((turn, i) => (
+                <li
+                  key={i}
+                  className={turn.role === "user" ? "is-mine" : "is-podongi"}
+                >
+                  <strong>{turn.role === "user" ? "나" : "포동이"}</strong>
+                  <p>{turn.content}</p>
+                </li>
+              ))}
+            </ol>
+            {draft && (
+              <form
+                id="proposal-review"
+                className="profile-form guided-card"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setReview(true);
+                  setError("");
+                }}
+              >
+                <label>
+                  제안 제목
+                  <input
+                    value={draft.title}
+                    required
+                    minLength={2}
+                    maxLength={80}
+                    onChange={(e) =>
+                      setDraft({ ...draft, title: e.target.value })
+                    }
+                  />
+                </label>
+                <label>
+                  소개
+                  <textarea
+                    value={draft.body}
+                    required
+                    maxLength={400}
+                    rows={3}
+                    onChange={(e) =>
+                      setDraft({ ...draft, body: e.target.value })
+                    }
+                  />
+                </label>
+                <label>
+                  내 별명
+                  <input
+                    value={name}
+                    required
+                    maxLength={12}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                </label>
+              </form>
+            )}
+          </div>
+          <footer className="guided-actions">
+            {error && (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            )}
+            {draft ? (
+              <>
+                <button
+                  form="proposal-review"
+                  className="btn primary full"
+                  disabled={busy || !name.trim() || !draft.body.trim()}
+                >
+                  후보 시간 고르기
+                  <ArrowRight size={16} />
+                </button>
+                <button
+                  className="text-link"
+                  type="button"
+                  onClick={() => setDraft(null)}
+                >
+                  포동이와 더 이야기하기
+                </button>
+              </>
+            ) : (
+              <>
+                <form
+                  className="greeting-composer"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void chat();
+                  }}
+                >
+                  <input
+                    aria-label="포동이에게 약속 이야기하기"
+                    value={input}
+                    maxLength={400}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="예: 옥천역 근처에서 산책할 사람?"
+                  />
+                  <button
+                    type="submit"
+                    className="btn primary"
+                    aria-label="보내기"
+                    disabled={busy || !input.trim()}
+                  >
+                    <Send size={17} />
+                  </button>
+                </form>
+                {busy ? (
+                  <p role="status">포동이가 정리하고 있어요…</p>
+                ) : (
+                  <button
+                    className="text-link"
+                    type="button"
+                    onClick={() =>
+                      setDraft({
+                        title: "",
+                        body:
+                          input.trim() ||
+                          [...turns].reverse().find((t) => t.role === "user")
+                            ?.content ||
+                          "",
+                        activity: "같이 저녁 먹기",
+                      })
+                    }
+                  >
+                    직접 초안 쓰기
+                  </button>
+                )}
+              </>
+            )}
+          </footer>
+        </section>
+      )}
+    </Modal>
+  );
+}

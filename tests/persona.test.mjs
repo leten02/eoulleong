@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyPersona,normalizePersona,conversationQuestions} from '../src/persona.ts';
+import {emptyPersona,normalizePersona,conversationQuestions} from '../src/characters/persona.ts';
 test('real name is voluntary and uses the same explicit display field',()=>{assert.equal(emptyPersona().nameMode,'nickname');assert.equal(emptyPersona().name,'');assert.equal(normalizePersona({name:'  김하늘  ',avatar:'apricot',nameMode:'name',mood:''}).name,'김하늘')});
 test('saved settings can be reused without mutating last participation',()=>{const previous={name:'감자',avatar:'sage',nameMode:'nickname',mood:''};const next=normalizePersona(previous);next.name='새감자';assert.equal(previous.name,'감자');assert.notEqual(emptyPersona(),emptyPersona())});
 test('participation values are bounded and unsupported choices do not persist',()=>{const result=normalizePersona({name:'a'.repeat(30),avatar:'unknown',nameMode:'unknown',mood:'untrusted'});assert.equal(result.name.length,12);assert.equal(result.avatar,'grape');assert.equal(result.nameMode,'nickname');assert.equal(result.mood,'')});

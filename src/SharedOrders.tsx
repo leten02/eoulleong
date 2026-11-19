@@ -1,5 +1,5 @@
 import {useState,useEffect,type FormEvent} from 'react';
-import {ArrowRight,Plus,Minus,Check,MapPin,Clock,ShoppingBag} from 'lucide-react';
+import {ArrowRight,Plus,MapPin,Clock,ShoppingBag} from 'lucide-react';
 import type {CommunityEvent,CommunityUser,SharedOrder,ReturnPlan} from './community-types';
 import type {ParticipationPersona} from './persona';
 import {emptyPersona,normalizePersona} from './persona';
@@ -25,28 +25,8 @@ export function SharedOrderDiscovery({events,query,ready,enabled,onOpen,onCreate
  </section>;
 }
 
-export function OrderDetails({event,busy,enabled,onReserve,onRoom,onWithdraw,onConfirm,isHost}:{event:CommunityEvent;busy:boolean;enabled:boolean;onReserve:()=>void;onRoom:()=>void;onWithdraw:()=>void;onConfirm:()=>void;isHost:boolean}){
- const [agreed,setAgreed]=useState(false),[withdraw,setWithdraw]=useState(false);
- const o=event.order!;const state=orderState(o,event.status==='cancelled');const closed=['expired','confirmed','cancelled'].includes(state)||(state==='full'&&!o.mine);
- return <div className="order-detail"><OrderSummary event={event}/>{event.description&&<p className="order-description">{event.description}</p>}<dl className="order-terms"><div><dt>성립 조건</dt><dd>{o.minimum}{o.unit} 이상 · 최대 {o.maximum}{o.unit}</dd></div><div><dt>조건이 안 모이면</dt><dd>진행되지 않아요. 결제된 금액은 없어요.</dd></div><div><dt>신청 변경·취소</dt><dd>진행 확정 전까지 가능해요. 확정 후에는 제안자와 확인해요.</dd></div></dl><p className="order-payment-note">수량 신청만 받아요. 앱에서 결제하지 않으며, 진행 확정은 제공자 협의 후 제안자가 안내해요.</p>
- {o.mine>0&&<div className="order-my-reservation"><strong>내 신청 {o.mine}{o.unit}</strong><span>예상 금액 {money(o.mine*o.unitPrice)}</span></div>}
- {!closed&&<button disabled={busy||!enabled} className="btn primary full" onClick={onReserve}>{o.mine?'수량 변경하기':'필요한 만큼 신청하기'}<ArrowRight size={17}/></button>}
- {closed&&<p role="status">{state==='confirmed'?'진행이 확정됐어요. 대화에서 이용 안내를 확인해 주세요.':state==='expired'?'신청이 마감됐어요. 진행 확정이 없으면 이용하지 마세요.':orderLabels[state]}</p>}
- {(o.mine>0||isHost)&&<button className="btn outlined full" onClick={onRoom}>함께하는 사람들과 대화하기<ArrowRight size={17}/></button>}
- {o.mine>0&&!o.confirmedAt&&<>{withdraw?<div className="order-cancel-confirm"><p>내 {o.mine}{o.unit} 신청을 취소할까요?</p><button disabled={busy} className="btn danger" onClick={onWithdraw}>신청 취소</button><button disabled={busy} className="text-link" onClick={()=>setWithdraw(false)}>유지하기</button></div>:<button className="text-link order-cancel-link" onClick={()=>setWithdraw(true)}>내 수량 신청 취소</button>}</>}
- {isHost&&['ready','full'].includes(state)&&<section className="order-host-confirm"><h3>제공자와 진행을 확인했나요?</h3><label className="checkbox-row"><input type="checkbox" checked={agreed} onChange={e=>setAgreed(e.target.checked)}/>가격·장소·시간·제공 수량을 제공자와 확인했어요.</label><button disabled={busy||!agreed} className="btn primary full" onClick={onConfirm}>모집을 닫고 진행 확정<Check size={17}/></button></section>}
- </div>;
-}
-
-export function ReserveOrderForm({event,user,busy,onSubmit}:{event:CommunityEvent;user:CommunityUser;busy:boolean;onSubmit:(quantity:number,persona:ParticipationPersona)=>Promise<boolean>}){
- const o=event.order!;const maximum=Math.min(5,o.maximum-o.quantity+o.mine);
- const key=`eoulleong-order-reserve:${user.id}:${event.id}`;
- const [saved]=useState(()=>{try{const d=JSON.parse(sessionStorage.getItem(key)||'null');if(d?.expiresAt>Date.now()&&d.expiresAt<Date.now()+1800001&&Number.isInteger(d.quantity)&&d.quantity>=1&&d.quantity<=5&&typeof d.persona?.name==='string')return d}catch{}return null});
- const [quantity,setQuantity]=useState(Math.min(saved?.quantity||o.mine||1,Math.max(1,maximum))),[persona,setPersona]=useState<ParticipationPersona>(saved?normalizePersona(saved.persona):o.persona||user.lastPersona||emptyPersona()),[agreed,setAgreed]=useState(false);
- useEffect(()=>{try{sessionStorage.setItem(key,JSON.stringify({quantity,persona,expiresAt:Date.now()+1800000}))}catch{}},[key,quantity,persona]);
- async function submit(e:FormEvent){e.preventDefault();if(!agreed||quantity<1||quantity>maximum)return;if(await onSubmit(quantity,persona))try{sessionStorage.removeItem(key)}catch{}}
- return <form className="order-reserve-form" onSubmit={submit}><p className="order-item">{o.item}</p>{maximum<1&&<p role="status">신청 가능한 수량이 모두 찼어요. 주문 내용에서 새로 확인해 주세요.</p>}<div className="order-quantity"><span>내가 필요한 수량</span><div><button type="button" aria-label="수량 줄이기" disabled={quantity<=1||busy} onClick={()=>setQuantity(q=>q-1)}><Minus size={18}/></button><output aria-live="polite">{quantity}{o.unit}</output><button type="button" aria-label="수량 늘리기" disabled={quantity>=maximum||busy} onClick={()=>setQuantity(q=>q+1)}><Plus size={18}/></button></div></div><div className="order-total"><span>예상 금액</span><strong>{money(quantity*o.unitPrice)}</strong></div><PersonaPicker value={persona} onChange={setPersona} previous={user.lastPersona||undefined}/><label className="checkbox-row"><input type="checkbox" checked={agreed} required onChange={e=>setAgreed(e.target.checked)}/>수량이 모여도 제공자 확인 전에는 진행이 확정되지 않는 점을 확인했어요.</label><button className="btn primary full" disabled={busy||!agreed||!persona.name.trim()||quantity<1||quantity>maximum}>{busy?'저장하고 있어요…':o.mine?'수량 변경하고 대기실로':'수량 신청하고 대기실로'}<ArrowRight size={17}/></button></form>;
-}
+export {default as OrderDetails} from './OrderGuidedDetails';
+export {default as ReserveOrderForm} from './OrderReserveFlow';
 
 export function CreateOrderForm({kind,user,busy,mapsKey,onSubmit}:{kind:OrderTemplateId;user:CommunityUser;busy:boolean;mapsKey:string;onSubmit:(data:Record<string,unknown>)=>Promise<boolean>}){
  const key='eoulleong-order-create:'+user.id+':'+kind;

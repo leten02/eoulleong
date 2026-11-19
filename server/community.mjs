@@ -1,3 +1,4 @@
+import {coordinate} from './coordination-ai.mjs';
 import {unseal} from './kakao.mjs';
 import {readOperations,publicReadOperations,validateOperation,InputError} from './community-validation.mjs';
 import {dispatchDatabase} from './community-db.mjs';
@@ -21,7 +22,12 @@ export function createCommunityHandler(env=process.env,dispatch=dispatchDatabase
   const subject=typeof session?.id==='string'&&(/^\d{1,24}$/.test(session.id)||test&&/^qa:[a-zA-Z0-9:-]{1,100}$/.test(session.id))?session.id:null;
   if(!publicReadOperations.has(op)&&!subject)return send(res,401,{error:'카카오 로그인 후 이용해 주세요.'});
   const isAdmin=!!subject&&(env.ADMIN_KAKAO_IDS||'').split(',').map(s=>s.trim()).filter(Boolean).includes(subject);
-  const result=await dispatch(env,subject,isAdmin,test,op,data);
+  let result;
+  if(op==='plan.recommend'){
+   const snapshot=await dispatch(env,subject,isAdmin,test,'plan.prepare',data);
+   const recommendation=await coordinate(snapshot.plan,env);
+   result=await dispatch(env,subject,isAdmin,test,'plan.save',{postId:data.postId,revision:snapshot.plan.revision,recommendation});
+  }else result=await dispatch(env,subject,isAdmin,test,op,data);
   return send(res,200,{data:result});
  }catch(error){
   if(error instanceof InputError)return send(res,400,{error:error.message});

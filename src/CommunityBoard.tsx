@@ -4,6 +4,7 @@ import { FriendAvatar } from "./FriendAvatar";
 import Modal from "./Modal";
 import { communityApi } from "./community-api";
 import type {
+  CoordinationAccess,
   BoardFeed,
   BoardPost,
   CommunityUser,
@@ -22,6 +23,7 @@ import {
 } from "./community-board/shared";
 import "./community-board.css";
 type BoardProps = {
+  coordination: CoordinationAccess;
   user: CommunityUser | null;
   enabled: boolean;
   policyOnly: boolean;
@@ -30,6 +32,7 @@ type BoardProps = {
   onOpen: (id: string | null) => void;
 };
 export default function CommunityBoard({
+  coordination,
   user,
   enabled,
   policyOnly,
@@ -162,6 +165,7 @@ export default function CommunityBoard({
   if (postId)
     return (
       <BoardThreadView
+        coordination={coordination}
         key={postId + ":" + (user?.id || "guest")}
         postId={postId}
         user={user}

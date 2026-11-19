@@ -1,7 +1,7 @@
 <!doctype html><html><body><div id="root"></div><script type="module">
 import React from 'react';
 import {createRoot} from 'react-dom/client';
-import CommunityApp from '/src/CommunityApp.tsx';
+import CommunityApp from '/src/app/CommunityApp.tsx';
 if(!['127.0.0.1','localhost'].includes(location.hostname))throw Error('Local test only');
 localStorage.setItem('eoulleong-intro-seen','true');
 window.recoveryAllowed=false;let calls=0;const original=window.fetch.bind(window);

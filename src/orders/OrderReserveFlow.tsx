@@ -1,0 +1,202 @@
+import { useState, useEffect, useRef, type FormEvent } from "react";
+import { ArrowRight, ChevronLeft, Plus, Minus } from "lucide-react";
+import type { CommunityEvent, CommunityUser } from "../api/community-types";
+import {
+  emptyPersona,
+  normalizePersona,
+  type ParticipationPersona,
+} from "../characters/persona";
+import PersonaPicker from "../characters/ParticipationPersona";
+import { CharacterPrompt, SheetSteps } from "../ui/GuidedSheet";
+import { money } from "./shared-orders";
+export default function OrderReserveFlow({
+  event,
+  user,
+  busy,
+  onSubmit,
+}: {
+  event: CommunityEvent;
+  user: CommunityUser;
+  busy: boolean;
+  onSubmit: (
+    quantity: number,
+    persona: ParticipationPersona,
+  ) => Promise<boolean>;
+}) {
+  const o = event.order!,
+    maximum = Math.min(5, o.maximum - o.quantity + o.mine),
+    key = `eoulleong-order-reserve:${user.id}:${event.id}`;
+  const [saved] = useState(() => {
+    try {
+      const d = JSON.parse(sessionStorage.getItem(key) || "null");
+      if (
+        d?.expiresAt > Date.now() &&
+        d.expiresAt < Date.now() + 1800001 &&
+        Number.isInteger(d.quantity) &&
+        d.quantity >= 1 &&
+        d.quantity <= 5 &&
+        typeof d.persona?.name === "string"
+      )
+        return d;
+    } catch {}
+    return null;
+  });
+  const [quantity, setQuantity] = useState(
+      Math.min(saved?.quantity || o.mine || 1, Math.max(1, maximum)),
+    ),
+    [persona, setPersona] = useState<ParticipationPersona>(
+      saved
+        ? normalizePersona(saved.persona)
+        : o.persona || user.lastPersona || emptyPersona(),
+    ),
+    [agreed, setAgreed] = useState(false),
+    [step, setStep] = useState(1);
+  const body = useRef<HTMLDivElement>(null),
+    prompt = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        key,
+        JSON.stringify({ quantity, persona, expiresAt: Date.now() + 1800000 }),
+      );
+    } catch {}
+  }, [key, quantity, persona]);
+  useEffect(() => {
+    body.current?.scrollTo({ top: 0, behavior: "instant" });
+    prompt.current?.focus({ preventScroll: true });
+  }, [step]);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (step === 1) {
+      setStep(2);
+      return;
+    }
+    if (
+      busy ||
+      !agreed ||
+      !persona.name.trim() ||
+      quantity < 1 ||
+      quantity > maximum
+    )
+      return;
+    if (await onSubmit(quantity, persona))
+      try {
+        sessionStorage.removeItem(key);
+      } catch {}
+  }
+  return (
+    <form className="guided-flow" onSubmit={submit}>
+      <SheetSteps current={step} />
+      <div className="guided-body" ref={body}>
+        <h3 className="sr-only" tabIndex={-1} ref={prompt}>
+          {step === 1 ? "필요한 수량 선택" : "신청 내용 확인"}
+        </h3>
+        <CharacterPrompt
+          text={step === 1 ? "얼마나 필요해요?" : "이렇게 같이 만나요."}
+        />
+        {step === 1 ? (
+          <section className="guided-card">
+            <h3>{o.item}</h3>
+            <p>
+              한 사람당 최대 {maximum}
+              {o.unit}까지 골라요.
+            </p>
+            {maximum < 1 && (
+              <p role="status">
+                남은 수량이 없어요. 주문 내용을 다시 확인해 주세요.
+              </p>
+            )}
+            <div className="guided-quantity">
+              <button
+                type="button"
+                aria-label="수량 줄이기"
+                disabled={quantity <= 1 || busy}
+                onClick={() => setQuantity((q) => q - 1)}
+              >
+                <Minus size={20} />
+              </button>
+              <output aria-live="polite">
+                {quantity}
+                {o.unit}
+              </output>
+              <button
+                type="button"
+                aria-label="수량 늘리기"
+                disabled={quantity >= maximum || busy}
+                onClick={() => setQuantity((q) => q + 1)}
+              >
+                <Plus size={20} />
+              </button>
+            </div>
+            <div className="guided-total">
+              <span>예상 금액</span>
+              <strong>{money(quantity * o.unitPrice)}</strong>
+            </div>
+          </section>
+        ) : (
+          <>
+            <section className="guided-card">
+              <p>{event.title}</p>
+              <div className="guided-total">
+                <strong>
+                  {quantity}
+                  {o.unit}
+                </strong>
+                <strong>{money(quantity * o.unitPrice)}</strong>
+              </div>
+            </section>
+            <PersonaPicker
+              value={persona}
+              onChange={setPersona}
+              previous={user.lastPersona || undefined}
+            />
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={agreed}
+                required
+                onChange={(e) => setAgreed(e.target.checked)}
+              />
+              수량이 모여도 제공자 확인 전에는 진행이 확정되지 않는 점을
+              확인했어요.
+            </label>
+          </>
+        )}
+        <p className="order-payment-note">
+          지금은 수량만 신청해요. 앱에서 결제하지 않아요.
+        </p>
+      </div>
+      <footer className="guided-actions">
+        <button
+          className="btn primary full"
+          disabled={
+            busy ||
+            quantity < 1 ||
+            quantity > maximum ||
+            (step === 2 && (!agreed || !persona.name.trim()))
+          }
+        >
+          {busy
+            ? "저장하고 있어요…"
+            : step === 1
+              ? "다음"
+              : o.mine
+                ? "수량 변경하고 대기실로"
+                : "신청하고 대기실로"}
+          <ArrowRight size={17} />
+        </button>
+        {step === 2 && (
+          <button
+            type="button"
+            className="text-link"
+            disabled={busy}
+            onClick={() => setStep(1)}
+          >
+            <ChevronLeft size={16} />
+            수량 다시 고르기
+          </button>
+        )}
+      </footer>
+    </form>
+  );
+}

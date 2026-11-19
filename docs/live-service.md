@@ -26,7 +26,7 @@ Supabase transaction pooler에 node-postgres의 이름 없는 매개변수 쿼�
 
 ## 개발·검증·배포
 
-로컬 `.env.local`과 Vercel production에 `DATABASE_URL`, `COMMUNITY_ENABLED=true`, `ADMIN_KAKAO_IDS`와 기존 카카오 설정이 필요합니다. DB URL과 세션 비밀키에 `VITE_` 접두사를 붙이지 않습니다. 앱 기본 모드는 실제 서버입니다. 기존 시제품은 개발에서 명시적으로 `VITE_COMMUNITY_MODE=demo`를 지정할 때만 사용합니다.
+로컬 `.env.local`과 Vercel production에 `DATABASE_URL`, `COMMUNITY_ENABLED=true`, `ADMIN_KAKAO_IDS`와 기존 카카오 설정이 필요합니다. DB URL과 세션 비밀키에 `VITE_` 접두사를 붙이지 않습니다. 앱은 항상 실제 서버에 연결합니다. 브라우저 전용 시제품(데모 모드)은 삭제했습니다.
 
 - `pnpm test`: 인증·입력·권한 및 기존 기능 단위 검증.
 - `pnpm db:migrate`: 전용 Supabase DB에 마이그레이션 적용. 이미 적용한 파일은 변경하지 않습니다.

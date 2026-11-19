@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {koreanDayPeriod,parseForecast,parseWeather,weatherMood,weatherScene} from '../src/ambient-weather.ts';
+import {koreanDayPeriod,parseForecast,parseWeather,weatherMood,weatherScene} from '../src/home/ambient-weather.ts';
 import {createWeatherHandler,normalizeForecast} from '../server/weather.mjs';
 const now=Date.parse('2026-11-15T12:15:00+09:00');
 test('morning and afternoon use local clock boundaries',()=>{for(const[hour,period]of [[5,'morning'],[10,'day'],[11,'day'],[12,'afternoon'],[16,'afternoon'],[17,'evening'],[20,'night']])assert.equal(koreanDayPeriod(Date.parse(`2026-11-15T${String(hour).padStart(2,'0')}:00:00+09:00`)),period)});

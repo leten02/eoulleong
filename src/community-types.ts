@@ -16,7 +16,7 @@ export type CommunityRoom={event:CommunityEvent;isHost:boolean;me:{id:string;per
 export type ReviewRequest={id:string;name:string;workplace:string;status:string};
 
 export type PostCategory='story'|'wish'|'policy';
-export type YouthPolicy={eligibility:string;sourceUrl:string;applyUrl:string;deadline:string;contact:string};
+export type YouthPolicy={cover?:'youth-center'|'jobs'|'rent';eligibility:string;sourceUrl:string;applyUrl:string;deadline:string;contact:string};
 export type BoardAuthor={name:string;avatar:AvatarTone};
 export type BoardPost={id:string;proposal?:{activity:string;status:'open'|'confirmed'|'cancelled'};category:PostCategory;title:string;body:string;author:BoardAuthor;createdAt:string;updatedAt:string;policy:YouthPolicy|null;canEdit:boolean;canDelete:boolean;likes:number;liked:boolean;commentCount:number};
 export type BoardComment={id:string;body:string;author:BoardAuthor;createdAt:string;updatedAt:string;canEdit:boolean;canDelete:boolean};

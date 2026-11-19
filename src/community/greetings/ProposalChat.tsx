@@ -4,6 +4,7 @@ import Modal from "../../ui/Modal";
 import { CharacterPrompt } from "../../ui/GuidedSheet";
 import { communityApi } from "../../api/community-api";
 import { StartCoordination } from "../coordination/CoordinationForms";
+import { guessActivity } from "../coordination/activities";
 import type { CommunityUser } from "../../api/community-types";
 import "./greetings.css";
 
@@ -88,6 +89,7 @@ export default function ProposalChat({
         <StartCoordination
           post={draft}
           initialActivity={draft.activity}
+          titleFixed
           busy={busy}
           error={error}
           onSubmit={publish}
@@ -218,15 +220,18 @@ export default function ProposalChat({
                     className="text-link"
                     type="button"
                     onClick={() =>
-                      setDraft({
-                        title: "",
-                        body:
+                      {
+                        const body =
                           input.trim() ||
                           [...turns].reverse().find((t) => t.role === "user")
                             ?.content ||
-                          "",
-                        activity: "같이 저녁 먹기",
-                      })
+                          "";
+                        setDraft({
+                          title: "",
+                          body,
+                          activity: guessActivity(body),
+                        });
+                      }
                     }
                   >
                     직접 초안 쓰기

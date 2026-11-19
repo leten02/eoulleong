@@ -10,6 +10,7 @@ import type {
   CoordinationSlot,
 } from "../../api/community-types";
 import usePostCoordination from "./usePostCoordination";
+import { communityApi } from "../../api/community-api";
 import {
   AvailabilityForm,
   ConfirmCoordination,
@@ -53,6 +54,30 @@ export default function PostCoordinationPanel({
   const [availability, setAvailability] = useState(false);
   const [manage, setManage] = useState(false);
   const [greeting, setGreeting] = useState(false);
+  const [attending, setAttending] = useState(false),
+    [attendError, setAttendError] = useState("");
+  // Voters confirm from the post itself; without a saved name the room asks for one.
+  async function attendHere() {
+    if (attending) return;
+    if (!user?.lastPersona?.name) {
+      setGreeting(true);
+      return;
+    }
+    setAttending(true);
+    setAttendError("");
+    try {
+      await communityApi("greeting.attend", {
+        postId: post.id,
+        persona: user.lastPersona,
+      });
+      await load();
+      onAttended();
+    } catch (e) {
+      setAttendError(e instanceof Error ? e.message : "참석을 저장하지 못했어요.");
+    } finally {
+      setAttending(false);
+    }
+  }
 
   if (!enabled || post.category === "policy") return null;
   if (loading)
@@ -144,6 +169,28 @@ export default function PostCoordinationPanel({
           </p>
           {plan.meeting.status === "cancelled" ? (
             <p role="status">취소된 약속이에요.</p>
+          ) : canGreet &&
+            !plan.isHost &&
+            !plan.joined &&
+            Date.parse(plan.meeting.endsAt) > Date.now() ? (
+            <>
+              <button
+                className="btn primary full"
+                disabled={attending}
+                onClick={() => void attendHere()}
+              >
+                {attending ? "참석을 저장하고 있어요…" : "이 시간에 갈게요"}
+                <ArrowRight size={17} />
+              </button>
+              <button className="text-link" onClick={() => setGreeting(true)}>
+                인사방 열기
+              </button>
+              {attendError && (
+                <p role="alert" className="form-error">
+                  {attendError}
+                </p>
+              )}
+            </>
           ) : (
             <button
               className="btn primary full"
@@ -291,7 +338,12 @@ export default function PostCoordinationPanel({
                       </div>
                       {plan.isHost && (
                         <button
-                          className="btn outlined"
+                          className={
+                            Date.parse(s.startsAt) ===
+                            Date.parse(rec.startsAt || "")
+                              ? "btn primary"
+                              : "btn outlined"
+                          }
                           disabled={
                             busy || Date.parse(s.startsAt) <= Date.now()
                           }
@@ -308,7 +360,11 @@ export default function PostCoordinationPanel({
             {plan.isHost && (
               <div className="coordination-host-actions">
                 <button
-                  className="btn primary full"
+                  className={
+                    rec && rec.mode !== "waiting"
+                      ? "btn outlined full"
+                      : "btn primary full"
+                  }
                   disabled={busy}
                   onClick={() => void mutate("plan.recommend")}
                 >

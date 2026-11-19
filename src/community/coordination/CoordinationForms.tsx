@@ -8,6 +8,7 @@ import type {
   CoordinationSlot,
 } from "../../api/community-types";
 import type { PublicPlace } from "../../map/places";
+import { activityChoices } from "./activities";
 export const timeLabel = (value: string) =>
   new Intl.DateTimeFormat("ko-KR", {
     month: "long",
@@ -18,12 +19,6 @@ export const timeLabel = (value: string) =>
     hour12: false,
     timeZone: "Asia/Seoul",
   }).format(new Date(value));
-const activityChoices = [
-  "같이 저녁 먹기",
-  "보드게임 한 판",
-  "동네 한 바퀴",
-  "커피와 수다",
-];
 function nextEvening(days: number) {
   const date = new Date(Date.now() + days * 86400000 + 9 * 3600000)
     .toISOString()
@@ -38,6 +33,7 @@ type FormProps = {
 export function StartCoordination({
   post,
   initialActivity,
+  titleFixed = false,
   onBack,
   submitLabel = "가능한 시간 모으기",
   busy,
@@ -46,13 +42,16 @@ export function StartCoordination({
 }: FormProps & {
   post: Pick<BoardPost, "title" | "body">;
   initialActivity?: string;
+  titleFixed?: boolean;
   onBack?: () => void;
   submitLabel?: string;
 }) {
   const [title, setTitle] = useState(
       post.title.slice(0, 80) || post.body.replace(/\s+/g, " ").slice(0, 40),
     ),
-    [activity, setActivity] = useState(initialActivity || activityChoices[0]),
+    [activity, setActivity] = useState(
+      activityChoices.includes(initialActivity || "") ? initialActivity! : "",
+    ),
     [minimum, setMinimum] = useState(2),
     [capacity, setCapacity] = useState(6),
     [duration, setDuration] = useState(90),
@@ -98,22 +97,28 @@ export function StartCoordination({
         />
         {step === 0 ? (
           <>
-            <label>
-              모임 이름
-              <input
-                required
-                minLength={2}
-                maxLength={80}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </label>
+            {!titleFixed && (
+              <label>
+                모임 이름
+                <input
+                  required
+                  minLength={2}
+                  maxLength={80}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              </label>
+            )}
             <label>
               같이 할 일
               <select
+                required
                 value={activity}
                 onChange={(e) => setActivity(e.target.value)}
               >
+                <option value="" disabled>
+                  골라 주세요
+                </option>
                 {activityChoices.map((a) => (
                   <option key={a}>{a}</option>
                 ))}

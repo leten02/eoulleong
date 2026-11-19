@@ -5,7 +5,7 @@ import PersonaPicker from '../characters/ParticipationPersona';
 import SelectField from '../ui/SelectField';
 import {emptyPersona,parseParticipationDraft,participationDraftKey,type ParticipationPersona} from '../characters/persona';
 import type {CommunityEvent,CommunityUser,ReturnPlan} from '../api/community-types';
-import type {Gathering} from './planning';
+import {dateText,type Gathering} from './planning';
 
 const returnAreas=['대전 동구','대전 중구','대전 서구','대전 유성구','대전 대덕구','옥천읍'];
 
@@ -27,6 +27,7 @@ export function LiveParticipation({event,user,onSubmit,busy}:{event:Gathering;us
   try{sessionStorage.removeItem(key)}catch{}
  }
  return <form className="profile-form live-join-form" onSubmit={submit}>
+ <p className="live-join-meeting"><strong>{event.title}</strong><span>{dateText(event.date)} · {event.start} · {event.meetingPoint}</span></p>
   {editing?<PersonaPicker value={persona} onChange={setPersona} previous={user.lastPersona||undefined}/>:<>
    <div className="live-join-identity">
     <FriendAvatar tone={persona.avatar} accessory={persona.accessory}/>

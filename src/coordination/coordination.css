@@ -7,3 +7,8 @@
 @media(max-width:600px){.post-coordination{padding:16px 0}.coordination-candidate{align-items:stretch;flex-direction:column}.coordination-candidate .btn{width:100%}.coordination-number-row{grid-template-columns:repeat(2,minmax(0,1fr))}.coordination-number-row>label:last-child{grid-column:1/-1}.coordination-form input[type=datetime-local]{max-width:100%;font-size:16px}}
 
 .coordination-secondary-actions{display:flex;justify-content:center;gap:12px 20px;flex-wrap:wrap}.coordination-secondary-actions .text-link{min-height:44px}
+
+.coordination-candidate>div{min-width:0;overflow-wrap:anywhere}
+.coordination-host-actions,.coordination-availability{grid-template-columns:minmax(0,1fr)}
+.coordination-host-actions .btn,.coordination-candidate .btn{white-space:normal;text-align:center}
+.coordination-secondary-actions .text-link{white-space:normal;text-align:center}

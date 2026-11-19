@@ -57,7 +57,7 @@ export default function CommunityHub({
         coordination={coordination}
         user={user}
         enabled={boardEnabled}
-        policyOnly={tab === "policy" && !postId}
+        policyOnly={tab === "policy"}
         postId={postId}
         onLogin={onLogin}
         onOpen={onPost}

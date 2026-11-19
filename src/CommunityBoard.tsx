@@ -197,6 +197,7 @@ export default function CommunityBoard({
         postId={postId}
         user={user}
         enabled={enabled}
+        backLabel={policyOnly ? "정책 목록" : "이야기 목록"}
         onLogin={onLogin}
         onBack={() => {
           onOpen(null);

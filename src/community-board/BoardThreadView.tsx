@@ -28,6 +28,7 @@ export default function BoardThreadView({
   postId,
   user,
   enabled,
+  backLabel,
   onLogin,
   onBack,
   onChanged,
@@ -36,6 +37,7 @@ export default function BoardThreadView({
   postId: string;
   user: CommunityUser | null;
   enabled: boolean;
+  backLabel: string;
   onLogin: () => void;
   onBack: () => void;
   onChanged: () => void;
@@ -140,7 +142,7 @@ export default function BoardThreadView({
       <div className="board-thread-toolbar">
         <button className="text-link" onClick={onBack}>
           <ArrowLeft size={18} />
-          이야기 목록
+          {backLabel}
         </button>
         <button
           className="icon-btn"

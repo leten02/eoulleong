@@ -45,18 +45,7 @@
 .home-search button{display:grid;place-items:center;min-width:32px;min-height:40px;flex-shrink:0}
 .home-search:focus-within{outline:2px solid var(--ring);outline-offset:3px}
 .home-calendar-button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 16px;background:#fff;border-radius:19px;font-size:15px;font-weight:650;color:var(--color-community-ink);flex-shrink:0}
-.home-search-empty{font-size:16px;line-height:1.7;color:var(--text-support);margin-bottom:24px}
 .live-app .home-mascot-stage,.live-app .home-mascot-hero{background:transparent;border-radius:0}
-.live-app .home-recommendations{margin-top:0}
-.live-app .home-open-meetings+.home-recommendations{margin-top:32px}
-.live-app .home-ideas-grid{grid-template-columns:minmax(0,1fr);gap:14px}
-.live-app .home-idea{display:grid;grid-template-columns:minmax(0,1fr) 106px;align-items:center;padding:18px;min-height:130px;border-radius:24px;box-shadow:0 3px 18px rgb(35 42 50 / 5%);background:#fff}
-.live-app .home-idea-top{grid-column:2;grid-row:1;aspect-ratio:1.15;border-radius:16px}
-.live-app .home-idea-copy{grid-column:1;grid-row:1;padding:0 18px 0 0}
-.live-app .home-idea h3{font-size:20px}.live-app .home-idea p{font-size:15px;margin-top:6px}
-.live-app .home-idea-bookmark{right:6px;top:6px;width:27px;height:27px}.live-app .home-idea-bookmark>svg{width:16px}
-.live-app .home-interest-filters button{background:#fff}.live-app .home-interest-filters button[aria-pressed=true]{background:var(--text-strong)}
-.live-app .home-open-meetings .live-event-card{background:#fff;box-shadow:0 3px 18px rgb(35 42 50 / 5%)}
 .modal .participant-intro .participant-stage,.modal .meeting-hello,.modal .hello-character,.modal .hello-meeting{background:transparent;border:0;box-shadow:none;border-radius:0}
 .modal .participant-stage{padding-inline:0}
 .modal:not(.intro-modal):has(.participant-stage),.modal.greeting-modal{background:var(--color-community-surface)}
@@ -70,8 +59,6 @@
  .live-app .home-tools{gap:10px}.home-search{padding-inline:13px;min-height:50px;border-radius:17px}.home-search input{font-size:15px}
  .home-calendar-button{padding:12px;min-height:50px;border-radius:17px}.home-calendar-button span{display:none}
  .live-app .home-mascot-copy{padding-bottom:14px}.live-app .home-discovery{padding-top:18px}
- .live-app .home-idea{grid-template-columns:minmax(0,1fr) 88px;padding:16px;min-height:118px;border-radius:22px}
- .live-app .home-idea-copy{padding-right:12px}.live-app .home-idea h3{font-size:19px}.live-app .home-idea p{font-size:15px}
  .live-app .gathering-calendar{padding:0}.live-app .calendar-week button{min-height:56px}
  .live-app .live-empty{padding:24px 0}.live-app .live-empty-art{width:135px}
  .live-app .live-profile{padding-top:0}.live-app .live-profile>.friend-avatar{width:150px;height:165px}
@@ -80,7 +67,7 @@
  .live-app .live-room-heading{margin-bottom:28px}.live-app .live-room-switch{background:#fff}
  .live-app .live-return-route{padding-top:8px}
 }
-@media(max-width:360px){.home-search{gap:8px}.home-search input{font-size:14px}.live-app .home-idea{grid-template-columns:minmax(0,1fr) 78px;padding:14px;gap:0}.live-app .home-idea h3{font-size:18px}.live-app .home-idea-copy{padding-right:10px}.live-app .live-member-scene{gap:20px 8px}}
+@media(max-width:360px){.home-search{gap:8px}.home-search input{font-size:14px}.live-app .live-member-scene{gap:20px 8px}}
 @media(max-width:1023px){.live-app .app-body:has(.main[data-page=today]):before{height:310px}}
 @media(max-width:600px){.live-app .app-body:has(.main[data-page=today]):before{height:280px}}
 .live-app .app-body:has(.main[data-page=evening]):before{height:610px}

@@ -98,56 +98,6 @@
   --state-disabled-opacity: 0.43;
 }
 
-.dark {
-  --background: #17171a;
-  --foreground: #f2f2f4;
-  --card: #1e1e22;
-  --card-foreground: #f2f2f4;
-  --popover: #1e1e22;
-  --popover-foreground: #f2f2f4;
-
-  --primary: #c58bdd;
-  --primary-foreground: #14121f;
-  --primary-strong: #d4a8e5;
-  --primary-soft: #35203e;
-
-  --secondary: #2a2a30;
-  --secondary-foreground: #f2f2f4;
-  --muted: #2a2a30;
-  --muted-foreground: #9b9ba5;
-  --accent: #35203e;
-  --accent-foreground: #d4a8e5;
-  --destructive: #f26b6b;
-  --border: rgb(255 255 255 / 10%);
-  --input: rgb(255 255 255 / 15%);
-  --ring: #c58bdd;
-
-  --care: #e8b545;
-  --care-foreground: #f3d38a;
-  --care-bg: #2c2513;
-  --care-border: #4a3d1c;
-  --st-good: #2fbf82;
-  --st-mid: #e8b545;
-  --st-low: #f26b6b;
-  --st-good-bg: #12271d;
-  --st-good-fg: #4ad999;
-  --st-mid-bg: #2c2513;
-  --st-low-bg: #2c1414;
-  --st-low-fg: #ff9494;
-
-  --fill-normal: rgb(255 255 255 / 8%);
-  --fill-alternative: rgb(255 255 255 / 5%);
-  --fill-strong: rgb(255 255 255 / 16%);
-  --line-normal: rgb(255 255 255 / 22%);
-  --line-alternative: rgb(255 255 255 / 8%);
-  --line-strong: rgb(255 255 255 / 45%);
-
-  --shadow-normal: 0 0 1px rgb(0 0 0 / 20%), 0 1px 2px rgb(0 0 0 / 24%);
-  --shadow-emphasize: 0 0 1px rgb(0 0 0 / 20%), 0 1px 4px rgb(0 0 0 / 20%), 0 2px 8px rgb(0 0 0 / 24%);
-  --shadow-strong: 0 0 4px rgb(0 0 0 / 20%), 0 4px 8px rgb(0 0 0 / 20%), 0 6px 12px rgb(0 0 0 / 24%);
-  --shadow-heavy: 0 0 8px rgb(0 0 0 / 24%), 0 8px 16px rgb(0 0 0 / 24%), 0 16px 20px rgb(0 0 0 / 32%);
-}
-
 
 /* 어울렁 보조 팔레트. 글씨는 ink, 넓은 영역은 surface 토큰을 사용한다. */
 :root {

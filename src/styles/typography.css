@@ -16,51 +16,24 @@
 body{color:var(--text-strong)}
 .main :is(h1,h2,h3),.modal :is(h2,h3,legend){color:var(--text-strong)}
 .main :is(p,small,dt,dd),.modal :is(p,small,dt,dd){color:var(--text-body)}
-.main .program-body h2{color:var(--text-strong)!important}
-.main .home-cover h1{color:#243e30}
-.main .home-cover-copy>span,.home-cover-intro{color:#31533e}
 .web-appbar>strong,.native-appbar>strong{font-weight:700;color:var(--text-strong)}
 .web-appbar>strong{font-size:20px}
 .sidebar .town-label{color:var(--text-body);font-size:14px}
-.sidebar .nav-caption,.sidebar-bottom>p{color:var(--text-support);font-size:13px}
-.sidebar .desktop-nav button:not(.active),.sidebar-bottom>button:not(.active),.bottom-nav>button:not(.active){color:var(--text-body)}
-.hub-section-title>span,.hub-count,.web-event-facts,.activity-meta,.program-location,.program-bottom,.program-cost{color:var(--text-body)}
-.hub-section-title>span{font-size:14px;font-weight:500}
-.hub-room-card>.subtle,.activity-library>small{font-size:13px;color:var(--text-support)}
-.hub-room-top>span,.hub-room-friends strong{color:var(--text-strong)!important}
-.gathering-eyebrow,.gathering-cover dt,.gathering-cover dd,.gathering-room-label>span{color:var(--text-body)}
-.gathering-cover dl>div{font-size:14px}
-.web-journey .journey-title{margin-bottom:18px;color:var(--text-body)}
-.web-journey .journey-title h2{margin:0;font-size:20px}
-.web-journey li,.web-journey li em,.web-journey li small{color:var(--text-body)}
-.web-journey li.current{color:var(--text-strong)}
-.web-journey li>span{color:var(--text-body)}
-.web-journey li.current>span{color:white}
-.web-journey li.done>span{color:var(--color-community-ink)}
-.web-journey li em,.web-journey li small{font-size:13px}
-.timeline-item p,.timeline-item>time,.info-list dt,.info-list dd,.request-summary p,.driver-option p,.driver-option small,.plain-note p,.privacy-note p,.metrics-list small{color:var(--text-body)}
-.section-label>span,.subtle,.optional,.field-meta,.private-label,.helper-text,.form-section-note,.prototype-note,.modal-description,.modal-description.prototype-note{color:var(--text-support)}
-.optional,.helper-text,.form-section-note,.modal-description.prototype-note{font-size:14px;line-height:1.7}
-.profile-form label:not(.checkbox-row):not(.file-upload),.public-profile-form label,.public-profile-form legend,.participant-intro>label,.checkbox-row,.choice-row,.modal form .form-section-title{color:var(--text-strong)}
+.sidebar-bottom>p{color:var(--text-support);font-size:13px}
+.sidebar .desktop-nav button:not(.active),.sidebar-bottom>button:not(.active){color:var(--text-body)}
+.info-list dt,.info-list dd{color:var(--text-body)}
+.optional,.modal-description{color:var(--text-support)}
+.optional{font-size:14px;line-height:1.7}
+.profile-form label:not(.checkbox-row):not(.file-upload),.public-profile-form label,.public-profile-form legend,.participant-intro>label,.checkbox-row{color:var(--text-strong)}
 .profile-form label:not(.checkbox-row):not(.file-upload),.participant-intro>label{font-size:15px}
-.profile-form input:not([type=checkbox]):not([type=file]),.participant-intro input,.public-profile-form textarea,.mingling textarea,.select-field-trigger{color:var(--text-strong)}
+.profile-form input:not([type=checkbox]):not([type=file]),.participant-intro input,.public-profile-form textarea,.select-field-trigger{color:var(--text-strong)}
 input::placeholder,textarea::placeholder,.profile-form input::placeholder,.profile-form textarea::placeholder{color:var(--text-placeholder);opacity:1}
-.select-field-trigger.placeholder,.select-field-options button,.form-section-optional>summary,.optional-upload>summary,.file-upload{color:var(--text-body)}
-.flow-steps li{font-size:13px;color:var(--text-body)}
-.flow-steps li>span{color:var(--text-body)}
-.flow-steps li.current{color:var(--primary)}
-.flow-steps li.current>span{color:white}
-.flow-steps li.done,.flow-steps li.done>span{color:var(--color-community-ink)}
+.select-field-trigger.placeholder,.select-field-options button{color:var(--text-body)}
 .mode-switch button:not(.active),.persona-moods button:not([aria-pressed=true]){color:var(--text-body)}
-.mingling .mingling-question{color:var(--text-strong);font-weight:650}
-.mingling>small,.mingling-heading>span,.place-privacy,.kakao-account p,.kakao-places p,.place-results small{color:var(--text-support);font-size:14px}
-.public-consent small,.member-profile>small,.room-actual,.room-feedback,.room-sample-note,.room-privacy p{color:var(--text-body)}
-.room-avatar-row>button>small{font-size:13px}
-.notice-list h3,.notice-list p,.notice-list small,.ops-section li,.ops-transparency p,.ops-boundary,.ops-facts small,.ops-feedback{color:var(--text-body)}
+.kakao-account p{color:var(--text-support);font-size:14px}
 .form-error{color:#9f242e!important}
-.text-link.muted{color:var(--text-body)}
 button:disabled{opacity:1;cursor:not-allowed}
-.btn:disabled,.btn.primary:disabled,.btn.soft:disabled,.btn.outlined:disabled,.kakao-login:disabled{color:var(--text-support);background:#edf0f3;border-color:#edf0f3;box-shadow:none;opacity:1}
+.btn:disabled,.btn.primary:disabled,.btn.outlined:disabled,.kakao-login:disabled{color:var(--text-support);background:#edf0f3;border-color:#edf0f3;box-shadow:none;opacity:1}
 .logo-mark>img{display:block;width:100%;height:100%;object-fit:contain}
 
 /* Keep the rounded dialog as a clipping shell; only its interior scrolls. */
@@ -74,7 +47,6 @@ button:disabled{opacity:1;cursor:not-allowed}
 @media(max-width:767px){.modal-scroll{scrollbar-width:none}.modal-scroll::-webkit-scrollbar{display:none}}
 @media(min-width:768px){:root{--modal-pad-top:28px;--modal-pad-x:28px;--modal-pad-bottom:28px}}
 @media(min-width:1024px){:root{--modal-pad-top:30px;--modal-pad-x:32px;--modal-pad-bottom:30px}.modal-scroll{scrollbar-width:thin}}
-.stat-grid strong,.metrics-list strong{color:var(--text-strong)}
 
 .modal-head{position:sticky;top:calc(-1 * var(--modal-pad-top));z-index:10;margin-top:calc(-1 * var(--modal-pad-top));margin-inline:calc(-1 * var(--modal-pad-x));padding:var(--modal-pad-top) var(--modal-pad-x) 10px;background:#fff;border-bottom:1px solid #e5e8ec}
 .modal:before{z-index:15;pointer-events:none}
@@ -84,31 +56,19 @@ button:disabled{opacity:1;cursor:not-allowed}
 .intro-modal .modal-head{position:static;display:block;margin:0;padding:66px 24px 0;border:0;background:transparent;flex-shrink:0}
 .intro-modal .modal-head h2{text-align:center;white-space:pre-line;font-size:34px;line-height:1.35;letter-spacing:-1px;color:var(--text-strong)}
 .intro-modal .modal-head .icon-btn{position:absolute;top:16px;right:16px;background:transparent;z-index:5}
-.simple-intro{position:relative;flex:1;min-height:360px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate;padding:24px}
-.simple-intro .intro-character{position:absolute;left:50%;bottom:-145px;transform:translateX(-50%);width:490px;height:530px;max-width:none;object-fit:contain;z-index:-1}
-.simple-intro>.btn{min-height:54px;border-radius:999px;background:#fff;color:var(--text-strong);font-size:16px;box-shadow:0 3px 18px #2b193b12}
 @media(max-width:767px){
  .intro-modal.modal{top:0;bottom:0;left:0;right:0;translate:none;width:100%;max-width:480px;height:100dvh;max-height:100dvh;margin:0 auto;border-radius:0}
  .intro-modal .modal-scroll{height:100%;min-height:0;max-height:100dvh}
  .intro-modal:before{display:none}
  .intro-modal .modal-head{padding-top:max(92px,calc(62px + env(safe-area-inset-top,0px)))}
  .intro-modal .modal-head h2{font-size:32px}
- .simple-intro{min-height:0;padding:24px 24px calc(28px + var(--app-safe-bottom))}
- .simple-intro .intro-character{bottom:-135px;width:470px;height:510px}
 }
-@media(max-height:650px){.intro-modal .modal-head{padding-top:58px}.intro-modal .modal-head h2{font-size:28px}.simple-intro{min-height:0}.simple-intro .intro-character{width:390px;height:420px;bottom:-145px}}
+@media(max-height:650px){.intro-modal .modal-head{padding-top:58px}.intro-modal .modal-head h2{font-size:28px}}
 .intro-modal.modal{animation:none}
 .modal-head .icon-btn,.topbar .icon-btn{color:var(--text-body)}
 /* Individually exported original artwork already contains its avatar color. */
 .friend-avatar.apricot img,.friend-avatar.sage img{filter:none}
-.intro-brand{position:absolute;top:18%;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:10px;color:#30243c;font-size:28px;font-weight:800;letter-spacing:-1.3px;opacity:0;transition:opacity .35s ease;pointer-events:none}
-.intro-brand img{width:45px;height:45px}
 .intro-modal:has(.intro-logo) .modal-head h2{opacity:0}
 .intro-modal .modal-head h2{transition:opacity .45s ease}
-.intro-logo .intro-brand{opacity:1}
-.simple-intro .intro-character{transition:transform 1s cubic-bezier(.22,.7,.25,1),opacity .7s ease;transform-origin:50% 90%}
-.intro-logo .intro-character{opacity:0;transform:translate(-50%,65%) scale(.92)}
-.intro-hello .intro-character{opacity:1;transform:translate(-50%,0) scale(1)}
-.intro-logo>.btn{visibility:hidden}
-@media(prefers-reduced-motion:reduce){.intro-brand,.intro-modal .modal-head h2,.simple-intro .intro-character{transition:none}}
+@media(prefers-reduced-motion:reduce){.intro-modal .modal-head h2{transition:none}}
 .kakao-unavailable{display:grid;gap:14px;margin:12px 0}.kakao-unavailable>p{font-size:14px;line-height:1.8;color:var(--text-body);margin:0}.kakao-unavailable>.btn{font-size:14px;min-height:46px}

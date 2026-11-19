@@ -22,15 +22,6 @@
 .character-accessories button>i{position:absolute;right:4px;top:3px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#315e48;color:#fff}
 .character-accessories button:hover{background:#fafbfc}
 .character-accessories button:focus-visible{outline:2px solid #7b3694;outline-offset:3px}
-.room-character-scene{position:relative;isolation:isolate;gap:10px;padding:20px 10px 5px;min-height:125px;align-items:flex-end}
-.room-character-scene:before{content:'';position:absolute;inset:51% 0 10px;border-radius:50%;background:#e2ece3;z-index:-1}
-.room-character-scene>button{position:relative;flex:0 1 64px;min-width:0;width:64px;padding:4px 1px 8px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
-.room-character-scene>button.selected:after{content:'';position:absolute;bottom:0;left:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:#315e48}
-.room-character-scene>button .friend-avatar{width:60px;height:64px;background:transparent;border-radius:0;padding:0;max-width:100%}
-.room-character-scene>button>span:not(.friend-avatar){font-size:14px;font-weight:650;max-width:100%;overflow-wrap:anywhere}
-.room-character-scene>button>small{font-size:12px;color:var(--text-support)}
-.room-character-scene>button:nth-child(even){padding-top:17px!important}
-.room-mascot-area>.friend-avatar{overflow:visible}
 .hello-launcher{display:flex;align-items:center;gap:12px;width:100%;min-height:86px;padding:12px 0;margin:0 0 20px;background:transparent;border:0;border-bottom:1px solid #e2e7e5;text-align:left;color:var(--text-strong)}
 .hello-launcher>.friend-avatar{height:60px;width:58px;flex-shrink:0}
 .hello-launcher>span:not(.friend-avatar){flex:1;min-width:0;display:grid;gap:4px}
@@ -53,17 +44,11 @@
 .hello-meeting{width:calc(100% + 48px);display:grid;justify-items:center;gap:7px;padding:20px 24px calc(26px + var(--app-safe-bottom));background:#e8f0e8;color:#314c3c;font-size:15px;line-height:1.6}
 .hello-meeting>strong{font-size:16px;font-weight:750}
 .hello-meeting>span:last-child{display:flex;align-items:center;justify-content:center;gap:6px}
-.empty-state>span>.friend-avatar{width:100%;height:100%}
-.enrolled-success+.enrolled-room-cta{margin-bottom:10px}
 @keyframes character-arrive{0%{translate:0 14px;rotate:-7deg;opacity:0}65%{translate:0 -4px;rotate:4deg;opacity:1}100%{translate:0 0;rotate:0deg;opacity:1}}
 @keyframes character-stroll{0%,100%{translate:0 0;rotate:0deg}20%{translate:5px -3px;rotate:3deg}40%{translate:10px 0;rotate:-3deg}65%{translate:4px -4px;rotate:2deg}85%{translate:-3px 0;rotate:-2deg}}
 @media(prefers-reduced-motion:no-preference){
  .character-arrive{animation:character-arrive .6s ease-out both}
  .character-roam{animation:character-stroll 4.5s ease-in-out 1}
- .room-character-scene>button:nth-child(2) .character-roam,.home-cover-friends>.friend-avatar:nth-child(3){animation-delay:.15s}
- .room-character-scene>button:nth-child(3) .character-roam,.home-cover-friends>.friend-avatar:nth-child(4){animation-delay:.3s}
- .room-character-scene>button:nth-child(4) .character-roam{animation-delay:.4s}
- .room-character-scene>button:nth-child(5) .character-roam{animation-delay:.5s}
  .hello-launcher:hover>.friend-avatar{animation:character-arrive .6s ease-out}
 }
 @media(prefers-reduced-motion:reduce){.character-arrive,.character-roam{animation:none!important}}
@@ -75,10 +60,8 @@
  .meeting-hello{padding-top:30px}
  .hello-character>.friend-avatar{width:300px;height:310px}
 }
-@media(max-width:370px){.room-character-scene{gap:5px;padding-inline:4px}.hello-name h3{font-size:36px}}
+@media(max-width:370px){.hello-name h3{font-size:36px}}
 @media(max-height:700px){.meeting-hello{padding-top:12px}.hello-name h3{font-size:32px}.hello-name p{font-size:17px}.hello-character{min-height:160px}.hello-character>.friend-avatar{width:205px;height:215px}.hello-meeting{padding-block:12px}.hello-meeting>strong{font-size:14px}}
 .friend-avatar>.prop-meal{top:32%}
-.room-character-scene{width:100%;flex-wrap:nowrap;gap:6px}
-.room-mascot-area>div{margin-top:10px}
 .modal .participant-stage>.friend-avatar{width:146px;height:146px}
 .greeting-modal .modal-head{position:sticky;top:calc(-1 * var(--modal-pad-top));z-index:3}

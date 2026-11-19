@@ -7,14 +7,18 @@
 .participant-stage>.friend-avatar{width:146px;height:146px}
 .participant-stage{overflow:visible;background:transparent;min-height:190px}
 .participant-stage>strong{font-size:22px;color:var(--text-strong);margin-top:8px}
+.participant-intro{container-type:inline-size}
 .character-accessories{min-width:0;border:0;padding:0}
 .character-accessories legend{font-size:15px;font-weight:650;color:var(--text-body);margin-bottom:12px}
 .character-accessories>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.character-accessories button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:10px 2px 12px;min-width:0;min-height:110px;border-radius:15px;background:#fff;color:var(--text-body);border:0}
+.character-accessories button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;padding:12px 6px;min-width:0;min-height:110px;border-radius:15px;background:#fff;color:var(--text-body);border:0}
 .character-accessories button[aria-pressed=true]{box-shadow:0 3px 18px #293c4416}
 .character-accessories button[aria-pressed=true]>span:last-of-type{font-weight:750;color:#315e48}
-.character-accessories .friend-avatar{width:62px;height:65px}
-.character-accessories button>span:last-of-type{font-size:13px;line-height:1.5;white-space:nowrap}
+.character-accessories button>.friend-avatar{width:min(62px,90%);height:auto;aspect-ratio:62/65;margin-bottom:6px;flex:none}
+.character-accessories button>span:last-of-type{max-width:100%;font-size:13px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;text-align:center}
+@container (width < 296px){
+ .character-accessories>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 .character-accessories button>i{position:absolute;right:4px;top:3px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#315e48;color:#fff}
 .character-accessories button:hover{background:#fafbfc}
 .character-accessories button:focus-visible{outline:2px solid #7b3694;outline-offset:3px}
@@ -71,7 +75,7 @@
  .meeting-hello{padding-top:30px}
  .hello-character>.friend-avatar{width:300px;height:310px}
 }
-@media(max-width:370px){.character-accessories>div{gap:3px}.character-accessories button>span:last-of-type{font-size:12px}.character-accessories .friend-avatar{width:54px;height:58px}.room-character-scene{gap:5px;padding-inline:4px}.hello-name h3{font-size:36px}}
+@media(max-width:370px){.room-character-scene{gap:5px;padding-inline:4px}.hello-name h3{font-size:36px}}
 @media(max-height:700px){.meeting-hello{padding-top:12px}.hello-name h3{font-size:32px}.hello-name p{font-size:17px}.hello-character{min-height:160px}.hello-character>.friend-avatar{width:205px;height:215px}.hello-meeting{padding-block:12px}.hello-meeting>strong{font-size:14px}}
 .friend-avatar>.prop-meal{top:32%}
 .room-character-scene{width:100%;flex-wrap:nowrap;gap:6px}

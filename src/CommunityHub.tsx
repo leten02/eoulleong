@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import CommunityBoard from "./CommunityBoard";
-import type { CommunityUser } from "./community-types";
+import type { CommunityUser, CoordinationAccess } from "./community-types";
 import "./community-hub.css";
 
 type Props = {
+  coordination: CoordinationAccess;
   user: CommunityUser | null;
   boardEnabled: boolean;
   postId: string | null;
@@ -12,6 +13,7 @@ type Props = {
 };
 
 export default function CommunityHub({
+  coordination,
   user,
   boardEnabled,
   postId,
@@ -52,6 +54,7 @@ export default function CommunityHub({
         ))}
       </div>
       <CommunityBoard
+        coordination={coordination}
         user={user}
         enabled={boardEnabled}
         policyOnly={tab === "policy" && !postId}

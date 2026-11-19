@@ -1,11 +1,9 @@
-import type {AvatarTone,Profile} from './data';
+import type {AvatarTone} from './characters';
 export type CharacterAccessory='wave'|'meal'|'book'|'walk';
 export type ParticipationPersona={name:string;avatar:AvatarTone;nameMode:'nickname'|'name';mood:string;accessory?:CharacterAccessory};
-export type MinglingReply={question:string;answer:string};
 export const emptyPersona=():ParticipationPersona=>({name:'',avatar:'grape',nameMode:'nickname',mood:'',accessory:'wave'});
 export const moods=['편하게 이야기할래요','조용히 듣고 싶어요','새로운 걸 해볼래요'];
 export function normalizePersona(persona:ParticipationPersona):ParticipationPersona{return {name:persona.name.trim().slice(0,12),avatar:['grape','apricot','sage'].includes(persona.avatar)?persona.avatar:'grape',nameMode:persona.nameMode==='name'?'name':'nickname',mood:moods.includes(persona.mood)?persona.mood:'',accessory:['wave','meal','book','walk'].includes(persona.accessory||'')?persona.accessory:'wave'}}
-export function participationProfile(profile:Profile,persona?:ParticipationPersona):Profile{return persona?{...profile,nickname:persona.name,publicCard:{intro:'',interests:[],visible:false,...profile.publicCard,avatar:persona.avatar}}:profile}
 export function conversationQuestions(activity:string,mood:string){const common=['옥천에서 같이 가보고 싶은 곳 하나만 꼽는다면?','퇴근 후 한 시간이 생기면 뭘 하고 싶어요?','요즘 나를 웃게 한 작은 일은?'];const first=activity.includes('게임')?'같이 해보고 싶은 보드게임이나 어릴 때 좋아했던 놀이는?':activity.includes('바퀴')||activity.includes('산책')?'산책할 때 수다, 음악, 조용한 풍경 중 무엇이 좋아요?':'오늘 같이 먹고 싶은 메뉴는?';return [...(mood==='조용히 듣고 싶어요'?['말없이 골라도 좋아요. 오늘 기분을 음식으로 표현하면?']:[]),first,...common]}
 
 export type ParticipationDraft={eventId:string;expiresAt:number;persona:ParticipationPersona;activity:string;choice:''|'passenger'|'driver'|'self';ride:{mode:'passenger'|'driver';destination:string;time:string;sameGender:boolean;seats:number};gender:string;demo:boolean};

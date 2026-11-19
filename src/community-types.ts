@@ -1,6 +1,6 @@
 export type SharedOrder={persona?:ParticipationPersona|null;isHost?:boolean;kind:'split'|'visit';item:string;unit:string;unitPrice:number;minimum:number;maximum:number;deadline:string;supplier:string;confirmedAt:string|null;quantity:number;mine:number};
 import type {Gathering} from './planning';
-import type {AvatarTone} from './data';
+import type {AvatarTone} from './characters';
 import type {ParticipationPersona,CharacterAccessory} from './persona';
 export type CommunityEvent=Gathering&{order?:SharedOrder|null;source:'member';isExample?:boolean;description:string;count:number;hostAlias:string;status:'open'|'cancelled';startsAt:string;endsAt:string};
 export type CommunityUser={id:string;role:'member'|'admin';workplace:string;verification:'none'|'pending'|'verified'|'rejected';verificationNote:string;lastPersona:ParticipationPersona|null;activityInterests:string[]};

@@ -1,4 +1,4 @@
-import type {AvatarTone} from './data';
+import type {AvatarTone} from './characters';
 import type {CharacterAccessory} from './persona';
 import {characterImage} from './characters';
 

@@ -1,4 +1,4 @@
-import type {AvatarTone} from './data';
+export type AvatarTone='grape'|'apricot'|'sage';
 import type {CharacterAccessory} from './persona';
 
 export const characters:readonly {tone:AvatarTone;label:string;image:string}[]=[

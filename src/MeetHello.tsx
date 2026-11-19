@@ -4,7 +4,7 @@ import Modal from './Modal';
 import {FriendAvatar} from './FriendAvatar';
 import {dateText,type Gathering} from './planning';
 import type {ParticipationPersona} from './persona';
-import type {AvatarTone} from './data';
+import type {AvatarTone} from './characters';
 
 export default function MeetHello({persona,nickname,event,tone='grape'}:{persona?:ParticipationPersona;nickname:string;event:Gathering;tone?:AvatarTone}){
  const [open,setOpen]=useState(false);

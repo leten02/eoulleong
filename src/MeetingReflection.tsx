@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {characterImage} from './characters';
-import type {AvatarTone} from './data';
+import type {AvatarTone} from './characters';
 import type {CommunityEvent,MeetingFeeling,ParticipationRecord} from './community-types';
 import './meeting-reflection.css';
 export const feelingLabels={happy:'좋았어요',sad:'아쉬웠어요'};

@@ -1,5 +1,5 @@
 import {Check} from 'lucide-react';
-import type {AvatarTone} from './data';
+import type {AvatarTone} from './characters';
 import {FriendAvatar} from './FriendAvatar';
 import type {CharacterAccessory} from './persona';
 

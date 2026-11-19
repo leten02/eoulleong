@@ -1,12 +1,13 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import {ArrowRight} from 'lucide-react';
-import {returnAreas} from './ParticipationForm';
 import {FriendAvatar} from './FriendAvatar';
 import PersonaPicker from './ParticipationPersona';
 import SelectField from './SelectField';
 import {emptyPersona,parseParticipationDraft,participationDraftKey,type ParticipationPersona} from './persona';
 import type {CommunityEvent,CommunityUser,ReturnPlan} from './community-types';
 import type {Gathering} from './planning';
+
+const returnAreas=['대전 동구','대전 중구','대전 서구','대전 유성구','대전 대덕구','옥천읍'];
 
 export function LiveParticipation({event,user,onSubmit,busy}:{event:Gathering;user:CommunityUser;onSubmit:(persona:ParticipationPersona)=>Promise<boolean>;busy:boolean}){
  const key=participationDraftKey(user.id,event.id);

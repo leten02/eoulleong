@@ -263,6 +263,10 @@ export function AvailabilityForm({
   const available = plan.slots.filter(
     (s) => Date.parse(s.startsAt) > Date.now(),
   );
+  // The panel remounts this form with the saved answer, so an unchanged selection means it is already saved.
+  const saved =
+    plan.mine.length > 0 &&
+    [...slots].sort().join() === plan.mine.map(normalize).sort().join();
   return (
     <form
       className="coordination-availability"
@@ -317,13 +321,21 @@ export function AvailabilityForm({
           {error}
         </p>
       )}
+      {saved && !busy && (
+        <p role="status" className="coordination-saved">
+          가능한 시간을 남겼어요. 제안자가 시간을 정하면 이 글에서 바로 참여할 수
+          있어요.
+        </p>
+      )}
       <button
         className="btn outlined full"
-        disabled={busy || (!!slots.length && !consent)}
+        disabled={busy || saved || (!!slots.length && !consent)}
       >
         {busy
           ? "저장 중…"
-          : slots.length
+          : saved
+            ? "가능한 시간 저장됨"
+            : slots.length
             ? "가능한 시간 저장"
             : plan.mine.length
               ? "참여 의향 철회"

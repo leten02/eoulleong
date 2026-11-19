@@ -5,6 +5,8 @@
 .motion-walk .mascot-sprite{background-image:url('/characters/motions/walk.png');animation-duration:.8s}
 .motion-cheer .mascot-sprite{background-image:url('/characters/motions/cheer.png');animation-duration:1.6s}
 .motion-meal .mascot-sprite{background-image:url('/characters/motions/meal.png');animation-duration:2.4s}
+.motion-write .mascot-sprite{background-image:url('/characters/motions/write.png');animation-duration:2.4s}
+.motion-home .mascot-sprite{background-image:url('/characters/motions/home.png');animation-duration:1.2s}
 @keyframes mascot-four-frames{0%{background-position:0 0}25%{background-position:100% 0}50%{background-position:0 100%}75%{background-position:100% 100%}100%{background-position:0 0}}
 .mascot-still{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 88%}.motion-rest .mascot-still{animation:mascot-rest 5s ease-in-out infinite}.motion-wait .mascot-still{animation:mascot-wait 4.8s ease-in-out infinite}
 .mascot-pair{position:absolute;inset:5% 0 0;display:flex;align-items:flex-end;justify-content:center;animation:mascot-go-together 4s ease-in-out infinite}.mascot-pair img{width:54%;height:78%;object-fit:contain;animation:mascot-small-step .8s ease-in-out infinite}.mascot-pair img+img{margin-left:-10%;animation-delay:-.4s}.motion-together:after{width:76%;left:12%}
@@ -15,3 +17,4 @@
 .mascot-motion[data-paused=true] *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.mascot-motion *{animation:none!important}}
 .motion-rest:after{bottom:22%}
+.motion-home:after{width:76%;left:12%}

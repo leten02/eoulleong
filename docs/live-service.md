@@ -18,7 +18,7 @@
 
 ## DB와 API
 
-`server/migrations`에 체크섬을 기록하는 순차 SQL 마이그레이션이 있습니다. `eoulleong` 스키마의 users, gatherings, participations, return_plans, messages, return_proposals, rate_limits, audit에 RLS를 적용했습니다. 공개 DB 역할은 해당 스키마와 함수에 접근할 수 없습니다. 서버에서 서명된 카카오 세션을 확인한 뒤 단일 요청 함수를 호출합니다.
+`server/migrations`에 체크섬을 기록하는 순차 SQL 마이그레이션이 있습니다. `eoulleong` 스키마의 users, gatherings, participations, return_plans, messages, return_proposals, rate_limits, audit와 shared_orders, shared_order_reservations, posts, post_comments, post_likes에 RLS를 적용했습니다. 공개 DB 역할은 해당 스키마와 함수에 접근할 수 없습니다. 서버에서 서명된 카카오 세션을 확인한 뒤 단일 요청 함수를 호출합니다.
 
 Supabase transaction pooler에 node-postgres의 이름 없는 매개변수 쿼리를 사용합니다. 파이프라이닝과 이름 있는 prepared statement를 사용하지 않습니다. 서버 인스턴스당 연결은 1개이며 연결·쿼리 시간 제한이 있습니다. 암호화와 Supabase CA를 통한 인증서 검증을 켰습니다. DB 비밀번호는 서버 환경변수에만 저장하며 브라우저로 보내지 않습니다.
 
@@ -41,3 +41,9 @@ Free 플랜의 사용량과 자동 일시정지 조건은 Supabase 대시보드�
 ## 비공개 모임 느낌 기록
 
 `reflection.set`은 로그인한 본인의 참여 기록에만 `happy`, `sad`, `null`을 저장합니다. 모임이 끝나기 전, 참여하지 않았거나 취소된 모임에는 기록할 수 없습니다. 달력 표정에는 해당 모임에서 고른 캐릭터를 사용합니다. 다른 모임의 캐릭터 선택은 이전 기록을 바꾸지 않습니다. `bootstrap.participationRecords`는 본인의 기록만 반환하며 대기실 참여자·공개 모임 정보에는 느낌이 포함되지 않습니다. 기록은 수정하거나 지울 수 있습니다.
+
+## 커뮤니티 운영 · 2026-11-19
+
+운영 DB에 007(함께 주문)·008(커뮤니티 피드)을 적용했다. 커뮤니티는 이야기·청년 정책을 제공하며 약속 찾기·만들기와 내 대기실은 내 어울렁에서 연다. 글은 로그인 없이 읽을 수 있고, 카카오로 로그인한 사용자는 동네 이야기·주문 희망 글, 답글, 좋아요를 저장한다. 청년 정책은 `ADMIN_KAKAO_IDS`에 등록된 계정만 등록·수정·삭제한다. 실제 정책은 운영자가 공식 공고를 확인해 직접 등록하며 테스트 예시를 운영 피드에 넣지 않는다.
+
+`node --env-file=.env.local scripts/verify-board.mjs`는 운영 반영 승인 후에만 실행한다. localhost 테스트 서버와 비공개 test scope로 여러 사용자·소유권·정책 권한을 검증하고 자체 생성 기록을 정리한다. 신규 DB의 전체 마이그레이션과 페이징·동시 신청 회귀 검증은 별도 로컬 DB 테스트를 사용한다.

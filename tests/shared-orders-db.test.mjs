@@ -1,0 +1,45 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,readdir} from 'node:fs/promises';
+import pg from 'pg';
+const url=process.env.ORDER_TEST_DB;
+test('shared order transactions on an isolated PostgreSQL database',{skip:!url},async t=>{
+ const parsed=new URL(url);
+ assert.ok(['127.0.0.1','localhost'].includes(parsed.hostname)&&parsed.pathname.startsWith('/eoulleong_orders_test_'),'Only a separately created local test database is allowed');
+ const pool=new pg.Pool({connectionString:url,max:5});
+ try{
+ for(const role of ['anon','authenticated'])await pool.query(`DO $$ BEGIN IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='${role}') THEN CREATE ROLE ${role} NOLOGIN; END IF; END $$`);
+ await pool.query('CREATE TABLE public.eoulleong_migrations(name text PRIMARY KEY,checksum text NOT NULL,applied_at timestamptz DEFAULT now())');
+ for(const name of (await readdir('server/migrations')).filter(n=>n.endsWith('.sql')).sort()){
+  for(const statement of (await readFile('server/migrations/'+name,'utf8')).split('-- migrate-breakpoint').map(s=>s.trim()).filter(Boolean))await pool.query(statement);
+ }
+ const request=async(subject,op,data={})=>(await pool.query('SELECT eoulleong.request($1,false,true,$2,$3::jsonb) AS result',[subject,op,JSON.stringify(data)])).rows[0].result;
+ const persona=name=>({name,avatar:'grape',accessory:'wave',nameMode:'nickname',mood:''});
+ const time=offset=>new Date(Date.now()+offset*3600000).toISOString();
+ const data={clientId:crypto.randomUUID(),persona:persona('제안자'),plan:{mode:'self'},event:{title:'테스트 반쪽 주문',activity:'같이 저녁 먹기',startsAt:time(24),endsAt:time(25),meetingPoint:'테스트 공개 장소',capacity:30,cost:'1인분 7000원',rideTimes:['23:59']},order:{kind:'split',item:'1인분 구성',unit:'인분',unitPrice:7000,minimum:2,maximum:3,deadline:time(23),supplier:'테스트 제공자'}};
+ const {id}=await request('qa:order:host','order.create',data);
+ const reserve=(who,quantity)=>request(who,'order.reserve',{gatheringId:id,quantity,persona:persona(who.endsWith('host')?'제안자':'이웃'),plan:{mode:'self'}});
+ await t.test('creation retry creates no fake host reservation',async()=>{assert.equal((await request('qa:order:host','order.create',data)).id,id);const boot=await request(null,'bootstrap');assert.equal(boot.ordersEnabled,true);assert.equal(boot.events.find(e=>e.id===id).order.quantity,0);});
+ await t.test('ordinary join cannot bypass order quantity',async()=>{await assert.rejects(()=>request('qa:order:alice','event.join',{gatheringId:id,persona:persona('이웃'),plan:{mode:'self'}}),/수량/)});
+ await t.test('concurrent applicants cannot exceed maximum',async()=>{const results=await Promise.allSettled([reserve('qa:order:alice',2),reserve('qa:order:bob',2)]);assert.equal(results.filter(r=>r.status==='fulfilled').length,1);assert.equal((await request(null,'bootstrap')).events.find(e=>e.id===id).order.quantity,2);});
+ const winner=(await request('qa:order:alice','bootstrap')).mine.some(e=>e.id===id)?'qa:order:alice':'qa:order:bob';
+ await t.test('quantity update replaces rather than increments and applies persona',async()=>{await reserve(winner,1);const room=await request(winner,'snapshot',{gatheringId:id});assert.equal(room.event.order.mine,1);assert.equal(room.event.order.quantity,1);assert.equal(room.event.order.isHost,false);assert.equal(room.event.order.persona.name,'이웃');assert.equal((await request(null,'bootstrap')).events.find(e=>e.id===id).order.persona,null);});
+ await t.test('members cannot confirm; host cannot confirm below minimum',async()=>{await assert.rejects(()=>request(winner,'order.confirm',{gatheringId:id,supplierAgreed:true}),/제안한/);await assert.rejects(()=>request('qa:order:host','order.confirm',{gatheringId:id,supplierAgreed:true}),/최소 수량/)});
+ await t.test('withdraw removes quantity and private room membership',async()=>{await request(winner,'order.withdraw',{gatheringId:id});assert.equal((await request(null,'bootstrap')).events.find(e=>e.id===id).order.quantity,0);await assert.rejects(()=>request(winner,'snapshot',{gatheringId:id}),/참여/);});
+ await reserve(winner,2);
+ await t.test('confirmation freezes changes and keeps chat accessible',async()=>{await request('qa:order:host','order.confirm',{gatheringId:id,supplierAgreed:true});await assert.rejects(()=>reserve(winner,1),/확정/);await assert.rejects(()=>request(winner,'event.leave',{gatheringId:id}),/확정/);await request(winner,'message.send',{gatheringId:id,clientId:crypto.randomUUID(),body:'테스트 대화'});assert.ok((await request(winner,'snapshot',{gatheringId:id})).messages.some(m=>m.body==='테스트 대화'));});
+ await t.test('confirmed order participants can mutually accept a return ride',async()=>{
+  await pool.query("UPDATE eoulleong.users SET verification='verified' WHERE subject=ANY($1)",[['qa:order:host',winner]]);
+  const plan=mode=>({mode,area:'대전 동구',time:'23:59',gender:'',sameGender:false,seats:mode==='driver'?2:0});
+  await request('qa:order:host','plan.update',{gatheringId:id,plan:plan('driver')});
+  await request(winner,'plan.update',{gatheringId:id,plan:plan('passenger')});
+  const host=(await request(winner,'snapshot',{gatheringId:id})).members.find(m=>m.isHost);
+  const proposal=await request(winner,'proposal.create',{gatheringId:id,peerId:host.id});
+  assert.equal((await request(winner,'proposal.respond',{gatheringId:id,proposalId:proposal.id,decision:'accept'})).status,'pending');
+  assert.equal((await request('qa:order:host','proposal.respond',{gatheringId:id,proposalId:proposal.id,decision:'accept'})).status,'accepted');
+ });
+ await t.test('test data is hidden from the real-user scope',async()=>{const result=(await pool.query("SELECT eoulleong.request(NULL,false,false,'bootstrap','{}') AS result")).rows[0].result;assert.equal(result.events.some(e=>e.id===id),false)});
+ await t.test('expired orders reject both reservations and confirmation',async()=>{await pool.query("UPDATE eoulleong.shared_orders SET confirmed_at=NULL,deadline=now()-interval '1 second' WHERE gathering_id=$1",[id]);await assert.rejects(()=>reserve(winner,1),/기한/);await assert.rejects(()=>request('qa:order:host','order.confirm',{gatheringId:id,supplierAgreed:true}),/기한/)});
+ await t.test('cancellation clears reservations',async()=>{await request('qa:order:host','event.cancel',{gatheringId:id});const count=await pool.query('SELECT count(*)::int AS n FROM eoulleong.shared_order_reservations WHERE gathering_id=$1',[id]);assert.equal(count.rows[0].n,0);await assert.rejects(()=>reserve(winner,1),/취소/);});
+ }finally{await pool.end()}
+});

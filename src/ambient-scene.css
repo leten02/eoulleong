@@ -21,7 +21,7 @@
 .live-app[data-scene=sunset]{--weather-plate:url('/backgrounds/weather-v1/sunset.png')}
 .live-app[data-scene=night]{--weather-plate:url('/backgrounds/weather-v2/night.png')}
 .live-app[data-scene=night] .app-body:before,.live-app[data-scene=night] .topbar{background-color:#252c51}
-.live-app[data-scene=night] :is(.ambient-trigger,.map-page-heading h1,.map-page-heading>p,.live-loading>p,.web-appbar>strong,.native-appbar>strong){color:#f6f4ff}
+.live-app[data-scene=night] :is(.ambient-trigger,.map-page-heading h1,.map-page-heading>p,.live-loading>p,.web-appbar>strong,.native-appbar>strong,.native-appbar>.icon-btn){color:#f6f4ff}
 .live-app[data-scene=night] .ambient-trigger:focus-visible{outline-color:#e6d4fa}
 .live-app[data-scene=night] .ambient-trigger{background:#252c51;border-radius:99px;padding-inline:12px}
 .live-app:not([data-scene=default]) .app-body:before{background-image:var(--weather-plate);background-size:cover;background-position:75% bottom}

@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-export type KakaoConfig={loginEnabled:boolean;mapsKey:string;identityPending?:boolean;identityUnavailable?:boolean};
+export type KakaoConfig={loginEnabled:boolean;mapsKey:string;previewIdentity?:boolean;identityPending?:boolean;identityUnavailable?:boolean};
 export function KakaoAccount({config,user,onBeforeLogin}:{config:KakaoConfig;user:{id:string}|null;onBeforeLogin?:()=>void}){
  const [error,setError]=useState('');
  function retry(){onBeforeLogin?.();const url=new URL(location.href);url.searchParams.set('auth','retry');location.assign(url.pathname+url.search+url.hash)}
@@ -7,7 +7,7 @@ export function KakaoAccount({config,user,onBeforeLogin}:{config:KakaoConfig;use
   {user&&<strong>카카오 계정 연결됨</strong>}
   {config.identityUnavailable?<div className="kakao-unavailable"><p role="status">로그인 연결을 확인하지 못했어요. 모임은 계속 둘러볼 수 있어요.</p><button type="button" className="btn outlined" onClick={retry}>로그인 연결 다시 확인</button></div>:
   user?<button type="button" className="text-link" onClick={async()=>{try{const r=await fetch('/api/logout',{method:'POST'});if(!r.ok)throw Error();history.replaceState(null,'','/#profile');location.reload()}catch{setError('로그아웃하지 못했어요. 다시 시도해 주세요.')}}}>로그아웃</button>:
-  <button type="button" className="kakao-login" disabled={!config.loginEnabled||config.identityPending} aria-busy={config.identityPending||undefined} onClick={()=>{onBeforeLogin?.();location.assign('/api/kakao-login')}}><span aria-hidden="true">●</span>{config.identityPending?'로그인 연결 확인 중…':config.loginEnabled?'카카오로 시작하기':'카카오 로그인 · 연결 준비 중'}</button>}
+  <button type="button" className="kakao-login" disabled={!config.loginEnabled||config.identityPending} aria-busy={config.identityPending||undefined} onClick={()=>{onBeforeLogin?.();location.assign('/api/kakao-login')}}><span aria-hidden="true">●</span>{config.identityPending?'로그인 연결 확인 중…':config.loginEnabled?(config.previewIdentity?'테스트 계정으로 계속':'카카오로 시작하기'):'카카오 로그인 · 연결 준비 중'}</button>}
   {user&&<p>신청 정보는 이 브라우저에만 저장돼요.</p>}{error&&<p role="alert">{error}</p>}
  </section>;
 }

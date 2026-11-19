@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseParticipationDraft,participationDraftKey} from '../src/persona.ts';
+import {parseParticipationDraft,participationDraftKey} from '../src/characters/persona.ts';
 const now=1000000;
 const draft={eventId:'e1',expiresAt:now+1800000,persona:{name:'  오늘친구  ',avatar:'sage',nameMode:'nickname',mood:'',accessory:'book'},activity:'보드게임 한 판',choice:'driver',ride:{mode:'driver',destination:'대전 동구',time:'20:50',sameGender:true,seats:2,driverId:'do-not-copy',proposal:{myAccepted:true,peerAccepted:true}},gender:'여성',demo:true,verification:'verified',accessToken:'do-not-copy'};
 test('temporary draft restores the chosen appearance, activity and return plan without copying approval data',()=>{

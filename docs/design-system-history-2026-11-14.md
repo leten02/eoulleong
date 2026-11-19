@@ -1,6 +1,6 @@
 # 어울렁 디자인 시스템
 
-2026-11-14 현재 구현 기준. 외부 레퍼런스의 분위기는 참고하되 제품 토큰은 `src/tokens.css`, 글자 역할은 `src/typography.css`를 사용합니다.
+2026-11-14 현재 구현 기준. 외부 레퍼런스의 분위기는 참고하되 제품 토큰은 `src/styles/tokens.css`, 글자 역할은 `src/styles/base.css`의 typography 구역를 사용합니다.
 
 ## 색과 표면
 

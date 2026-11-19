@@ -1,0 +1,387 @@
+import PostCoordinationPanel from "../coordination/PostCoordinationPanel";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft, RefreshCw } from "lucide-react";
+import { FriendAvatar } from "../../characters/FriendAvatar";
+import Modal from "../../ui/Modal";
+import { communityApi } from "../../api/community-api";
+import type {
+  CoordinationAccess,
+  BoardComment,
+  BoardPost,
+  BoardThread,
+  CommunityUser,
+} from "../../api/community-types";
+import PostEditor from "./PostEditor";
+import ReplyComposer from "./ReplyComposer";
+import EditComment from "./EditComment";
+import {
+  labels,
+  errorText,
+  when,
+  PolicyInfo,
+  PostActions,
+  Manage,
+  copyPost,
+} from "./shared";
+export default function BoardThreadView({
+  coordination,
+  postId,
+  user,
+  enabled,
+  backLabel,
+  onLogin,
+  onBack,
+  onChanged,
+}: {
+  coordination: CoordinationAccess;
+  postId: string;
+  user: CommunityUser | null;
+  enabled: boolean;
+  backLabel: string;
+  onLogin: () => void;
+  onBack: () => void;
+  onChanged: () => void;
+}) {
+  const [thread, setThread] = useState<BoardThread | null>(null),
+    [error, setError] = useState(""),
+    [loading, setLoading] = useState(false),
+    [busy, setBusy] = useState(false),
+    [notice, setNotice] = useState(""),
+    [link, setLink] = useState("");
+  const [editing, setEditing] = useState<BoardPost | null>(null),
+    [editComment, setEditComment] = useState<BoardComment | null>(null),
+    [deleting, setDeleting] = useState<"post" | BoardComment | null>(null);
+  const cursor = useRef<string | null>(null),
+    moreLoaded = useRef(false),
+    pendingFlight = useRef(false),
+    flight = useRef<AbortController | null>(null),
+    version = useRef(0);
+  const load = useCallback(
+    async (append = false) => {
+      if (!enabled) return;
+      flight.current?.abort();
+      const controller = new AbortController();
+      flight.current = controller;
+      const n = ++version.current;
+      pendingFlight.current = true;
+      setLoading(true);
+      setError("");
+      try {
+        const result = await communityApi<BoardThread>(
+          "board.thread",
+          {
+            postId,
+            ...(append && cursor.current ? { cursor: cursor.current } : {}),
+          },
+          controller.signal,
+        );
+        if (n !== version.current) return;
+        cursor.current = result.nextCursor;
+        if (append) moreLoaded.current = true;
+        setThread((previous) => ({
+          ...result,
+          comments:
+            append && previous
+              ? [
+                  ...previous.comments,
+                  ...result.comments.filter(
+                    (c) => !previous.comments.some((old) => old.id === c.id),
+                  ),
+                ]
+              : result.comments,
+        }));
+      } catch (e) {
+        if (!controller.signal.aborted) {
+          setError(errorText(e));
+          if (e instanceof Error && e.message.includes("삭제")) setThread(null);
+        }
+      } finally {
+        if (n === version.current) {
+          pendingFlight.current = false;
+          setLoading(false);
+        }
+      }
+    },
+    [postId, enabled],
+  );
+  useEffect(() => {
+    void load();
+    const timer = setInterval(() => {
+      if (!document.hidden && !moreLoaded.current && !pendingFlight.current)
+        void load();
+    }, 10000);
+    return () => {
+      clearInterval(timer);
+      flight.current?.abort();
+      version.current++;
+    };
+  }, [load]);
+  async function like() {
+    if (!user) {
+      onLogin();
+      return;
+    }
+    if (!thread || busy) return;
+    setBusy(true);
+    try {
+      const post = await communityApi<BoardPost>("board.like", {
+        postId,
+        liked: !thread.post.liked,
+      });
+      setThread((current) => (current ? { ...current, post } : current));
+      onChanged();
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  const post = thread?.post;
+  return (
+    <section className="board-thread">
+      <div className="board-thread-toolbar">
+        <button className="text-link" onClick={onBack}>
+          <ArrowLeft size={18} />
+          {backLabel}
+        </button>
+        <button
+          className="icon-btn"
+          disabled={loading}
+          aria-label="답글 새로 확인"
+          onClick={() => {
+            moreLoaded.current = false;
+            void load();
+          }}
+        >
+          <RefreshCw size={18} />
+        </button>
+      </div>
+      {error && (
+        <div className="board-error" role="alert">
+          <p>{error}</p>
+          <button className="text-link" onClick={() => void load()}>
+            다시 확인
+          </button>
+        </div>
+      )}
+      {!enabled ? (
+        <p className="board-empty">글 공간을 준비하고 있어요.</p>
+      ) : !thread ? (
+        !error && <p role="status">글을 불러오고 있어요…</p>
+      ) : (
+        <>
+          <article className="board-post is-thread">
+            <div className="board-author-column">
+              <FriendAvatar tone={post!.author.avatar} />
+            </div>
+            <div className="board-post-main">
+              <header>
+                <strong>{post!.author.name}</strong>
+                <time dateTime={post!.createdAt}>{when(post!.createdAt)}</time>
+                <Manage
+                  canEdit={post!.canEdit}
+                  canDelete={post!.canDelete}
+                  onEdit={() => setEditing(post!)}
+                  onDelete={() => setDeleting("post")}
+                />
+              </header>
+              <span className={"board-category category-" + post!.category}>
+                {labels[post!.category]}
+              </span>
+              {post!.title && <h2>{post!.title}</h2>}
+              <p className="board-body">{post!.body}</p>
+              {post!.policy && (
+                <>
+                  <PolicyInfo policy={post!.policy} />
+                  <p className="board-editor-note">
+                    운영자가 정리한 정책 · 최종 수정 {when(post!.updatedAt)}
+                  </p>
+                </>
+              )}
+              {post!.category === "wish" && (
+                <p className="board-editor-note">
+                  같이 주문하고 싶은 이야기예요. 실제 주문 수량으로 집계되지
+                  않아요.
+                </p>
+              )}
+              <PostActions
+                post={post!}
+                busy={busy}
+                onLike={() => void like()}
+                onOpen={() => document.getElementById("board-reply")?.focus()}
+                onShare={() =>
+                  void copyPost(postId, setLink, () =>
+                    setNotice("글 링크를 복사했어요."),
+                  )
+                }
+              />
+            </div>
+          </article>
+          <PostCoordinationPanel
+            post={post!}
+            user={user}
+            enabled={coordination.enabled}
+            greetingEnabled={coordination.greetingEnabled}
+            mapsKey={coordination.mapsKey}
+            onMeeting={coordination.onMeeting}
+            onAttended={coordination.onAttended}
+            onLogin={onLogin}
+          />
+          <div className="board-replies-heading">
+            <h3>답글 {post!.commentCount}</h3>
+            <span>
+              {moreLoaded.current
+                ? "새 답글은 새로고침해 주세요"
+                : "10초마다 새로 확인"}
+            </span>
+          </div>
+          {notice && (
+            <p className="board-notice" role="status">
+              {notice}
+            </p>
+          )}
+          <div className="board-replies">
+            {thread.comments.map((comment) => (
+              <article className="board-post is-reply" key={comment.id}>
+                <div className="board-author-column">
+                  <FriendAvatar tone={comment.author.avatar} />
+                </div>
+                <div className="board-post-main">
+                  <header>
+                    <strong>{comment.author.name}</strong>
+                    <time dateTime={comment.createdAt}>
+                      {when(comment.createdAt)}
+                    </time>
+                    <Manage
+                      canEdit={comment.canEdit}
+                      canDelete={comment.canDelete}
+                      onEdit={() => setEditComment(comment)}
+                      onDelete={() => setDeleting(comment)}
+                    />
+                  </header>
+                  <p className="board-body">{comment.body}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+          {thread.nextCursor && (
+            <button
+              className="text-link board-load-more"
+              disabled={loading}
+              onClick={() => void load(true)}
+            >
+              답글 더 보기
+            </button>
+          )}
+          <ReplyComposer
+            key={postId + ":" + (user?.id || "guest")}
+            postId={postId}
+            user={user}
+            author={
+              post?.canEdit && post.category !== "policy"
+                ? post.author
+                : user?.lastPersona
+                  ? {
+                      name: user.lastPersona.name,
+                      avatar: user.lastPersona.avatar,
+                    }
+                  : null
+            }
+            onLogin={onLogin}
+            onSaved={() => {
+              moreLoaded.current = false;
+              void load();
+              onChanged();
+            }}
+          />
+        </>
+      )}
+      {editing && user && (
+        <PostEditor
+          user={user}
+          category={editing.category}
+          initial={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            void load();
+            onChanged();
+          }}
+        />
+      )}
+      {editComment && (
+        <EditComment
+          comment={editComment}
+          postId={postId}
+          onClose={() => setEditComment(null)}
+          onSaved={() => {
+            setEditComment(null);
+            void load();
+            onChanged();
+          }}
+        />
+      )}
+      {deleting && (
+        <Modal
+          title={
+            deleting === "post" ? "글을 삭제할까요?" : "답글을 삭제할까요?"
+          }
+          onClose={() => {
+            if (!busy) setDeleting(null);
+          }}
+        >
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="button-row">
+            <button className="btn outlined" onClick={() => setDeleting(null)}>
+              유지하기
+            </button>
+            <button
+              className="btn danger"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  await communityApi(
+                    deleting === "post"
+                      ? "board.delete"
+                      : "board.comment.delete",
+                    {
+                      postId,
+                      ...(deleting === "post"
+                        ? {}
+                        : { commentId: deleting.id }),
+                    },
+                  );
+                  if (deleting === "post") onBack();
+                  else {
+                    setDeleting(null);
+                    void load();
+                    onChanged();
+                  }
+                } catch (e) {
+                  setError(errorText(e));
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              삭제하기
+            </button>
+          </div>
+        </Modal>
+      )}
+      {link && (
+        <Modal title="글 링크" onClose={() => setLink("")}>
+          <label className="board-share-link">
+            복사해서 공유해 주세요
+            <input readOnly value={link} onFocus={(e) => e.target.select()} />
+          </label>
+        </Modal>
+      )}
+    </section>
+  );
+}

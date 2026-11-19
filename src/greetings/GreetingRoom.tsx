@@ -13,18 +13,25 @@ type Message = {
   kind: "member" | "opening" | "podongi";
   mine: boolean;
 };
-type Room = { messages: Message[]; before: string | null; canSend: boolean };
+type Room = {
+  messages: Message[];
+  before: string | null;
+  canSend: boolean;
+  status: PostCoordination["status"];
+};
 
 export default function GreetingRoom({
   plan,
   user,
   onClose,
   onMeeting,
+  refreshPlan,
 }: {
   plan: PostCoordination;
   user: CommunityUser;
   onClose: () => void;
   onMeeting: () => void;
+  refreshPlan: () => Promise<void>;
 }) {
   const [room, setRoom] = useState<Room | null>(null);
   const [older, setOlder] = useState<Message[]>([]);
@@ -85,6 +92,10 @@ export default function GreetingRoom({
       control.abort();
     };
   }, [postId]);
+
+  useEffect(() => {
+    if (room && room.status !== plan.status) void refreshPlan();
+  }, [room, plan.status, refreshPlan]);
 
   useEffect(() => {
     if (!firstScroll.current && room?.messages.length) {
@@ -169,7 +180,11 @@ export default function GreetingRoom({
             <p>
               {meeting
                 ? timeLabel(meeting.startsAt) + " · " + meeting.meetingPoint
-                : "약속 확정 전에 가볍게 인사해요."}
+                : room?.status === "confirmed"
+                  ? "약속이 확정됐어요. 시간과 장소를 불러오고 있어요."
+                  : room?.canSend === false
+                    ? "인사방 기록이에요."
+                    : "약속 확정 전에 가볍게 인사해요."}
             </p>
           </section>
           {(cursor === undefined ? room?.before : cursor) && (

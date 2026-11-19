@@ -108,6 +108,7 @@ export default function PostCoordinationPanel({
     <GreetingRoom
       plan={plan}
       user={user}
+      refreshPlan={load}
       onClose={() => setGreeting(false)}
       onMeeting={() => {
         setGreeting(false);

@@ -13,13 +13,30 @@ export function plan(v={}){if(!v||typeof v!=='object'||Array.isArray(v))fail('�
 function publicPlace(v){if(v==null)return null;if(!v||typeof v!=='object'||Array.isArray(v)||typeof v.lat!=='number'||!Number.isFinite(v.lat)||Math.abs(v.lat)>90||typeof v.lng!=='number'||!Number.isFinite(v.lng)||Math.abs(v.lng)>180)fail('지도에서 장소를 다시 골라 주세요.');return {id:text(v.id,1,80,'장소 ID'),name:text(v.name,1,160,'장소 이름'),address:text(v.address||'',0,240,'장소 주소'),lat:v.lat,lng:v.lng}}
 function event(v={}){if(!v||typeof v!=='object'||Array.isArray(v))fail('모임 정보를 확인해 주세요.');const start=text(v.startsAt,20,35,'시작 시간'),end=text(v.endsAt,20,35,'종료 시간');const pattern=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?(Z|[+-]\d{2}:\d{2})$/;if(!pattern.test(start)||!pattern.test(end)||!Number.isFinite(Date.parse(start))||!Number.isFinite(Date.parse(end)))fail('모임 날짜와 시간을 확인해 주세요.');if(!Array.isArray(v.rideTimes)||!v.rideTimes.length||v.rideTimes.length>4||v.rideTimes.some(t=>typeof t!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)))fail('귀가 시간을 1~4개 골라 주세요.');return {title:text(v.title,2,80,'모임 이름'),description:text(v.description||'',0,1000,'모임 소개'),activity:one(v.activity,activities,'활동'),startsAt:start,endsAt:end,meetingPoint:text(v.meetingPoint,2,160,'만날 장소'),meetingLocation:publicPlace(v.meetingLocation),capacity:integer(v.capacity,2,30),cost:text(v.cost,1,120,'비용 안내'),rideTimes:[...new Set(v.rideTimes)].sort()}}
 export const publicReadOperations=new Set(['bootstrap','board.feed','board.thread','plan.get']);
-export const readOperations=new Set([...publicReadOperations,'snapshot','admin.queue']);
+export const readOperations=new Set([...publicReadOperations,'snapshot','admin.queue','greeting.read']);
 function safeUrl(v,required=false){const value=text(v||'',required?1:0,1000,'공식 링크');if(!value)return '';try{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password)throw Error();return u.href}catch{fail('https로 시작하는 공식 링크를 입력해 주세요.')}}
 function postFields(v){const category=one(v.category,['story','wish','policy'],'글 종류');let policy=null;if(category==='policy'){const p=v.policy||{};const deadline=text(p.deadline||'',0,10,'정책 신청 마감');if(deadline&&(!/^\d{4}-\d{2}-\d{2}$/.test(deadline)||!Number.isFinite(Date.parse(deadline))||new Date(deadline).toISOString().slice(0,10)!==deadline))fail('정책 마감일을 확인해 주세요.');policy={eligibility:text(p.eligibility,1,300,'신청 대상'),sourceUrl:safeUrl(p.sourceUrl,true),applyUrl:safeUrl(p.applyUrl),deadline,contact:text(p.contact||'',0,160,'문의처')};}return {category,title:text(v.title||'',category==='policy'?2:0,100,'제목'),body:text(v.body,1,2000,'글 내용'),policy};}
 function coordinationTime(value){const v=text(value,20,35,'후보 시간');if(!/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d{3})?(Z|[+-]\d{2}:\d{2})$/.test(v)||!Number.isFinite(Date.parse(v))||new Date(v.slice(0,10)).toISOString().slice(0,10)!==v.slice(0,10))fail('후보 날짜와 시간대를 확인해 주세요.');return new Date(v).toISOString()}
 export function validateOperation(op,v={}){
  if(!v||typeof v!=='object'||Array.isArray(v))fail('요청 형식을 확인해 주세요.');
  if(op==='bootstrap'||op==='admin.queue')return {};
+ if(op==='greeting.propose') {
+  const clientId=uuid(v.clientId);
+  const plan=validateOperation('plan.start',{...v.plan,postId:clientId});
+  const post=validateOperation('board.create',{clientId,category:'story',title:plan.title,body:v.body,persona:v.persona});
+  return {post,plan};
+ }
+ if(op==='greeting.draft'){
+  if(!Array.isArray(v.turns)||v.turns.length<1||v.turns.length>8)fail('대화는 1~8개 메시지로 정리해 주세요.');
+  return {turns:v.turns.map(turn=>({role:one(turn?.role,['user','assistant'],'대화 역할'),content:text(turn?.content,1,400,'메시지')}))};
+ }
+ if(op==='greeting.read'||op==='greeting.enter')return {postId:uuid(v.postId),before:v.before?uuid(v.before):null};
+ if(op==='greeting.send'||op==='greeting.ask'){
+  const data={postId:uuid(v.postId),clientId:uuid(v.clientId),body:text(v.body,1,400,'메시지')};
+  const name=text(v.name,1,12,'별명');
+  if(/^포동이(?:\s|[·.:]|$)/.test(name))fail('포동이와 구분할 수 있는 별명을 써 주세요.');
+  return {...data,name};
+ }
  if(op==='plan.get'||op==='plan.recommend'||op==='plan.cancel')return {postId:uuid(v.postId)};
  if(op==='plan.start'||op==='plan.vote'){
   if(!Array.isArray(v.slots)||v.slots.length>5)fail('가능한 시간을 5개 안에서 골라 주세요.');

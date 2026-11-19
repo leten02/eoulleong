@@ -11,14 +11,14 @@ export type CommunityNeighbor={id:string;name:string;avatar:AvatarTone;accessory
 export type CommunityProposal={id:string;status:'pending'|'accepted';myRole:'driver'|'passenger';myAccepted:boolean;peerAccepted:boolean;peer:{id:string;name:string;avatar:AvatarTone;accessory:CharacterAccessory};area:string;time:string;createdAt:string};
 export type MeetingFeeling='happy'|'sad';
 export type ParticipationRecord={gatheringId:string;avatar:AvatarTone;name:string;feeling:MeetingFeeling|null;recordedAt:string|null};
-export type CommunityBoot={coordinationEnabled?:boolean;boardEnabled?:boolean;ordersEnabled?:boolean;me:CommunityUser|null;events:CommunityEvent[];mine:CommunityEvent[];participationRecords:ParticipationRecord[]};
+export type CommunityBoot={greetingEnabled?:boolean;coordinationEnabled?:boolean;boardEnabled?:boolean;ordersEnabled?:boolean;me:CommunityUser|null;events:CommunityEvent[];mine:CommunityEvent[];participationRecords:ParticipationRecord[]};
 export type CommunityRoom={event:CommunityEvent;isHost:boolean;me:{id:string;persona:ParticipationPersona;card:{intro:string;interests:string[];visible:boolean};plan:ReturnPlan};members:CommunityMember[];messages:CommunityMessage[];neighbors:CommunityNeighbor[];proposals:CommunityProposal[]};
 export type ReviewRequest={id:string;name:string;workplace:string;status:string};
 
 export type PostCategory='story'|'wish'|'policy';
 export type YouthPolicy={eligibility:string;sourceUrl:string;applyUrl:string;deadline:string;contact:string};
 export type BoardAuthor={name:string;avatar:AvatarTone};
-export type BoardPost={id:string;category:PostCategory;title:string;body:string;author:BoardAuthor;createdAt:string;updatedAt:string;policy:YouthPolicy|null;canEdit:boolean;canDelete:boolean;likes:number;liked:boolean;commentCount:number};
+export type BoardPost={id:string;proposal?:{activity:string;status:'open'|'confirmed'|'cancelled'};category:PostCategory;title:string;body:string;author:BoardAuthor;createdAt:string;updatedAt:string;policy:YouthPolicy|null;canEdit:boolean;canDelete:boolean;likes:number;liked:boolean;commentCount:number};
 export type BoardComment={id:string;body:string;author:BoardAuthor;createdAt:string;updatedAt:string;canEdit:boolean;canDelete:boolean};
 export type BoardFeed={posts:BoardPost[];nextCursor:string|null};
 export type BoardThread={post:BoardPost;comments:BoardComment[];nextCursor:string|null};
@@ -27,4 +27,4 @@ export type CoordinationSlot={startsAt:string;count:number;hostAvailable:boolean
 export type CoordinationRecommendation={revision:number;mode:'ai'|'rules'|'waiting';startsAt:string|null;candidates:CoordinationSlot[];unavailable?:string};
 export type PostCoordination={postId:string;title:string;activity:string;minimum:number;capacity:number;duration:number;revision:number;status:'open'|'confirmed'|'cancelled';isHost:boolean;mine:string[];responses:number;slots:CoordinationSlot[];recommendation:CoordinationRecommendation|null;meeting:CommunityEvent|null;joined:boolean};
 
-export type CoordinationAccess={enabled:boolean;mapsKey:string;onMeeting:(event:CommunityEvent,joined:boolean)=>void};
+export type CoordinationAccess={enabled:boolean;greetingEnabled:boolean;mapsKey:string;onMeeting:(event:CommunityEvent,joined:boolean)=>void};

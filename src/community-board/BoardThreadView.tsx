@@ -219,6 +219,7 @@ export default function BoardThreadView({
             post={post!}
             user={user}
             enabled={coordination.enabled}
+            greetingEnabled={coordination.greetingEnabled}
             mapsKey={coordination.mapsKey}
             onMeeting={coordination.onMeeting}
             onLogin={onLogin}

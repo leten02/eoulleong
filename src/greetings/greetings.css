@@ -1,0 +1,113 @@
+.greeting-log {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 16px 0;
+  list-style: none;
+}
+.greeting-log li {
+  justify-self: start;
+  min-width: 0;
+  max-width: 88%;
+  background: white;
+  border-radius: 16px;
+  padding: 10px 14px;
+}
+.greeting-log li.is-mine {
+  justify-self: end;
+  background: #ede5f4;
+}
+.greeting-log li.is-podongi,
+.greeting-summary {
+  background: #eaf2ec;
+}
+.greeting-log strong {
+  font-size: 13px;
+  color: var(--text-support);
+}
+.greeting-log p {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.greeting-summary {
+  padding: 14px 16px;
+  border-radius: 16px;
+  margin: 8px 0 12px;
+  overflow-wrap: anywhere;
+}
+.greeting-summary p {
+  margin: 4px 0 0;
+}
+.greeting-form {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.greeting-composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.greeting-composer input,
+.greeting-form > input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #cdd6d1;
+  border-radius: 14px;
+  padding: 8px 12px;
+  font-size: 16px;
+  background: white;
+}
+.greeting-composer button {
+  width: 46px;
+  min-height: 46px;
+  padding: 0;
+  justify-content: center;
+}
+.modal .greeting-composer > .btn.primary {
+  margin-top: 0;
+}
+.greeting-call {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+}
+.greeting-call[aria-pressed="true"] {
+  color: #315e48;
+}
+.board-proposal-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.coordination-card-actions {
+  display: grid;
+  gap: 8px;
+}
+.coordination-card-actions .text-link {
+  justify-self: start;
+  min-height: 44px;
+}
+
+.coordination-manage-summary ul {
+  padding-left: 20px;
+  line-height: 1.8;
+}
+.coordination-manage-summary h3 {
+  margin-bottom: 8px;
+}
+
+.board-proposal-status {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: #eaf2ec;
+  color: #315e48;
+  font-size: 13px;
+}

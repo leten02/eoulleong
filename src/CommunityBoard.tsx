@@ -1,3 +1,4 @@
+import ProposalChat from "./greetings/ProposalChat";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, MessageCircle, Plus, RefreshCw, X } from "lucide-react";
 import { FriendAvatar } from "./FriendAvatar";
@@ -43,6 +44,7 @@ export default function CommunityBoard({
   const [filter, setFilter] = useState<"all" | "story" | "wish">("all"),
     [query, setQuery] = useState(""),
     [search, setSearch] = useState("");
+  const [proposal, setProposal] = useState(false);
   const category = policyOnly ? "policy" : filter;
   const [feed, setFeed] = useState<BoardFeed>({ posts: [], nextCursor: null }),
     [loading, setLoading] = useState(false),
@@ -125,6 +127,31 @@ export default function CommunityBoard({
       }
     } catch {}
   }, [user?.id, enabled]);
+  useEffect(() => {
+    if (!user || !coordination.greetingEnabled) return;
+    try {
+      const expiresAt = Number(
+        sessionStorage.getItem("eoulleong-proposal-intent"),
+      );
+      sessionStorage.removeItem("eoulleong-proposal-intent");
+      if (expiresAt > Date.now()) setProposal(true);
+    } catch {}
+  }, [user?.id, coordination.greetingEnabled]);
+
+  function openProposal() {
+    if (user) {
+      setProposal(true);
+      return;
+    }
+    try {
+      sessionStorage.setItem(
+        "eoulleong-proposal-intent",
+        String(Date.now() + 600000),
+      );
+    } catch {}
+    onLogin();
+  }
+
   function begin(category: PostCategory) {
     if (!user) {
       try {
@@ -210,6 +237,26 @@ export default function CommunityBoard({
           <span>옥천에서 어떤 이야기를 나눌까요?</span>
           <Plus size={21} />
         </button>
+      )}
+      {!policyOnly && coordination.greetingEnabled && (
+        <button
+          className="text-link board-proposal-entry"
+          onClick={openProposal}
+        >
+          <Plus size={17} />
+          포동이와 약속 제안
+        </button>
+      )}
+      {!policyOnly && proposal && user && (
+        <ProposalChat
+          user={user}
+          onClose={() => setProposal(false)}
+          onSaved={(id) => {
+            setProposal(false);
+            onOpen(id);
+            void load();
+          }}
+        />
       )}
       <div className="board-tools">
         {!policyOnly && (
@@ -319,6 +366,16 @@ export default function CommunityBoard({
               >
                 {post.title && <h3>{post.title}</h3>}
                 <p className="board-body is-preview">{post.body}</p>
+                {post.proposal && (
+                  <span className="board-proposal-status">
+                    {post.proposal.activity} ·{" "}
+                    {post.proposal.status === "open"
+                      ? "시간 조율 중"
+                      : post.proposal.status === "confirmed"
+                        ? "약속 확정"
+                        : "조율 종료"}
+                  </span>
+                )}
                 {post.body.length > 240 && (
                   <span className="board-more">더 보기</span>
                 )}

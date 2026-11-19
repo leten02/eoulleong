@@ -1,3 +1,4 @@
+import GreetingRoom from "../greetings/GreetingRoom";
 import { useState } from "react";
 import { ArrowRight, Users, RefreshCw, Sparkles } from "lucide-react";
 import Modal from "../Modal";
@@ -21,6 +22,7 @@ type Props = {
   post: BoardPost;
   user: CommunityUser | null;
   enabled: boolean;
+  greetingEnabled: boolean;
   mapsKey: string;
   onLogin: () => void;
   onMeeting: (event: CommunityEvent, joined: boolean) => void;
@@ -29,6 +31,7 @@ export default function PostCoordinationPanel({
   post,
   user,
   enabled,
+  greetingEnabled,
   mapsKey,
   onLogin,
   onMeeting,
@@ -45,6 +48,10 @@ export default function PostCoordinationPanel({
       slot: CoordinationSlot;
     } | null>(null),
     [cancel, setCancel] = useState(false);
+  const [availability, setAvailability] = useState(false);
+  const [manage, setManage] = useState(false);
+  const [greeting, setGreeting] = useState(false);
+
   if (!enabled || post.category === "policy") return null;
   if (loading)
     return (
@@ -95,10 +102,29 @@ export default function PostCoordinationPanel({
         )}
       </section>
     );
+  const canGreet =
+    greetingEnabled && !!user && (plan.isHost || plan.mine.length > 0);
+  const greetingRoom = canGreet && greeting && user && (
+    <GreetingRoom
+      plan={plan}
+      user={user}
+      onClose={() => setGreeting(false)}
+      onMeeting={() => {
+        setGreeting(false);
+        if (plan.meeting) onMeeting(plan.meeting, plan.joined);
+      }}
+    />
+  );
   if (plan.status === "cancelled")
     return (
       <section className="post-coordination">
         <p className="coordination-note">이 글의 시간 조율은 마무리됐어요.</p>
+        {canGreet && (
+          <button className="text-link" onClick={() => setGreeting(true)}>
+            인사방 기록 보기
+          </button>
+        )}
+        {greetingRoom}
       </section>
     );
   if (plan.meeting)
@@ -120,6 +146,12 @@ export default function PostCoordinationPanel({
             <ArrowRight size={17} />
           </button>
         )}
+        {canGreet && (
+          <button className="text-link" onClick={() => setGreeting(true)}>
+            인사방 기록 보기
+          </button>
+        )}
+        {greetingRoom}
       </section>
     );
   const rec = plan.recommendation;
@@ -146,104 +178,150 @@ export default function PostCoordinationPanel({
         <Users size={18} />
         참여 의향 {plan.responses}명
       </p>
-      {user ? (
-        <AvailabilityForm
-          key={user.id + JSON.stringify(plan.mine)}
-          plan={plan}
-          busy={busy}
-          error={error}
-          onSubmit={(data) => mutate("plan.vote", data)}
-        />
-      ) : (
-        <button className="btn outlined full" onClick={onLogin}>
-          로그인하고 가능한 시간 고르기
+      <div className="coordination-card-actions">
+        <button
+          className="btn primary full"
+          onClick={() => {
+            if (!user) onLogin();
+            else if (canGreet) setGreeting(true);
+            else setAvailability(true);
+          }}
+        >
+          {canGreet ? "인사방 열기" : "가능한 시간 남기기"}
           <ArrowRight size={17} />
         </button>
+        {canGreet && (
+          <button className="text-link" onClick={() => setAvailability(true)}>
+            가능한 시간 수정
+          </button>
+        )}
+        {plan.isHost && (
+          <button className="text-link" onClick={() => setManage(true)}>
+            모임 관리
+          </button>
+        )}
+      </div>
+      {greetingRoom}
+      {user && availability && (
+        <Modal
+          title="가능한 시간 남기기"
+          onClose={() => !busy && setAvailability(false)}
+        >
+          <AvailabilityForm
+            key={user.id + JSON.stringify(plan.mine)}
+            plan={plan}
+            busy={busy}
+            error={error}
+            onSubmit={async (data) => {
+              const ok = await mutate("plan.vote", data);
+              if (ok) setAvailability(false);
+              return ok;
+            }}
+          />
+        </Modal>
       )}
-      {rec && (
-        <div className="coordination-candidates">
-          <h4>
-            {rec.mode === "ai"
-              ? "AI가 정리한 후보"
-              : rec.mode === "waiting"
-                ? "가능한 시간을 더 모아볼까요?"
-                : "가능한 시간으로 정리한 후보"}
-          </h4>
-          {rec.mode === "rules" && (
-            <p className="coordination-note">
-              AI 연결을 확인하지 못해, 응답 수와 빠른 날짜를 기준으로
-              정리했어요.
+      {plan.isHost && manage && !extra && !confirm && !cancel && (
+        <Modal title="모임 관리" onClose={() => !busy && setManage(false)}>
+          <div className="coordination-manage-summary">
+            <h3>{plan.title}</h3>
+            <p>
+              참여 의향 {plan.responses}명 · 최소 {plan.minimum}명
+            </p>
+            <ul>
+              {plan.slots.map((slot) => (
+                <li key={slot.startsAt}>
+                  {timeLabel(slot.startsAt)} · {slot.count}명
+                </li>
+              ))}
+            </ul>
+          </div>
+          {error && (
+            <p role="alert" className="form-error">
+              {error}
             </p>
           )}
-          {rec.mode === "waiting" ? (
-            <p>
-              제안자가 참석할 수 있고 최소 {plan.minimum}명이 가능한 시간이 아직
-              없어요.
-            </p>
-          ) : (
-            rec.candidates.map((s) => (
-              <div className="coordination-candidate" key={s.startsAt}>
-                <div>
-                  <strong>{timeLabel(s.startsAt)}</strong>
-                  <small>
-                    {Date.parse(s.startsAt) === Date.parse(rec.startsAt || "")
-                      ? "추천 · "
-                      : ""}
-                    가능한 사람 {s.count}명
-                  </small>
-                </div>
-                {plan.isHost && (
+          {rec && (
+            <div className="coordination-candidates">
+              <h4>
+                {rec.mode === "ai"
+                  ? "AI가 정리한 후보"
+                  : rec.mode === "waiting"
+                    ? "가능한 시간을 더 모아볼까요?"
+                    : "가능한 시간으로 정리한 후보"}
+              </h4>
+              {rec.mode === "rules" && (
+                <p className="coordination-note">
+                  AI 연결을 확인하지 못해, 응답 수와 빠른 날짜를 기준으로
+                  정리했어요.
+                </p>
+              )}
+              {rec.mode === "waiting" ? (
+                <p>
+                  제안자가 참석할 수 있고 최소 {plan.minimum}명이 가능한 시간이
+                  아직 없어요.
+                </p>
+              ) : (
+                rec.candidates.map((s) => (
+                  <div className="coordination-candidate" key={s.startsAt}>
+                    <div>
+                      <strong>{timeLabel(s.startsAt)}</strong>
+                      <small>
+                        {Date.parse(s.startsAt) ===
+                        Date.parse(rec.startsAt || "")
+                          ? "추천 · "
+                          : ""}
+                        가능한 사람 {s.count}명
+                      </small>
+                    </div>
+                    {plan.isHost && (
+                      <button
+                        className="btn outlined"
+                        disabled={busy || Date.parse(s.startsAt) <= Date.now()}
+                        onClick={() => setConfirm({ plan, slot: s })}
+                      >
+                        이 시간으로 확인
+                      </button>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+          {plan.isHost && (
+            <div className="coordination-host-actions">
+              <button
+                className="btn primary full"
+                disabled={busy}
+                onClick={() => void mutate("plan.recommend")}
+              >
+                <Sparkles size={17} />
+                {busy
+                  ? "조율하고 있어요…"
+                  : rec
+                    ? "후보 다시 조율하기"
+                    : "AI로 후보 조율하기"}
+              </button>
+              <div className="coordination-secondary-actions">
+                {plan.slots.length < 5 && (
                   <button
-                    className="btn outlined"
-                    disabled={busy || Date.parse(s.startsAt) <= Date.now()}
-                    onClick={() => setConfirm({ plan, slot: s })}
+                    className="text-link"
+                    disabled={busy}
+                    onClick={() => setExtra(true)}
                   >
-                    이 시간으로 확인
+                    후보 시간 더 제안하기
                   </button>
                 )}
+                <button
+                  className="text-link"
+                  disabled={busy}
+                  onClick={() => setCancel(true)}
+                >
+                  시간 조율 종료
+                </button>
               </div>
-            ))
+            </div>
           )}
-        </div>
-      )}
-      {plan.isHost && (
-        <div className="coordination-host-actions">
-          <button
-            className="btn primary full"
-            disabled={busy}
-            onClick={() => void mutate("plan.recommend")}
-          >
-            <Sparkles size={17} />
-            {busy
-              ? "조율하고 있어요…"
-              : rec
-                ? "후보 다시 조율하기"
-                : "AI로 후보 조율하기"}
-          </button>
-          <div className="coordination-secondary-actions">
-            {plan.slots.length < 5 && (
-              <button
-                className="text-link"
-                disabled={busy}
-                onClick={() => setExtra(true)}
-              >
-                후보 시간 더 제안하기
-              </button>
-            )}
-            <button
-              className="text-link"
-              disabled={busy}
-              onClick={() => setCancel(true)}
-            >
-              시간 조율 종료
-            </button>
-          </div>
-        </div>
-      )}
-      {error && !user && (
-        <p role="alert" className="form-error">
-          {error}
-        </p>
+        </Modal>
       )}
       {extra && (
         <Modal

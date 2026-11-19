@@ -11,6 +11,14 @@ export type CommunityNeighbor={id:string;name:string;avatar:AvatarTone;accessory
 export type CommunityProposal={id:string;status:'pending'|'accepted';myRole:'driver'|'passenger';myAccepted:boolean;peerAccepted:boolean;peer:{id:string;name:string;avatar:AvatarTone;accessory:CharacterAccessory};area:string;time:string;createdAt:string};
 export type MeetingFeeling='happy'|'sad';
 export type ParticipationRecord={gatheringId:string;avatar:AvatarTone;name:string;feeling:MeetingFeeling|null;recordedAt:string|null};
-export type CommunityBoot={ordersEnabled?:boolean;me:CommunityUser|null;events:CommunityEvent[];mine:CommunityEvent[];participationRecords:ParticipationRecord[]};
+export type CommunityBoot={boardEnabled?:boolean;ordersEnabled?:boolean;me:CommunityUser|null;events:CommunityEvent[];mine:CommunityEvent[];participationRecords:ParticipationRecord[]};
 export type CommunityRoom={event:CommunityEvent;isHost:boolean;me:{id:string;persona:ParticipationPersona;card:{intro:string;interests:string[];visible:boolean};plan:ReturnPlan};members:CommunityMember[];messages:CommunityMessage[];neighbors:CommunityNeighbor[];proposals:CommunityProposal[]};
 export type ReviewRequest={id:string;name:string;workplace:string;status:string};
+
+export type PostCategory='story'|'wish'|'policy';
+export type YouthPolicy={eligibility:string;sourceUrl:string;applyUrl:string;deadline:string;contact:string};
+export type BoardAuthor={name:string;avatar:AvatarTone};
+export type BoardPost={id:string;category:PostCategory;title:string;body:string;author:BoardAuthor;createdAt:string;updatedAt:string;policy:YouthPolicy|null;canEdit:boolean;canDelete:boolean;likes:number;liked:boolean;commentCount:number};
+export type BoardComment={id:string;body:string;author:BoardAuthor;createdAt:string;updatedAt:string;canEdit:boolean;canDelete:boolean};
+export type BoardFeed={posts:BoardPost[];nextCursor:string|null};
+export type BoardThread={post:BoardPost;comments:BoardComment[];nextCursor:string|null};

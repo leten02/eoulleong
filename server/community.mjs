@@ -1,5 +1,5 @@
 import {unseal} from './kakao.mjs';
-import {readOperations,validateOperation,InputError} from './community-validation.mjs';
+import {readOperations,publicReadOperations,validateOperation,InputError} from './community-validation.mjs';
 import {dispatchDatabase} from './community-db.mjs';
 function send(res,status,data){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify(data))}
 async function body(req){if(req.body&&typeof req.body==='object'){if(Buffer.byteLength(JSON.stringify(req.body))>12000)throw new InputError('입력 내용이 너무 길어요.');return req.body}if(typeof req.body==='string'){if(Buffer.byteLength(req.body)>12000)throw new InputError('입력 내용이 너무 길어요.');try{return JSON.parse(req.body)}catch{throw new InputError('요청 형식을 확인해 주세요.')}}let raw='';for await(const piece of req){raw+=piece;if(Buffer.byteLength(raw)>12000)throw new InputError('입력 내용이 너무 길어요.')}try{return JSON.parse(raw||'{}')}catch{throw new InputError('요청 형식을 확인해 주세요.')}}
@@ -19,7 +19,7 @@ export function createCommunityHandler(env=process.env,dispatch=dispatchDatabase
   const loopback=['localhost','127.0.0.1'].includes(new URL(origin).hostname);
   const test=loopback&&env.COMMUNITY_TEST_MODE==='true';
   const subject=typeof session?.id==='string'&&(/^\d{1,24}$/.test(session.id)||test&&/^qa:[a-zA-Z0-9:-]{1,100}$/.test(session.id))?session.id:null;
-  if(op!=='bootstrap'&&!subject)return send(res,401,{error:'카카오 로그인 후 이용해 주세요.'});
+  if(!publicReadOperations.has(op)&&!subject)return send(res,401,{error:'카카오 로그인 후 이용해 주세요.'});
   const isAdmin=!!subject&&(env.ADMIN_KAKAO_IDS||'').split(',').map(s=>s.trim()).filter(Boolean).includes(subject);
   const result=await dispatch(env,subject,isAdmin,test,op,data);
   return send(res,200,{data:result});

@@ -8,5 +8,8 @@ test('direct drafts pick an activity only from a clear mention',()=>{
  assert.equal(guessActivity('저녁 같이 먹어요'),'같이 저녁 먹기');
  assert.equal(guessActivity('같이 놀 사람'),'','no keyword leaves the choice to the proposer');
  assert.equal(guessActivity('밥 먹고 산책해요'),'','mixed plans are not guessed');
+ assert.equal(guessActivity('미술관 같이 가요'),'','substrings like 미술 are not drinks');
+ assert.equal(guessActivity('기술 스터디 해요'),'');
+ assert.equal(guessActivity('퇴근하고 술 한 잔'),'같이 저녁 먹기');
  assert.ok(activityChoices.includes(guessActivity('산책')));
 });

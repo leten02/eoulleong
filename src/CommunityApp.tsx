@@ -154,15 +154,16 @@ export default function CommunityApp({config}:{config:KakaoConfig}){
  </main></div>
  <div className="mobile-dock-area">
   <nav className="mobile-dock" aria-label="모바일 주 메뉴">
-   {mobileMenu.map(({id,mobile,icon:Icon})=>{
-    const active=page===id||page==='map'&&id==='today'||page==='room'&&id==='evening';
-    return <button type="button" key={id} aria-current={active?'page':undefined} className={`dock-tab dock-${id}${active?' active':''}`} onClick={()=>go(id)}>
-     <Icon size={23} aria-hidden="true"/><span>{mobile}</span>
-    </button>;
-   })}
-   <button type="button" aria-current={page==='profile'?'page':undefined} className={`dock-tab dock-profile${page==='profile'?' active':''}`} onClick={()=>go('profile')}>
+   <div className="mobile-dock-tabs">
+    {mobileMenu.map(({id,mobile,icon:Icon})=>{
+     const active=page===id||page==='map'&&id==='today'||page==='room'&&id==='evening';
+     return <button type="button" key={id} aria-current={active?'page':undefined} className={`dock-tab dock-${id}${active?' active':''}`} onClick={()=>go(id)}>
+      <Icon size={23} aria-hidden="true"/><span>{mobile}</span>
+     </button>;
+    })}
+   </div>
+   <button type="button" aria-label="내 정보" aria-current={page==='profile'?'page':undefined} className={`dock-profile${page==='profile'?' active':''}`} onClick={()=>go('profile')}>
     <FriendAvatar tone={roomData?.me.persona.avatar||me?.lastPersona?.avatar} accessory={roomData?.me.persona.accessory||me?.lastPersona?.accessory}/>
-    <span>내 정보</span>
    </button>
   </nav>
  </div>

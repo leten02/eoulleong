@@ -10,6 +10,7 @@ type Props = {
   postId: string | null;
   onPost: (id: string | null) => void;
   onLogin: () => void;
+  onProposal: () => void;
 };
 
 export default function CommunityHub({
@@ -19,6 +20,7 @@ export default function CommunityHub({
   postId,
   onPost,
   onLogin,
+  onProposal,
 }: Props) {
   const [tab, setTab] = useState<"feed" | "policy">(() => {
     try {
@@ -57,9 +59,10 @@ export default function CommunityHub({
         coordination={coordination}
         user={user}
         enabled={boardEnabled}
-        policyOnly={tab === "policy" && !postId}
+        policyOnly={tab === "policy"}
         postId={postId}
         onLogin={onLogin}
+        onProposal={onProposal}
         onOpen={onPost}
       />
     </div>

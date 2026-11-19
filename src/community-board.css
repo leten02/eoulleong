@@ -3,3 +3,19 @@
 .live-app .app-body:has(.main[data-page=community] .community-hub.is-feed):before{height:0}.live-app .main[data-page=community]:has(.community-hub.is-feed){max-width:760px}.live-app .main[data-page=community]:has(.community-hub.is-feed)>.ambient-weather,.app-body:has(.community-hub.is-feed)>.weather-precipitation{display:none}.community-hub.is-feed>.community-hub-tabs{max-width:680px;margin-inline:auto}.community-hub.is-feed .board-thread .board-thread-toolbar{padding-top:8px}
 
 .live-app .app-body:has(.main[data-page=community] .community-hub.is-feed)>.topbar{background:#fff;color:#20262e}.live-app .app-body:has(.community-hub.is-feed)>.topbar :is(strong,.icon-btn){color:#20262e}
+
+.board-quick-entry{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.board-quick-entry>.friend-avatar{width:44px;height:48px}
+.board-quick-entry strong{display:block;padding-top:5px;overflow-wrap:anywhere}
+.board-quick-entry textarea,.board-quick-name input{display:block;width:100%;min-width:0;padding:8px 0;background:transparent;border:0;border-radius:0;font:inherit;font-size:16px}
+.board-quick-entry textarea{min-height:128px;resize:vertical;line-height:1.65}
+.board-quick-name input{max-width:220px;border-bottom:1px solid #d9dedb}
+.board-quick-options{margin-top:12px;font-size:14px}
+.board-quick-options summary{display:flex;align-items:center;gap:6px;min-height:44px;width:fit-content;cursor:pointer;color:#46515e}
+.board-quick-options summary::-webkit-details-marker{display:none}
+.board-quick-options label{display:grid;gap:6px;margin:0 0 10px}
+.board-quick-options :is(input,select){width:100%;min-height:44px;border:1px solid #d9dedb;border-radius:12px;padding:8px 10px;background:#fff;font-size:16px}
+.board-quick-editor .board-quick-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.board-policy-cover{margin:12px 0 0}
+.board-policy-cover img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:16px;background:#f1f3f2}
+.board-policy-cover figcaption{margin-top:5px;font-size:12px;color:#46515e}

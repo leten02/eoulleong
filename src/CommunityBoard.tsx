@@ -29,6 +29,7 @@ type BoardProps = {
   policyOnly: boolean;
   postId: string | null;
   onLogin: () => void;
+  onProposal: () => void;
   onOpen: (id: string | null) => void;
 };
 export default function CommunityBoard({
@@ -38,6 +39,7 @@ export default function CommunityBoard({
   policyOnly,
   postId,
   onLogin,
+  onProposal,
   onOpen,
 }: BoardProps) {
   const [filter, setFilter] = useState<"all" | "story" | "wish">("all"),
@@ -170,6 +172,7 @@ export default function CommunityBoard({
         postId={postId}
         user={user}
         enabled={enabled}
+        backLabel={policyOnly ? "정책 목록" : "이야기 목록"}
         onLogin={onLogin}
         onBack={() => {
           onOpen(null);
@@ -209,6 +212,15 @@ export default function CommunityBoard({
           <FriendAvatar tone={user?.lastPersona?.avatar || "grape"} />
           <span>옥천에서 어떤 이야기를 나눌까요?</span>
           <Plus size={21} />
+        </button>
+      )}
+      {!policyOnly && coordination.greetingEnabled && (
+        <button
+          className="text-link board-proposal-entry"
+          onClick={onProposal}
+        >
+          <Plus size={17} />
+          포동이와 약속 제안
         </button>
       )}
       <div className="board-tools">
@@ -319,6 +331,16 @@ export default function CommunityBoard({
               >
                 {post.title && <h3>{post.title}</h3>}
                 <p className="board-body is-preview">{post.body}</p>
+                {post.proposal && (
+                  <span className="board-proposal-status">
+                    {post.proposal.activity} ·{" "}
+                    {post.proposal.status === "open"
+                      ? "시간 조율 중"
+                      : post.proposal.status === "confirmed"
+                        ? "약속 확정"
+                        : "조율 종료"}
+                  </span>
+                )}
                 {post.body.length > 240 && (
                   <span className="board-more">더 보기</span>
                 )}

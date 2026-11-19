@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { FriendAvatar } from "../FriendAvatar";
 import Modal from "../Modal";
 import { communityApi } from "../community-api";
@@ -58,6 +58,7 @@ export default function PostEditor({
   });
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const quick = category !== "policy";
   useEffect(() => {
     try {
       sessionStorage.setItem(
@@ -99,6 +100,7 @@ export default function PostEditor({
   }
   return (
     <Modal
+      variant={quick ? "guided" : "default"}
       title={
         initial
           ? "글 수정"
@@ -110,184 +112,245 @@ export default function PostEditor({
         if (!busy) onClose();
       }}
     >
-      <form className="board-editor profile-form" onSubmit={submit}>
-        {category !== "policy" && (
-          <div className="board-filters" aria-label="작성할 글 종류">
-            {(["story", "wish"] as const).map((c) => (
-              <button
-                key={c}
-                type="button"
-                aria-pressed={draft.category === c}
-                onClick={() => setDraft({ ...draft, category: c })}
-              >
-                {labels[c]}
-              </button>
-            ))}
-          </div>
-        )}
-        {!initial && (
-          <div className="board-editor-persona">
-            <div
-              className="board-character-choices"
-              aria-label="글에 표시할 캐릭터"
-            >
-              {(["grape", "apricot", "sage"] as const).map((tone) => (
-                <button
-                  key={tone}
-                  type="button"
-                  aria-label={
-                    tone === "grape"
-                      ? "포동이"
-                      : tone === "apricot"
-                        ? "살구빛 포동이"
-                        : "연두빛 포동이"
+      {quick ? (
+        <form className="guided-flow board-quick-editor" onSubmit={submit}>
+          <div className="guided-body">
+            <div className="board-quick-entry">
+              <FriendAvatar tone={draft.avatar} />
+              <div>
+                {initial || user.lastPersona?.name ? (
+                  <strong>{initial?.author.name || draft.name}</strong>
+                ) : (
+                  <label className="board-quick-name">
+                    <span className="sr-only">표시할 별명</span>
+                    <input
+                      required
+                      maxLength={12}
+                      placeholder="별명 입력"
+                      value={draft.name}
+                      onChange={(e) =>
+                        setDraft({ ...draft, name: e.target.value })
+                      }
+                    />
+                  </label>
+                )}
+                <textarea
+                  aria-label="글 내용"
+                  required
+                  rows={5}
+                  maxLength={2000}
+                  placeholder={
+                    draft.category === "wish"
+                      ? "함께 주문하고 싶은 게 있나요?"
+                      : "동네에 어떤 이야기를 남길까요?"
                   }
-                  aria-pressed={draft.avatar === tone}
-                  onClick={() => setDraft({ ...draft, avatar: tone })}
-                >
-                  <FriendAvatar tone={tone} />
-                </button>
-              ))}
+                  value={draft.body}
+                  onChange={(e) => setDraft({ ...draft, body: e.target.value })}
+                />
+              </div>
             </div>
-            <label>
-              표시할 별명
-              <input
-                required
-                maxLength={12}
-                value={draft.name}
-                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-              />
-            </label>
+            <details className="board-quick-options">
+              <summary>
+                글 옵션 <ChevronDown size={16} />
+              </summary>
+              <label>
+                글 종류
+                <select
+                  value={draft.category}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      category: e.target.value === "wish" ? "wish" : "story",
+                    })
+                  }
+                >
+                  <option value="story">{labels.story}</option>
+                  <option value="wish">{labels.wish}</option>
+                </select>
+              </label>
+              <label>
+                제목 · 선택
+                <input
+                  maxLength={100}
+                  value={draft.title}
+                  onChange={(e) =>
+                    setDraft({ ...draft, title: e.target.value })
+                  }
+                />
+              </label>
+              {!initial && user.lastPersona?.name && (
+                <label>
+                  표시할 별명
+                  <input
+                    maxLength={12}
+                    value={draft.name}
+                    onChange={(e) =>
+                      setDraft({ ...draft, name: e.target.value })
+                    }
+                  />
+                </label>
+              )}
+            </details>
+            {error && (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            )}
           </div>
-        )}
-        <label>
-          제목{category !== "policy" && " · 선택"}
-          <input
-            required={category === "policy"}
-            minLength={category === "policy" ? 2 : undefined}
-            maxLength={100}
-            value={draft.title}
-            onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-          />
-        </label>
-        <label>
-          {category === "policy" ? "정책 안내" : "이야기"}
-          <textarea
-            required
-            rows={6}
-            maxLength={2000}
-            value={draft.body}
-            onChange={(e) => setDraft({ ...draft, body: e.target.value })}
-            placeholder={
-              draft.category === "wish"
-                ? "같이 주문하고 싶은 것, 필요한 동네나 시간을 편하게 적어 주세요."
-                : "어떤 이야기를 나누고 싶나요?"
+          <div className="guided-actions board-quick-actions">
+            <span className="board-character-count">
+              {draft.body.length}/2000
+            </span>
+            <button
+              className="btn primary"
+              disabled={
+                busy || !draft.body.trim() || (!initial && !draft.name.trim())
+              }
+            >
+              {busy ? "저장 중…" : initial ? "수정 저장" : "게시하기"}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <form className="board-editor profile-form" onSubmit={submit}>
+          <label>
+            제목
+            <input
+              required
+              minLength={2}
+              maxLength={100}
+              value={draft.title}
+              onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+            />
+          </label>
+          <label>
+            정책 안내
+            <textarea
+              required
+              rows={6}
+              maxLength={2000}
+              value={draft.body}
+              onChange={(e) => setDraft({ ...draft, body: e.target.value })}
+            />
+          </label>
+          <span className="board-character-count">
+            {draft.body.length}/2000
+          </span>
+          <label>
+            신청 대상
+            <textarea
+              required
+              maxLength={300}
+              rows={2}
+              value={draft.policy.eligibility}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  policy: { ...draft.policy, eligibility: e.target.value },
+                })
+              }
+            />
+          </label>
+          <label>
+            공식 안내 링크
+            <input
+              required
+              type="url"
+              pattern="https://.*"
+              placeholder="https://"
+              value={draft.policy.sourceUrl}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  policy: { ...draft.policy, sourceUrl: e.target.value },
+                })
+              }
+            />
+          </label>
+          <label>
+            안내 사진 · 선택
+            <select
+              value={draft.policy.cover || ""}
+              onChange={(e) => {
+                const cover = e.target.value;
+                if (
+                  cover === "" ||
+                  cover === "youth-center" ||
+                  cover === "jobs" ||
+                  cover === "rent"
+                )
+                  setDraft({
+                    ...draft,
+                    policy: { ...draft.policy, cover: cover || undefined },
+                  });
+              }}
+            >
+              <option value="">사진 없음</option>
+              <option value="youth-center">공유 공간</option>
+              <option value="jobs">취업 상담</option>
+              <option value="rent">주거</option>
+            </select>
+          </label>
+          <label>
+            신청 안내 링크 · 선택
+            <input
+              type="url"
+              pattern="https://.*"
+              value={draft.policy.applyUrl}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  policy: { ...draft.policy, applyUrl: e.target.value },
+                })
+              }
+            />
+          </label>
+          <label>
+            신청 마감일 · 선택
+            <input
+              type="date"
+              value={draft.policy.deadline}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  policy: { ...draft.policy, deadline: e.target.value },
+                })
+              }
+            />
+          </label>
+          <label>
+            문의처 · 선택
+            <input
+              maxLength={160}
+              value={draft.policy.contact}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  policy: { ...draft.policy, contact: e.target.value },
+                })
+              }
+            />
+          </label>
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button
+            className="btn primary full"
+            disabled={
+              busy || !draft.body.trim() || (!initial && !draft.name.trim())
             }
-          />
-        </label>
-        <span className="board-character-count">{draft.body.length}/2000</span>
-        {category === "policy" && (
-          <>
-            <label>
-              신청 대상
-              <textarea
-                required
-                maxLength={300}
-                rows={2}
-                value={draft.policy.eligibility}
-                onChange={(e) =>
-                  setDraft({
-                    ...draft,
-                    policy: { ...draft.policy, eligibility: e.target.value },
-                  })
-                }
-              />
-            </label>
-            <label>
-              공식 공고 링크
-              <input
-                required
-                type="url"
-                pattern="https://.*"
-                placeholder="https://"
-                value={draft.policy.sourceUrl}
-                onChange={(e) =>
-                  setDraft({
-                    ...draft,
-                    policy: { ...draft.policy, sourceUrl: e.target.value },
-                  })
-                }
-              />
-            </label>
-            <label>
-              신청 안내 링크 · 선택
-              <input
-                type="url"
-                pattern="https://.*"
-                value={draft.policy.applyUrl}
-                onChange={(e) =>
-                  setDraft({
-                    ...draft,
-                    policy: { ...draft.policy, applyUrl: e.target.value },
-                  })
-                }
-              />
-            </label>
-            <label>
-              신청 마감일 · 선택
-              <input
-                type="date"
-                value={draft.policy.deadline}
-                onChange={(e) =>
-                  setDraft({
-                    ...draft,
-                    policy: { ...draft.policy, deadline: e.target.value },
-                  })
-                }
-              />
-            </label>
-            <label>
-              문의처 · 선택
-              <input
-                maxLength={160}
-                value={draft.policy.contact}
-                onChange={(e) =>
-                  setDraft({
-                    ...draft,
-                    policy: { ...draft.policy, contact: e.target.value },
-                  })
-                }
-              />
-            </label>
-          </>
-        )}
-        <p className="board-editor-note">
-          글과 별명은 커뮤니티에 공개돼요.
-          {draft.category === "wish"
-            ? " 이 글은 실제 주문 신청과 별개예요."
-            : ""}
-        </p>
-        {error && (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        )}
-        <button
-          className="btn primary full"
-          disabled={
-            busy || !draft.body.trim() || (!initial && !draft.name.trim())
-          }
-        >
-          {busy
-            ? "저장하고 있어요…"
-            : initial
-              ? "수정 저장"
-              : category === "policy"
-                ? "정책 등록하기"
-                : "올리기"}
-          <ArrowRight size={17} />
-        </button>
-      </form>
+          >
+            {busy
+              ? "저장하고 있어요…"
+              : initial
+                ? "수정 저장"
+                : "정책 등록하기"}
+            <ArrowRight size={17} />
+          </button>
+        </form>
+      )}
     </Modal>
   );
 }

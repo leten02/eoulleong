@@ -31,6 +31,11 @@ function expired(policy: YouthPolicy) {
       new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10)
   );
 }
+const policyCovers = {
+  "youth-center": "여럿이 앉을 수 있는 공유 작업 공간",
+  jobs: "취업 상담을 준비하는 사람들의 손과 책상",
+  rent: "작은 집의 창가와 열쇠",
+};
 export function PolicyInfo({
   policy,
   compact = false,
@@ -40,11 +45,21 @@ export function PolicyInfo({
 }) {
   return (
     <div className="board-policy-info">
+      {policy.cover && Object.hasOwn(policyCovers, policy.cover) && (
+        <figure className="board-policy-cover">
+          <img
+            src={`/policy/${policy.cover}.jpg`}
+            alt={policyCovers[policy.cover]}
+            loading="lazy"
+          />
+          <figcaption>이해를 돕기 위한 이미지</figcaption>
+        </figure>
+      )}
       <span className={expired(policy) ? "policy-ended" : "policy-deadline"}>
         {policy.deadline
           ? (expired(policy) ? "신청 마감 · " : "신청 기한 · ") +
             policy.deadline
-          : "신청 일정은 공식 공고에서 확인"}
+          : "이용·신청 일정은 공식 안내에서 확인"}
       </span>
       <p>
         <strong>대상</strong> {policy.eligibility}
@@ -52,7 +67,7 @@ export function PolicyInfo({
       {!compact && (
         <>
           <a href={policy.sourceUrl} target="_blank" rel="noopener noreferrer">
-            공식 공고 확인 ↗
+            옥천군 공식 안내 ↗
           </a>
           {policy.applyUrl && (
             <a href={policy.applyUrl} target="_blank" rel="noopener noreferrer">

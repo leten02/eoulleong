@@ -37,14 +37,22 @@ type FormProps = {
 };
 export function StartCoordination({
   post,
+  initialActivity,
+  onBack,
+  submitLabel = "가능한 시간 모으기",
   busy,
   error,
   onSubmit,
-}: FormProps & { post: BoardPost }) {
+}: FormProps & {
+  post: Pick<BoardPost, "title" | "body">;
+  initialActivity?: string;
+  onBack?: () => void;
+  submitLabel?: string;
+}) {
   const [title, setTitle] = useState(
-      (post.title || post.body.replace(/\s+/g, " ")).slice(0, 40),
+      post.title.slice(0, 80) || post.body.replace(/\s+/g, " ").slice(0, 40),
     ),
-    [activity, setActivity] = useState(activityChoices[0]),
+    [activity, setActivity] = useState(initialActivity || activityChoices[0]),
     [minimum, setMinimum] = useState(2),
     [capacity, setCapacity] = useState(6),
     [duration, setDuration] = useState(90),
@@ -221,9 +229,14 @@ export function StartCoordination({
             ? "모집을 열고 있어요…"
             : step === 0
               ? "다음 · 가능한 시간"
-              : "가능한 시간 모으기"}
+              : submitLabel}
           <ArrowRight size={17} />
         </button>
+        {step === 0 && onBack && (
+          <button type="button" className="text-link" onClick={onBack}>
+            초안 다시 보기
+          </button>
+        )}
         {step === 1 && (
           <button
             type="button"

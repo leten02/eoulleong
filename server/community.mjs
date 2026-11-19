@@ -1,3 +1,4 @@
+import {draftWithPodongi,answerAsPodongi} from './podongi-ai.mjs';
 import {coordinate} from './coordination-ai.mjs';
 import {unseal} from './kakao.mjs';
 import {readOperations,publicReadOperations,validateOperation,InputError} from './community-validation.mjs';
@@ -27,6 +28,13 @@ export function createCommunityHandler(env=process.env,dispatch=dispatchDatabase
    const snapshot=await dispatch(env,subject,isAdmin,test,'plan.prepare',data);
    const recommendation=await coordinate(snapshot.plan,env);
    result=await dispatch(env,subject,isAdmin,test,'plan.save',{postId:data.postId,revision:snapshot.plan.revision,recommendation});
+  }else if(op==='greeting.draft'){
+   await dispatch(env,subject,isAdmin,test,op,{});
+   result=await draftWithPodongi(env,data.turns);
+  }else if(op==='greeting.ask'){
+   const {postId,clientId}=data;
+   const ticket=await dispatch(env,subject,isAdmin,test,'greeting.prepare',data);
+   result=ticket.run?await dispatch(env,subject,isAdmin,test,'greeting.finish',{postId,clientId,body:await answerAsPodongi(env,ticket.activity,data.body)}):{ok:!ticket.pending};
   }else result=await dispatch(env,subject,isAdmin,test,op,data);
   return send(res,200,{data:result});
  }catch(error){

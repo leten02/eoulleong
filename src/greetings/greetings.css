@@ -111,3 +111,9 @@
   color: #315e48;
   font-size: 13px;
 }
+
+.greeting-summary .greeting-attendance {
+  margin-top: 8px;
+  font-weight: 700;
+  color: #315e48;
+}

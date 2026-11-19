@@ -1,4 +1,3 @@
-import ProposalChat from "./greetings/ProposalChat";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, MessageCircle, Plus, RefreshCw, X } from "lucide-react";
 import { FriendAvatar } from "./FriendAvatar";
@@ -30,6 +29,7 @@ type BoardProps = {
   policyOnly: boolean;
   postId: string | null;
   onLogin: () => void;
+  onProposal: () => void;
   onOpen: (id: string | null) => void;
 };
 export default function CommunityBoard({
@@ -39,12 +39,12 @@ export default function CommunityBoard({
   policyOnly,
   postId,
   onLogin,
+  onProposal,
   onOpen,
 }: BoardProps) {
   const [filter, setFilter] = useState<"all" | "story" | "wish">("all"),
     [query, setQuery] = useState(""),
     [search, setSearch] = useState("");
-  const [proposal, setProposal] = useState(false);
   const category = policyOnly ? "policy" : filter;
   const [feed, setFeed] = useState<BoardFeed>({ posts: [], nextCursor: null }),
     [loading, setLoading] = useState(false),
@@ -127,31 +127,6 @@ export default function CommunityBoard({
       }
     } catch {}
   }, [user?.id, enabled]);
-  useEffect(() => {
-    if (!user || !coordination.greetingEnabled) return;
-    try {
-      const expiresAt = Number(
-        sessionStorage.getItem("eoulleong-proposal-intent"),
-      );
-      sessionStorage.removeItem("eoulleong-proposal-intent");
-      if (expiresAt > Date.now()) setProposal(true);
-    } catch {}
-  }, [user?.id, coordination.greetingEnabled]);
-
-  function openProposal() {
-    if (user) {
-      setProposal(true);
-      return;
-    }
-    try {
-      sessionStorage.setItem(
-        "eoulleong-proposal-intent",
-        String(Date.now() + 600000),
-      );
-    } catch {}
-    onLogin();
-  }
-
   function begin(category: PostCategory) {
     if (!user) {
       try {
@@ -242,22 +217,11 @@ export default function CommunityBoard({
       {!policyOnly && coordination.greetingEnabled && (
         <button
           className="text-link board-proposal-entry"
-          onClick={openProposal}
+          onClick={onProposal}
         >
           <Plus size={17} />
           포동이와 약속 제안
         </button>
-      )}
-      {!policyOnly && proposal && user && (
-        <ProposalChat
-          user={user}
-          onClose={() => setProposal(false)}
-          onSaved={(id) => {
-            setProposal(false);
-            onOpen(id);
-            void load();
-          }}
-        />
       )}
       <div className="board-tools">
         {!policyOnly && (

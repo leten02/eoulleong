@@ -30,6 +30,7 @@ export function validateOperation(op,v={}){
   if(!Array.isArray(v.turns)||v.turns.length<1||v.turns.length>8)fail('대화는 1~8개 메시지로 정리해 주세요.');
   return {turns:v.turns.map(turn=>({role:one(turn?.role,['user','assistant'],'대화 역할'),content:text(turn?.content,1,400,'메시지')}))};
  }
+ if(op==='greeting.attend')return {postId:uuid(v.postId),persona:persona(v.persona)};
  if(op==='greeting.read'||op==='greeting.enter')return {postId:uuid(v.postId),before:v.before?uuid(v.before):null};
  if(op==='greeting.send'||op==='greeting.ask'){
   const data={postId:uuid(v.postId),clientId:uuid(v.clientId),body:text(v.body,1,400,'메시지')};

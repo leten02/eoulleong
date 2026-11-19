@@ -224,6 +224,7 @@ export default function BoardThreadView({
             greetingEnabled={coordination.greetingEnabled}
             mapsKey={coordination.mapsKey}
             onMeeting={coordination.onMeeting}
+            onAttended={coordination.onAttended}
             onLogin={onLogin}
           />
           <div className="board-replies-heading">

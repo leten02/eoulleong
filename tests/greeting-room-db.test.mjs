@@ -118,6 +118,10 @@ test(
         slots: [startsAt],
         consent: true,
       });
+      await assert.rejects(
+        call(guest, "greeting.attend", { postId, persona: proposal.persona }),
+        /참석할 수 있는 약속/,
+      );
       await Promise.all([
         call(host, "greeting.enter", { postId }),
         call(guest, "greeting.enter", { postId }),
@@ -214,7 +218,7 @@ test(
         },
         true,
       );
-      await call(host, "plan.confirm", {
+      const confirmed = await call(host, "plan.confirm", {
         postId,
         revision: plan.revision,
         startsAt,
@@ -232,8 +236,52 @@ test(
           ...body,
           clientId: crypto.randomUUID(),
         }),
-        /마무리/,
+        /대화할 수 있는 시간이 아니에요/,
       );
+      const hostRoom = await call(host, "greeting.read", { postId });
+      assert.equal(hostRoom.joined, true);
+      assert.equal(hostRoom.canSend, true);
+      await assert.rejects(
+        call("qa:greeting:observer", "greeting.attend", {
+          postId,
+          persona: proposal.persona,
+        }),
+        /가능한 시간/,
+      );
+      const attendance = {
+        postId,
+        persona: { name: "동네 친구", avatar: "grape" },
+      };
+      const joined = await call(guest, "greeting.attend", attendance);
+      assert.equal(joined.id, confirmed.plan.meeting.id);
+      assert.deepEqual(
+        await call(guest, "greeting.attend", attendance),
+        joined,
+      );
+      const snapshot = await call(guest, "snapshot", {
+        gatheringId: joined.id,
+      });
+      assert.equal(snapshot.me.plan.mode, "self");
+      room = await call(guest, "greeting.read", { postId });
+      assert.equal(room.joined, true);
+      assert.equal(room.canSend, true);
+      assert.equal(room.myName, "동네 친구");
+      assert.equal(room.messages.length, 5);
+      await call(guest, "greeting.send", {
+        ...body,
+        body: "그때 봐요!",
+        clientId: crypto.randomUUID(),
+      });
+      room = await call(host, "greeting.read", { postId });
+      assert.equal(
+        room.messages.filter((message) => message.kind === "opening").length,
+        1,
+      );
+      assert.equal(room.messages.at(-1).body, "그때 봐요!");
+      await call(guest, "event.leave", { gatheringId: joined.id });
+      room = await call(guest, "greeting.read", { postId });
+      assert.equal(room.joined, false);
+      assert.equal(room.canSend, false);
       await assert.rejects(
         call("123", "greeting.read", { postId }, false, false),
         /가능한 시간/,

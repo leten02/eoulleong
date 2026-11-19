@@ -27,4 +27,4 @@ export type CoordinationSlot={startsAt:string;count:number;hostAvailable:boolean
 export type CoordinationRecommendation={revision:number;mode:'ai'|'rules'|'waiting';startsAt:string|null;candidates:CoordinationSlot[];unavailable?:string};
 export type PostCoordination={postId:string;title:string;activity:string;minimum:number;capacity:number;duration:number;revision:number;status:'open'|'confirmed'|'cancelled';isHost:boolean;mine:string[];responses:number;slots:CoordinationSlot[];recommendation:CoordinationRecommendation|null;meeting:CommunityEvent|null;joined:boolean};
 
-export type CoordinationAccess={enabled:boolean;greetingEnabled:boolean;mapsKey:string;onMeeting:(event:CommunityEvent,joined:boolean)=>void};
+export type CoordinationAccess={enabled:boolean;greetingEnabled:boolean;mapsKey:string;onMeeting:(event:CommunityEvent,joined:boolean)=>void;onAttended:()=>void};

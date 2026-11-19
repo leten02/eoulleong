@@ -3,6 +3,7 @@ import { Send, Sparkles } from "lucide-react";
 import Modal from "../Modal";
 import { communityApi, CommunityError } from "../community-api";
 import type { CommunityUser, PostCoordination } from "../community-types";
+import { emptyPersona } from "../persona";
 import { timeLabel } from "../coordination/CoordinationForms";
 import "./greetings.css";
 
@@ -18,19 +19,21 @@ type Room = {
   before: string | null;
   canSend: boolean;
   status: PostCoordination["status"];
+  joined: boolean;
+  myName: string | null;
 };
 
 export default function GreetingRoom({
   plan,
   user,
   onClose,
-  onMeeting,
+  onAttended,
   refreshPlan,
 }: {
   plan: PostCoordination;
   user: CommunityUser;
   onClose: () => void;
-  onMeeting: () => void;
+  onAttended: () => void;
   refreshPlan: () => Promise<void>;
 }) {
   const [room, setRoom] = useState<Room | null>(null);
@@ -43,6 +46,7 @@ export default function GreetingRoom({
   const [error, setError] = useState("");
   const ticket = useRef<{ id: string; payload: string }>();
   const firstScroll = useRef(false);
+  const roomVersion = useRef(0);
   const tail = useRef<HTMLLIElement>(null);
   const postId = plan.postId;
   const meeting = plan.meeting;
@@ -53,6 +57,7 @@ export default function GreetingRoom({
     let entered = false;
     async function load() {
       if (loading) return;
+      const version = roomVersion.current;
       loading = true;
       try {
         const result = await communityApi<Room>(
@@ -60,15 +65,17 @@ export default function GreetingRoom({
           { postId },
           control.signal,
         );
-        if (!control.signal.aborted) {
+        if (!control.signal.aborted && version === roomVersion.current) {
           entered = true;
           setRoom(result);
+          if (result.myName)
+            setName((current) => current || result.myName || "");
           setError((previous) =>
             previous === "인사방을 불러오지 못했어요." ? "" : previous,
           );
         }
       } catch (e) {
-        if (control.signal.aborted) return;
+        if (control.signal.aborted || version !== roomVersion.current) return;
         if (
           e instanceof CommunityError &&
           (e.status === 403 || e.status === 401)
@@ -103,6 +110,27 @@ export default function GreetingRoom({
       firstScroll.current = true;
     }
   }, [room]);
+
+  async function attend() {
+    if (busy || !name.trim()) return;
+    setBusy(true);
+    setError("");
+    try {
+      await communityApi("greeting.attend", {
+        postId,
+        persona: { ...(user.lastPersona ?? emptyPersona()), name },
+      });
+      roomVersion.current++;
+      setRoom(
+        (current) => current && { ...current, joined: true, canSend: true },
+      );
+      onAttended();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "참석을 저장하지 못했어요.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function more() {
     if (busy) return;
@@ -186,6 +214,12 @@ export default function GreetingRoom({
                     ? "인사방 기록이에요."
                     : "약속 확정 전에 가볍게 인사해요."}
             </p>
+            {meeting && <p>{meeting.cost}</p>}
+            {room?.joined && meeting?.status === "open" && (
+              <p role="status" className="greeting-attendance">
+                참석 확정
+              </p>
+            )}
           </section>
           {(cursor === undefined ? room?.before : cursor) && (
             <button
@@ -228,10 +262,34 @@ export default function GreetingRoom({
               {error}
             </p>
           )}
-          {meeting && meeting.status !== "cancelled" ? (
-            <button className="btn primary full" onClick={onMeeting}>
-              {plan.joined ? "대기실 열기" : "확정된 약속 확인하기"}
-            </button>
+          {room &&
+          meeting?.status === "open" &&
+          !room.joined &&
+          Date.parse(meeting.endsAt) > Date.now() ? (
+            <form
+              className="greeting-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void attend();
+              }}
+            >
+              {!user.lastPersona?.name && (
+                <input
+                  required
+                  aria-label="약속에서 쓸 별명"
+                  placeholder="내 별명"
+                  maxLength={12}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              )}
+              <button
+                className="btn primary full"
+                disabled={busy || !name.trim()}
+              >
+                {busy ? "참석 저장 중…" : "이 시간에 갈게요"}
+              </button>
+            </form>
           ) : room?.canSend ? (
             <form
               className="greeting-form"

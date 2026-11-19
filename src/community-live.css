@@ -55,3 +55,8 @@
 .live-room-activity{flex:0 0 96px;align-self:center}.live-room-activity>.mascot-motion{display:block;width:96px}
 .live-return-self>.mascot-motion{display:block;width:130px;margin:auto}.live-return-reunion{display:flex;justify-content:center;padding-top:22px}.live-return-reunion>.mascot-motion{width:190px}.live-neighbor-wait>.mascot-motion{display:block;width:95px;margin:15px auto}.live-neighbor-wait .live-neighbors-empty{margin-top:14px}
 @media(max-width:600px){.live-room-heading>div:first-child{min-width:0}.live-room-activity{flex-basis:74px}.live-room-activity>.mascot-motion{width:74px}.live-return-reunion>.mascot-motion{width:165px}}
+
+.live-join-identity{display:flex;align-items:center;gap:14px}
+.live-join-identity>.friend-avatar{width:52px;height:56px;flex:none}
+.live-join-identity>label{flex:1;min-width:0}
+.live-join-form>.text-link{justify-self:start;min-height:44px}

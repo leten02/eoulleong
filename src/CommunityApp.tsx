@@ -32,7 +32,14 @@ import type {ParticipationPersona} from './persona';
 type Screen='community'|'map'|'today'|'evening'|'room'|'ride'|'profile'|'admin';
 type Intent={action:'join'|'create'|'profile'|'interest'|'orderCreate'|'community';eventId?:string;recommendationId?:string;expiresAt:number};
 const intentKey='eoulleong-live-login-intent';
-const menu=[{id:'today',label:'함께 주문',mobile:'홈',icon:Home},{id:'community',label:'커뮤니티',mobile:'커뮤니티',icon:MessageCircle},{id:'evening',label:'내 어울렁',mobile:'내 어울렁',icon:CalendarDays},{id:'ride',label:'함께 귀가',mobile:'함께 귀가',icon:Car}] as const;
+const destinations={
+ today:{id:'today',label:'함께 주문',mobile:'홈',icon:Home},
+ community:{id:'community',label:'커뮤니티',mobile:'커뮤니티',icon:MessageCircle},
+ evening:{id:'evening',label:'내 어울렁',mobile:'내 어울렁',icon:CalendarDays},
+ ride:{id:'ride',label:'함께 귀가',mobile:'함께 귀가',icon:Car},
+} as const;
+const menu=Object.values(destinations);
+const mobileMenu=[destinations.today,destinations.evening,destinations.community,destinations.ride];
 function route(){const [raw,id]=location.hash.slice(1).split('/');return {page:(['today','community','map','evening','room','ride','profile','admin'].includes(raw)?raw:'today') as Screen,id:/^[a-f0-9-]{36}$/i.test(id||'')?id:null}}
 function savedIntent():Intent|null{try{const v=JSON.parse(sessionStorage.getItem(intentKey)||'null');if(v?.expiresAt>Date.now()&&v.expiresAt<Date.now()+600001&&['join','create','profile','interest','orderCreate','community'].includes(v.action))return v}catch{}return null}
 function Brand(){return <><span className="logo-mark" aria-hidden="true"><img src="/brand-mark.svg" alt=""/></span><BrandWordmark/></>}
@@ -145,7 +152,20 @@ export default function CommunityApp({config}:{config:KakaoConfig}){
  {page==='profile'&&<><div className="page-heading"><h1>내 정보</h1></div>{me?<section className="panel live-profile"><FriendAvatar tone={me.lastPersona?.avatar} accessory={me.lastPersona?.accessory}/><h2>{me.lastPersona?.name||'어울렁 이웃'}</h2><p className="live-account-connected">카카오 계정 연결됨</p><dl className="info-list"><div><dt>운영자 확인</dt><dd>{({none:'확인 전',pending:'검토 중',verified:'확인 완료',rejected:'보완 필요'} as const)[me.verification]}</dd></div><div><dt>근무처</dt><dd>{me.workplace||'미등록'}<small>다른 참여자에게는 비공개</small></dd></div></dl>{me.verification!=='verified'&&<button className="btn primary" disabled={me.verification==='pending'} onClick={openVerify}>{me.verification==='pending'?'운영자가 확인하고 있어요':'운영자 확인 요청'}</button>}{me.role==='admin'&&<button className="btn outlined" onClick={()=>go('admin')}>참여자 확인<ArrowRight size={16}/></button>}<button className="text-link" onClick={async()=>{try{const r=await fetch('/api/logout',{method:'POST'});if(!r.ok)throw Error();location.assign('/')}catch{setError('로그아웃하지 못했어요. 다시 시도해 주세요.')}}}>로그아웃</button></section>:<Empty title="카카오로 연결해요" body="참여한 모임과 대화를 다른 기기에서도 이어 볼 수 있어요." action="카카오로 시작하기" onClick={()=>begin('profile')}/>}<HomeIntro manual/></>}
  {page==='admin'&&(me?.role==='admin'?<section className="panel live-review"><div className="section-title"><h1>참여자 확인</h1><button className="text-link" onClick={()=>void refreshQueue()}>새로 확인</button></div><p>실제로 확인한 내용과 방법을 기록해 주세요. 처리 내용은 서버에 남습니다.</p>{queue.length?queue.map(request=><ReviewCard key={request.id} request={request} busy={busy} onReview={async(decision,note)=>{const ok=await perform('verification.review',{userId:request.id,decision,note});if(ok)void refreshQueue()}}/>):<p>검토를 기다리는 요청이 없어요.</p>}</section>:<Empty title="운영자만 볼 수 있는 화면이에요" body="참여한 모임은 내 어울렁에서 확인해 주세요." action="내 어울렁 보기" onClick={()=>go('evening')}/>)}
  </main></div>
- <div className="mobile-dock-area"><nav className="mobile-dock" aria-label="모바일 주 메뉴"><div className="mobile-dock-tabs">{menu.map(({id,mobile,icon:Icon})=><button key={id} aria-current={page===id||page==='map'&&id==='today'||page==='room'&&id==='evening'?'page':undefined} className={`dock-tab dock-${id}${page===id||page==='map'&&id==='today'||page==='room'&&id==='evening'?' active':''}`} onClick={()=>go(id)}><Icon size={23}/><span>{mobile}</span></button>)}</div><button aria-label="내 정보" aria-current={page==='profile'?'page':undefined} className={`dock-character${page==='profile'?' active':''}`} onClick={()=>go('profile')}><FriendAvatar tone={roomData?.me.persona.avatar||me?.lastPersona?.avatar} accessory={roomData?.me.persona.accessory||me?.lastPersona?.accessory}/><span className="sr-only">내 정보</span></button></nav></div>
+ <div className="mobile-dock-area">
+  <nav className="mobile-dock" aria-label="모바일 주 메뉴">
+   {mobileMenu.map(({id,mobile,icon:Icon})=>{
+    const active=page===id||page==='map'&&id==='today'||page==='room'&&id==='evening';
+    return <button type="button" key={id} aria-current={active?'page':undefined} className={`dock-tab dock-${id}${active?' active':''}`} onClick={()=>go(id)}>
+     <Icon size={23} aria-hidden="true"/><span>{mobile}</span>
+    </button>;
+   })}
+   <button type="button" aria-current={page==='profile'?'page':undefined} className={`dock-tab dock-profile${page==='profile'?' active':''}`} onClick={()=>go('profile')}>
+    <FriendAvatar tone={roomData?.me.persona.avatar||me?.lastPersona?.avatar} accessory={roomData?.me.persona.accessory||me?.lastPersona?.accessory}/>
+    <span>내 정보</span>
+   </button>
+  </nav>
+ </div>
  {modal==='reflection'&&reflectionEvent&&boot?.participationRecords?.find(r=>r.gatheringId===reflectionEvent.id)&&<Modal title="이번 어울렁, 어땠어요?" onClose={()=>{if(!busy)setModal(null)}}>{error&&<p className="form-error" role="alert">{error}</p>}<MeetingReflection key={reflectionEvent.id} event={reflectionEvent} record={boot.participationRecords.find(r=>r.gatheringId===reflectionEvent.id)!} busy={busy} onSave={async feeling=>{const result=await perform<{participationRecord:ParticipationRecord}>('reflection.set',{gatheringId:reflectionEvent.id,feeling});if(result){setBoot(previous=>previous?{...previous,participationRecords:previous.participationRecords.map(r=>r.gatheringId===reflectionEvent.id?result.participationRecord:r)}:previous);setModal(null);setNotice(feeling?'그날의 느낌을 저장했어요.':'기록을 지웠어요.')}}}/></Modal>}
  {modal==='orderCreate'&&me&&<Modal title={orderTemplate(orderKind).label+' 제안'} onClose={()=>{if(!busy)setModal(null)}}>{error&&<p className="form-error" role="alert">{error}</p>}{boot?.ordersEnabled?<CreateOrderForm kind={orderKind} user={me} busy={busy} mapsKey={config.mapsKey} onSubmit={async data=>{const result=await perform<{id:string}>('order.create',data);if(!result)return false;openRoom(result.id);setNotice('제안을 열었어요. 내 주문은 수량 신청에서 따로 추가해요.');return true}}/>:<p>주문 신청 기능을 준비하고 있어요. 아직 제안을 저장할 수 없어요.</p>}</Modal>}
  {modal==='orderDetails'&&detail?.order&&<Modal variant="guided" title="함께 주문" onClose={()=>{if(!busy)setModal(null)}}>{error&&<p className="form-error" role="alert">{error}</p>}<OrderDetails event={detail} busy={busy} enabled={!!boot?.ordersEnabled} isHost={!!detail.order.isHost} onReserve={()=>begin('join',detail)} onRoom={()=>openRoom(detail.id)} onWithdraw={async()=>{const result=await perform('order.withdraw',{gatheringId:detail.id});if(result){setModal(null);setNotice('내 수량 신청을 취소했어요.')}}} onConfirm={async()=>{const result=await perform('order.confirm',{gatheringId:detail.id,supplierAgreed:true});if(result){setModal(null);setNotice('진행을 확정했어요. 대화에 이용 안내를 남겨 주세요.')}}}/></Modal>}

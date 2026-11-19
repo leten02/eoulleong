@@ -16,3 +16,12 @@
 
 .orders-empty{background:#fff;border-radius:24px;padding:28px 18px}
 .shared-order-card{display:flex;flex-direction:column}.shared-order-card>.order-summary{flex:1}.shared-order-card>.btn{margin-top:auto}
+
+/* Only the desktop discovery heading sits over the dark landscape.
+   Cards, speech bubbles and mobile content retain their light-surface ink. */
+@media(min-width:1024px){
+ .live-app[data-scene=night] .home-discovery .shared-section-heading :is(h2,.shared-eyebrow,.text-link){color:#f6f4ff}
+ .live-app[data-scene=night] .home-discovery .shared-section-heading .text-link:focus-visible{outline-color:#f6f4ff}
+}
+.my-gathering-actions{display:flex;justify-content:center;align-items:center;gap:12px 24px;flex-wrap:wrap;margin:0 auto 28px}
+.my-gathering-actions>.text-link{display:inline-flex;align-items:center;gap:6px;min-height:44px}

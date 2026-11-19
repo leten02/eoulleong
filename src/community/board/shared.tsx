@@ -31,11 +31,33 @@ function expired(policy: YouthPolicy) {
       new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10)
   );
 }
+// Okcheon County press photos under KOGL type 4 (credit, non-commercial, no changes):
+// resized only, shown uncropped, and credited to the original release.
 const policyCovers = {
-  "youth-center": "여럿이 앉을 수 있는 공유 작업 공간",
-  jobs: "취업 상담을 준비하는 사람들의 손과 책상",
-  rent: "작은 집의 창가와 열쇠",
+  "youth-center": {
+    alt: "옥천 청년센터 '청년이랑' 개소식에 모인 사람들",
+    release: "쉼과 도전이 공존하는 청년공간, ‘청년이랑’ 문을 열다",
+    no: 175336,
+    width: 960,
+    height: 720,
+  },
+  jobs: {
+    alt: "옥천군 일자리센터 구인·구직 만남의 날 상담 모습",
+    release: "옥천군 일자리센터, 제7회 구인·구직 만남의 날 개최",
+    no: 175679,
+    width: 960,
+    height: 720,
+  },
+  rent: {
+    alt: "옥천군청 청사",
+    release: "옥천군, 청년 전세 대출금 이자지원·청년 월세 지원사업 본격 시행",
+    no: 148024,
+    width: 960,
+    height: 539,
+  },
 };
+const releaseUrl = (no: number) =>
+  `https://www.oc.go.kr/www/selectBbsNttView.do?key=252&bbsNo=44&nttNo=${no}`;
 export function PolicyInfo({
   policy,
   compact = false,
@@ -49,10 +71,21 @@ export function PolicyInfo({
         <figure className="board-policy-cover">
           <img
             src={`/policy/${policy.cover}.jpg`}
-            alt={policyCovers[policy.cover]}
+            alt={policyCovers[policy.cover].alt}
+            width={policyCovers[policy.cover].width}
+            height={policyCovers[policy.cover].height}
             loading="lazy"
           />
-          <figcaption>이해를 돕기 위한 이미지</figcaption>
+          <figcaption>
+            <span>사진: 옥천군청 보도자료 · 공공누리 제4유형</span>
+            <a
+              href={releaseUrl(policyCovers[policy.cover].no)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              「{policyCovers[policy.cover].release}」
+            </a>
+          </figcaption>
         </figure>
       )}
       <span className={expired(policy) ? "policy-ended" : "policy-deadline"}>

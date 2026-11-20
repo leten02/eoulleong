@@ -1,8 +1,8 @@
-// Synthetic aggregates only. Run after adding the server-only BizRouter key.
+// Synthetic aggregates only. Run after adding a server-only OpenAI or BizRouter key.
 import { coordinate } from "../server/coordination-ai.mjs";
-if (!process.env.BIZROUTER_API_KEY) {
+if (!process.env.OPENAI_API_KEY && !process.env.BIZROUTER_API_KEY) {
   console.log(
-    "BizRouter key is not configured. Add BIZROUTER_API_KEY to the local environment.",
+    "AI key is not configured. Add OPENAI_API_KEY (or BIZROUTER_API_KEY) to the local environment.",
   );
   process.exitCode = 1;
 } else {

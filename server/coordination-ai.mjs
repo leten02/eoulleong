@@ -1,3 +1,4 @@
+import { chatProvider, chatRequest } from "./ai-provider.mjs";
 // Availability is computed and rechecked by PostgreSQL. The model can only rank
 // already feasible slots; it cannot create attendees, dates, bookings or prices.
 export function feasibleSlots(plan, now = Date.now()) {
@@ -27,23 +28,13 @@ export async function coordinate(plan, env, fetcher = fetch) {
     startsAt: candidates[0].startsAt,
     candidates,
   };
-  const token = env.BIZROUTER_API_KEY;
-  if (!token) return { ...base, mode: "rules", unavailable: "not_configured" };
+  const provider = chatProvider(env, "bizrouter/route");
+  if (!provider) return { ...base, mode: "rules", unavailable: "not_configured" };
   try {
     const response = await fetcher(
-      "https://api.bizrouter.ai/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + token,
-          "Content-Type": "application/json",
-        },
-        signal: AbortSignal.timeout(12000),
-        body: JSON.stringify({
-          model: env.BIZROUTER_MODEL || "bizrouter/route",
-          max_tokens: 80,
-          response_format: { type: "json_object" },
-          messages: [
+      provider.url,
+      chatRequest(provider, 80, {
+        messages: [
             {
               role: "system",
               content:
@@ -63,8 +54,7 @@ export async function coordinate(plan, env, fetcher = fetch) {
               }),
             },
           ],
-        }),
-      },
+      }),
     );
     if (!response.ok)
       return {
@@ -92,7 +82,7 @@ export async function coordinate(plan, env, fetcher = fetch) {
       ...base,
       mode: "ai",
       startsAt: chosen.startsAt,
-      model: body.model || env.BIZROUTER_MODEL || "bizrouter/route",
+      model: body.model || provider.model,
     };
   } catch {
     return { ...base, mode: "rules", unavailable: "provider" };

@@ -9,7 +9,7 @@ export default function GatheringCalendar({events,records=[],selected,onSelect}:
  const container=useRef<HTMLDivElement>(null),keyboardFocus=useRef(false);
  const [year,month]=view.split('-').map(Number),cells=calendarMonth(year,month-1);
  const focus=focusDate.startsWith(view)?focusDate:`${view}-01`;
- const days=new Map<string,CommunityEvent[]>();for(const event of events)days.set(event.date,[...(days.get(event.date)||[]),event]);
+ const days=new Map<string,CommunityEvent[]>();for(const event of events)if(!event.order?.scheduleTbd)days.set(event.date,[...(days.get(event.date)||[]),event]);
  function moveMonth(delta:number){const d=new Date(Date.UTC(year,month-1+delta,1));if(d.getUTCFullYear()<1900||d.getUTCFullYear()>2200)return;setView(d.toISOString().slice(0,7));onSelect(null)}
  function moveFocus(date:string,delta:number){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+delta);if(d.getUTCFullYear()<1900||d.getUTCFullYear()>2200)return;const next=d.toISOString().slice(0,10);keyboardFocus.current=true;setView(next.slice(0,7));setFocusDate(next)}
  useLayoutEffect(()=>{if(keyboardFocus.current){keyboardFocus.current=false;container.current?.querySelector<HTMLButtonElement>(`[data-date="${focusDate}"]`)?.focus()}},[focusDate,view]);

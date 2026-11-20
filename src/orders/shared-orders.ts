@@ -3,7 +3,7 @@ export type OrderState='cancelled'|'confirmed'|'expired'|'full'|'ready'|'collect
 export function orderState(order:SharedOrder,cancelled=false,now=Date.now()):OrderState{
  if(cancelled)return 'cancelled';
  if(order.confirmedAt)return 'confirmed';
- if(Date.parse(order.deadline)<=now)return 'expired';
+ if(!order.scheduleTbd&&Date.parse(order.deadline)<=now)return 'expired';
  if(order.quantity>=order.maximum)return 'full';
  return order.quantity>=order.minimum?'ready':'collecting';
 }
@@ -16,3 +16,6 @@ export const orderTemplates=[
 ];
 export type OrderTemplateId='split'|'visit';
 export function orderTemplate(id?:string|null){return orderTemplates.find(t=>t.id===id)||orderTemplates[0]}
+
+// '선착 N상자 · N자리 남음' for orders that close when the maximum fills.
+export function seatsLeft(order:{maximum:number;quantity:number}){return Math.max(0,order.maximum-order.quantity)}

@@ -26,6 +26,10 @@ export function validateOperation(op,v={}){
   const post=validateOperation('board.create',{clientId,category:'story',title:plan.title,body:v.body,persona:v.persona});
   return {post,plan};
  }
+ if(op==='order.draft'){
+  if(!Array.isArray(v.turns)||v.turns.length<1||v.turns.length>12)fail('대화는 1~12개 메시지로 정리해 주세요.');
+  return {kind:one(v.kind,['split','visit'],'주문 종류'),turns:v.turns.map(turn=>({role:one(turn?.role,['user','assistant'],'대화 역할'),content:text(turn?.content,1,400,'메시지')}))};
+ }
  if(op==='greeting.draft'){
   if(!Array.isArray(v.turns)||v.turns.length<1||v.turns.length>8)fail('대화는 1~8개 메시지로 정리해 주세요.');
   return {turns:v.turns.map(turn=>({role:one(turn?.role,['user','assistant'],'대화 역할'),content:text(turn?.content,1,400,'메시지')}))};

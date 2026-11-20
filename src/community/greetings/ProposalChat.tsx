@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Send } from "lucide-react";
+import { ArrowRight, Pencil, Send } from "lucide-react";
 import Modal from "../../ui/Modal";
 import { CharacterPrompt } from "../../ui/GuidedSheet";
 import { communityApi } from "../../api/community-api";
@@ -23,6 +23,7 @@ export default function ProposalChat({
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [editingDraft, setEditingDraft] = useState(false);
   const [review, setReview] = useState(false);
   const [name, setName] = useState(user.lastPersona?.name ?? "");
   const [clientId] = useState(() => crypto.randomUUID());
@@ -30,11 +31,17 @@ export default function ProposalChat({
   const [error, setError] = useState("");
 
   const content = useRef<HTMLDivElement>(null);
+  const titleField = useRef<HTMLInputElement>(null);
+  const draftIsReady =
+    !!draft && draft.title.trim().length >= 2 && !!draft.body.trim();
   useEffect(() => {
     if (!turns.length || review) return;
     const area = content.current;
     if (area) area.scrollTop = area.scrollHeight;
   }, [turns, review]);
+  useEffect(() => {
+    if (!review && editingDraft) titleField.current?.focus();
+  }, [editingDraft, review]);
 
   async function chat() {
     if (busy || !input.trim()) return;
@@ -50,6 +57,7 @@ export default function ProposalChat({
       );
       setTurns([...next, { role: "assistant", content: reply.reply }]);
       setDraft(reply.draft);
+      setEditingDraft(false);
       setInput("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "다시 시도해 주세요.");
@@ -102,11 +110,15 @@ export default function ProposalChat({
       ) : (
         <section className="guided-flow podongi-proposal">
           <div className="guided-body" ref={content}>
-            <CharacterPrompt text="어떤 약속을 열어볼까요?" />
-            <p className="greeting-hint">
-              하고 싶은 활동과 동네를 말해 주세요. 포동이가 제안 초안을
-              정리해요. 연락처나 집 주소는 쓰지 마세요.
-            </p>
+            {!turns.length && !draft && (
+              <>
+                <CharacterPrompt text="어떤 약속을 열어볼까요?" />
+                <p className="greeting-hint">
+                  하고 싶은 활동과 동네를 말해 주세요. 포동이가 제안 초안을
+                  정리해요. 연락처나 집 주소는 쓰지 마세요.
+                </p>
+              </>
+            )}
             <ol className="greeting-log" aria-label="포동이와 나눈 대화">
               {turns.map((turn, i) => (
                 <li
@@ -121,46 +133,83 @@ export default function ProposalChat({
             {draft && (
               <form
                 id="proposal-review"
-                className="profile-form guided-card"
+                className="proposal-review"
                 onSubmit={(e) => {
                   e.preventDefault();
+                  if (!draftIsReady || !name.trim() || busy) return;
+                  setEditingDraft(false);
                   setReview(true);
                   setError("");
                 }}
               >
-                <label>
-                  제안 제목
-                  <input
-                    value={draft.title}
-                    required
-                    minLength={2}
-                    maxLength={80}
-                    onChange={(e) =>
-                      setDraft({ ...draft, title: e.target.value })
-                    }
-                  />
-                </label>
-                <label>
-                  소개
-                  <textarea
-                    value={draft.body}
-                    required
-                    maxLength={400}
-                    rows={3}
-                    onChange={(e) =>
-                      setDraft({ ...draft, body: e.target.value })
-                    }
-                  />
-                </label>
-                <label>
-                  내 별명
-                  <input
-                    value={name}
-                    required
-                    maxLength={12}
-                    onChange={(e) => setName(e.target.value)}
-                  />
-                </label>
+                <div className="proposal-draft-card">
+                  <div className="proposal-draft-heading">
+                    <span>약속 초안</span>
+                    {!editingDraft && (
+                      <button
+                        className="text-link"
+                        type="button"
+                        onClick={() => setEditingDraft(true)}
+                      >
+                        <Pencil size={15} aria-hidden="true" /> 수정
+                      </button>
+                    )}
+                  </div>
+                  {editingDraft ? (
+                    <div className="proposal-draft-fields">
+                      <label>
+                        제안 제목
+                        <input
+                          ref={titleField}
+                          value={draft.title}
+                          required
+                          minLength={2}
+                          maxLength={80}
+                          onChange={(e) =>
+                            setDraft({ ...draft, title: e.target.value })
+                          }
+                        />
+                      </label>
+                      <label>
+                        소개
+                        <textarea
+                          value={draft.body}
+                          required
+                          maxLength={400}
+                          rows={3}
+                          onChange={(e) =>
+                            setDraft({ ...draft, body: e.target.value })
+                          }
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="text-link"
+                        disabled={!draftIsReady}
+                        onClick={() => setEditingDraft(false)}
+                      >
+                        수정 완료
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="proposal-draft-preview">
+                      <h3>{draft.title}</h3>
+                      <p>{draft.body}</p>
+                    </div>
+                  )}
+                </div>
+                {(!user.lastPersona?.name || editingDraft) && (
+                  <label className="proposal-draft-name">
+                    내 별명
+                    <input
+                      placeholder="이번 약속에서 쓸 별명"
+                      value={name}
+                      required
+                      maxLength={12}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </label>
+                )}
               </form>
             )}
           </div>
@@ -175,7 +224,7 @@ export default function ProposalChat({
                 <button
                   form="proposal-review"
                   className="btn primary full"
-                  disabled={busy || !name.trim() || !draft.body.trim()}
+                  disabled={busy || !name.trim() || !draftIsReady}
                 >
                   후보 시간 고르기
                   <ArrowRight size={16} />
@@ -183,7 +232,10 @@ export default function ProposalChat({
                 <button
                   className="text-link"
                   type="button"
-                  onClick={() => setDraft(null)}
+                  onClick={() => {
+                    setDraft(null);
+                    setEditingDraft(false);
+                  }}
                 >
                   포동이와 더 이야기하기
                 </button>
@@ -219,20 +271,19 @@ export default function ProposalChat({
                   <button
                     className="text-link"
                     type="button"
-                    onClick={() =>
-                      {
-                        const body =
-                          input.trim() ||
-                          [...turns].reverse().find((t) => t.role === "user")
-                            ?.content ||
-                          "";
-                        setDraft({
-                          title: "",
-                          body,
-                          activity: guessActivity(body),
-                        });
-                      }
-                    }
+                    onClick={() => {
+                      const body =
+                        input.trim() ||
+                        [...turns].reverse().find((t) => t.role === "user")
+                          ?.content ||
+                        "";
+                      setDraft({
+                        title: "",
+                        body,
+                        activity: guessActivity(body),
+                      });
+                      setEditingDraft(true);
+                    }}
                   >
                     직접 초안 쓰기
                   </button>

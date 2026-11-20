@@ -405,3 +405,42 @@
  .live-app .mobile-dock-area{max-width:640px;width:100%;justify-self:center}
 }
 .ride-route-set-home{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:3;box-shadow:0 6px 18px rgb(30 50 70 / 20%);background:var(--color-ride-ink)!important;color:#fff!important;white-space:nowrap}
+/* ---- ride trip (함께 귀가): full-width map on top, bottom sheet with status and timeline ---- */
+.ride-trip{position:relative;margin:0 -20px}
+.trip-map{position:relative;height:min(52vh,460px);background:#e9eef2}
+.trip-map-canvas{position:absolute;inset:0}.trip-map-canvas.is-empty{background:linear-gradient(160deg,#e3edf3,#eef3ea)}
+.trip-map-failed{position:absolute;left:16px;right:16px;top:16px;margin:0;padding:10px 14px;border-radius:12px;background:#fff;font-size:14px}
+.trip-map-action{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#fff;color:#20262e;font-weight:600;box-shadow:0 4px 14px rgb(30 50 70 / 18%);white-space:nowrap}
+.trip-map-action.is-primary{background:#2f6fe0;color:#fff}
+.trip-label{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:#fff;color:#20262e!important;font:600 13px/1 var(--font-body);box-shadow:0 2px 10px rgb(0 0 0 / 16%);white-space:nowrap;text-decoration:none!important}
+.trip-label b{color:#6b7480;font-weight:500}
+.trip-pin{display:block;width:22px;height:22px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 6px rgb(0 0 0 / 28%)}
+.trip-pin-start{background:#2f6fe0}.trip-pin-end{background:#e5484d;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+.trip-via{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#20262e;color:#fff;font:700 12px/1 var(--font-body);border:2px solid #fff}
+.ride-sheet{position:relative;z-index:2;margin-top:-24px;padding:10px 20px 8px;border-radius:24px 24px 0 0;background:#fff}
+.ride-sheet:before{content:'';display:block;width:36px;height:4px;border-radius:4px;background:#d9dee2;margin:0 auto 16px}
+.trip-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}
+.trip-badge{width:56px;height:56px;border-radius:50%;background:#2f6fe0;color:#fff;display:grid;place-items:center;overflow:hidden}
+.trip-badge .friend-avatar{width:50px;height:54px}
+.trip-badge.has-peer{background:var(--color-ride-surface)}
+.trip-head h2{margin:0;font:700 22px/1.3 var(--font-body);color:#20262e;word-break:keep-all}
+.trip-head h2+p{margin:2px 0 0;font-size:14px;color:#6b7480}
+.trip-box{min-width:68px;padding:8px 12px;border:1px solid #e3e7ea;border-radius:14px;text-align:center}
+.trip-box small{display:block;font-size:12px;color:#6b7480}.trip-box strong{display:block;font-size:18px;color:#20262e}
+.trip-timeline{list-style:none;margin:18px 0 0;padding:14px 16px;border-radius:18px;background:#f3f5f7;display:grid;gap:0}
+.trip-timeline li{display:grid;grid-template-columns:28px auto minmax(0,1fr);column-gap:10px;align-items:start;position:relative;padding:8px 0}
+.trip-timeline li:not(:last-child):after{content:'';position:absolute;left:13px;top:34px;bottom:-8px;border-left:2px dotted #9aa8b5}
+.trip-timeline li.is-ride:not(:last-child):after{border-left:3px solid #2f6fe0}
+.trip-dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#20262e;color:#fff;font:700 12px/1 var(--font-body)}
+.trip-dot.is-start{background:#2f6fe0}.trip-dot.is-end{background:#e5484d}
+.trip-timeline b{font-size:15px;color:#20262e;padding-top:4px;white-space:nowrap}
+.trip-timeline span{display:grid;gap:2px;padding-top:4px;min-width:0}.trip-timeline span strong{font-size:15px;font-weight:600;color:#20262e}.trip-timeline span small{font-size:13px;color:#6b7480;overflow-wrap:anywhere}
+.trip-actions{display:grid;gap:10px;margin:16px 0 4px}
+.trip-actions .btn.primary{background:#2f6fe0;color:#fff}
+.trip-note{margin:12px 0 0;font-size:14px;line-height:1.6;color:#46515e}
+.trip-links{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}.trip-links .text-link{min-height:40px;display:inline-flex;align-items:center}
+@media(min-width:1024px){
+ .ride-trip{margin:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(360px,1fr);gap:28px;align-items:start}
+ .trip-map{position:sticky;top:24px;height:calc(100vh - 140px);min-height:480px;border-radius:24px;overflow:hidden}
+ .ride-sheet{margin-top:0;border-radius:24px;padding-top:20px}.ride-sheet:before{display:none}
+}

@@ -3,12 +3,12 @@ import type {Gathering} from '../meetings/planning';
 import type {AvatarTone} from '../characters/characters';
 import type {ParticipationPersona,CharacterAccessory} from '../characters/persona';
 export type CommunityEvent=Gathering&{order?:SharedOrder|null;source:'member';isExample?:boolean;description:string;count:number;hostAlias:string;status:'open'|'cancelled';startsAt:string;endsAt:string};
-export type CommunityUser={id:string;role:'member'|'admin';workplace:string;verification:'none'|'pending'|'verified'|'rejected';verificationNote:string;lastPersona:ParticipationPersona|null;activityInterests:string[];grapes?:number};
+export type CommunityUser={id:string;role:'member'|'admin';workplace:string;verification:'none'|'pending'|'verified'|'rejected';verificationNote:string;lastPersona:ParticipationPersona|null;activityInterests:string[];grapes?:number;dropPoint?:DropPoint|null};
 export type ReturnPlan={mode:'self'|'driver'|'passenger';area:string;time:string;gender:string;sameGender:boolean;seats:number};
 export type CommunityMember={id:string;name:string;avatar:AvatarTone;accessory:CharacterAccessory;mood:string;intro:string;interests:string[];isMe:boolean;isHost:boolean;verified:boolean;returnMode:ReturnPlan['mode'];area:string;time:string};
 export type CommunityMessage={id:string;senderId:string;name:string;avatar:AvatarTone;accessory:CharacterAccessory;body:string;createdAt:string;isMine:boolean;canDelete:boolean};
 export type CommunityNeighbor={id:string;name:string;avatar:AvatarTone;accessory:CharacterAccessory;mode:'driver'|'passenger';area:string;time:string;verified:boolean;availableSeats:number};
-export type CommunityProposal={id:string;status:'pending'|'accepted';myRole:'driver'|'passenger';myAccepted:boolean;peerAccepted:boolean;peer:{id:string;name:string;avatar:AvatarTone;accessory:CharacterAccessory};area:string;time:string;createdAt:string;departedAt?:string|null;arrivedAt?:string|null;grapes?:number|null};
+export type CommunityProposal={id:string;status:'pending'|'accepted';myRole:'driver'|'passenger';myAccepted:boolean;peerAccepted:boolean;peer:{id:string;name:string;avatar:AvatarTone;accessory:CharacterAccessory};area:string;time:string;createdAt:string;peerDrop?:{lat:number;lng:number;kind:'public'|'home'}|null;departedAt?:string|null;arrivedAt?:string|null;grapes?:number|null};
 export type MeetingFeeling='happy'|'sad';
 export type ParticipationRecord={gatheringId:string;avatar:AvatarTone;name:string;feeling:MeetingFeeling|null;recordedAt:string|null};
 export type CommunityBoot={greetingEnabled?:boolean;coordinationEnabled?:boolean;boardEnabled?:boolean;ordersEnabled?:boolean;me:CommunityUser|null;events:CommunityEvent[];mine:CommunityEvent[];participationRecords:ParticipationRecord[]};
@@ -28,3 +28,5 @@ export type CoordinationRecommendation={revision:number;mode:'ai'|'rules'|'waiti
 export type PostCoordination={postId:string;title:string;activity:string;minimum:number;capacity:number;duration:number;revision:number;status:'open'|'confirmed'|'cancelled';isHost:boolean;mine:string[];responses:number;slots:CoordinationSlot[];recommendation:CoordinationRecommendation|null;meeting:CommunityEvent|null;joined:boolean};
 
 export type CoordinationAccess={enabled:boolean;greetingEnabled:boolean;mapsKey:string;onMeeting:(event:CommunityEvent,joined:boolean)=>void;onAttended:()=>void};
+
+export type DropPoint={kind:'public'|'home';name:string;address:string;lat:number;lng:number};

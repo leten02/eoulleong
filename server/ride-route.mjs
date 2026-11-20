@@ -18,14 +18,18 @@ export function thinPath(points,max=240){
  return Array.from({length:max},(_,i)=>points[Math.round(i*step)]);
 }
 
-export async function rideRoute(env,from,area,fetcher=fetch){
- const to=rideAreas[area];
- if(!to)throw Error('unknown_area');
- const base={from,to:{lat:to.lat,lng:to.lng,label:to.label},distance:null,duration:null,path:[[from.lat,from.lng],[to.lat,to.lng]],estimated:true};
+export async function rideRoute(env,from,area,fetcher=fetch,{to:target=null,via=[]}={}){
+ const office=rideAreas[area];
+ if(!office&&!target)throw Error('unknown_area');
+ const to=target?{lat:target.lat,lng:target.lng,label:target.label||'도착'}:{lat:office.lat,lng:office.lng,label:office.label};
+ const base={from,to,via,distance:null,duration:null,path:[[from.lat,from.lng],...via.map(p=>[p.lat,p.lng]),[to.lat,to.lng]],estimated:true};
  if(!env.KAKAO_REST_API_KEY)return base;
  try{
-  const url=`https://apis-navi.kakaomobility.com/v1/directions?origin=${from.lng},${from.lat}&destination=${to.lng},${to.lat}&priority=RECOMMEND`;
-  const response=await fetcher(url,{headers:{Authorization:'KakaoAK '+env.KAKAO_REST_API_KEY},signal:AbortSignal.timeout(8000)});
+  const headers={Authorization:'KakaoAK '+env.KAKAO_REST_API_KEY};
+  const response=via.length
+   ?await fetcher('https://apis-navi.kakaomobility.com/v1/waypoints/directions',{method:'POST',headers:{...headers,'Content-Type':'application/json'},signal:AbortSignal.timeout(8000),
+     body:JSON.stringify({origin:{x:from.lng,y:from.lat},destination:{x:to.lng,y:to.lat},waypoints:via.map(p=>({x:p.lng,y:p.lat})),priority:'RECOMMEND'})})
+   :await fetcher(`https://apis-navi.kakaomobility.com/v1/directions?origin=${from.lng},${from.lat}&destination=${to.lng},${to.lat}&priority=RECOMMEND`,{headers,signal:AbortSignal.timeout(8000)});
   if(!response.ok)return base;
   const route=(await response.json()).routes?.[0];
   if(!route||route.result_code!==0)return base;
@@ -36,6 +40,14 @@ export async function rideRoute(env,from,area,fetcher=fetch){
  }catch{return base}
 }
 
+// Nearest-first drop order from the start; with at most three stops this matches the best order in practice.
+export function dropOrder(from,stops){
+ const left=[...stops],order=[];let here=from;
+ const d=(a,b)=>Math.hypot(a.lat-b.lat,(a.lng-b.lng)*Math.cos(a.lat*Math.PI/180));
+ while(left.length){left.sort((a,b)=>d(here,a)-d(here,b));here=left.shift();order.push(here)}
+ return order;
+}
+
 function readCoordinate(value,min,max){const n=Number(value);return Number.isFinite(n)&&n>=min&&n<=max?n:null}
 
 export function createRouteHandler(env=process.env,fetcher=fetch){return async function handle(req,res){
@@ -44,8 +56,10 @@ export function createRouteHandler(env=process.env,fetcher=fetch){return async f
  const cookie=(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('eoulleong_session='));
  if(!env.SESSION_SECRET||!unseal(cookie?.slice(18)||'',env.SESSION_SECRET))return send(401,{error:'카카오 로그인 후 이용해 주세요.'});
  // Korea bounding box keeps the API from being used as a general routing proxy.
+ const point=raw=>{const [a,b]=(raw||'').split(',');const lat=readCoordinate(a,33,39),lng=readCoordinate(b,124,132);return lat===null||lng===null?null:{lat,lng}};
  const lat=readCoordinate(url.searchParams.get('lat'),33,39),lng=readCoordinate(url.searchParams.get('lng'),124,132),area=url.searchParams.get('area')||'';
- if(lat===null||lng===null||!rideAreas[area])return send(400,{error:'출발 장소와 동네를 확인해 주세요.'});
- return send(200,{data:await rideRoute(env,{lat,lng},area,fetcher)});
+ const to=url.searchParams.get('to')?point(url.searchParams.get('to')):null,viaRaw=(url.searchParams.get('via')||'').split(';').filter(Boolean),via=viaRaw.map(point);
+ if(lat===null||lng===null||(!rideAreas[area]&&!to)||(url.searchParams.get('to')&&!to)||via.length>3||via.some(p=>!p))return send(400,{error:'출발 장소와 도착지를 확인해 주세요.'});
+ return send(200,{data:await rideRoute(env,{lat,lng},area,fetcher,{to:to&&{...to,label:url.searchParams.get('label')?.slice(0,40)||'도착'},via})});
 }}
 export default createRouteHandler();

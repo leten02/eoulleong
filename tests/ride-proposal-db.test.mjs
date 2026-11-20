@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import { test } from "node:test";
+import pg from "pg";
+import { validateOperation } from "../server/community-validation.mjs";
+
+const url = process.env.RIDE_TEST_DB;
+test("sending a ride proposal counts as the proposer's own confirmation", { skip: !url }, async () => {
+  const parsed = new URL(url);
+  assert.ok(["127.0.0.1", "localhost"].includes(parsed.hostname) && parsed.pathname.startsWith("/eoulleong_orders_test_"));
+  const db = new pg.Pool({ connectionString: url });
+  try {
+    await db.query("CREATE TABLE public.eoulleong_migrations(name text PRIMARY KEY,checksum text NOT NULL,applied_at timestamptz NOT NULL DEFAULT now())");
+    for (const file of (await readdir("server/migrations")).sort().filter((f) => f.endsWith(".sql")))
+      for (const sql of (await readFile("server/migrations/" + file, "utf8")).split("-- migrate-breakpoint"))
+        if (sql.trim()) await db.query(sql);
+    const call = async (actor, op, data) =>
+      (await db.query("SELECT eoulleong.request($1,false,true,$2,$3::jsonb) AS data", [actor, op, JSON.stringify(validateOperation(op, data))])).rows[0].data;
+    const persona = (name) => ({ name, avatar: "grape", accessory: "wave", nameMode: "nickname", mood: "" });
+    const ride = (mode) => ({ mode, area: "옥천읍", time: "20:50", gender: "", sameGender: false, seats: mode === "driver" ? 1 : 0 });
+    const day = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const { id: gatheringId } = await call("qa:ride:driver", "event.create", {
+      clientId: crypto.randomUUID(),
+      event: { title: "같이 어울렁", activity: "동네 한 바퀴", startsAt: `${day}T18:30:00+09:00`, endsAt: `${day}T20:30:00+09:00`, meetingPoint: "옥천역", capacity: 5, cost: "각자 부담", rideTimes: ["20:50"] },
+      persona: persona("운전친구"),
+      plan: ride("driver"),
+    });
+    await call("qa:ride:passenger", "event.join", { gatheringId, persona: persona("동승친구"), plan: ride("passenger") });
+    await db.query("UPDATE eoulleong.users SET verification='verified' WHERE subject LIKE 'qa:ride:%'");
+    const room = (actor) => call(actor, "snapshot", { gatheringId });
+    const peer = (await room("qa:ride:passenger")).neighbors[0];
+
+    const sent = await call("qa:ride:passenger", "proposal.create", { gatheringId, peerId: peer.id });
+    assert.equal(sent.status, "pending");
+    const mine = (await room("qa:ride:passenger")).proposals[0];
+    assert.deepEqual([mine.myAccepted, mine.peerAccepted], [true, false]);
+    const theirs = (await room("qa:ride:driver")).proposals[0];
+    assert.deepEqual([theirs.myAccepted, theirs.peerAccepted], [false, true]);
+
+    const answered = await call("qa:ride:driver", "proposal.respond", { gatheringId, proposalId: sent.id, decision: "accept" });
+    assert.equal(answered.status, "accepted");
+  } finally {
+    await db.end();
+  }
+});

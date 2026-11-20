@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, MessageCircle, Plus, RefreshCw, X } from "lucide-react";
+import { ArrowRight, MessageCircle, Plus, X } from "lucide-react";
 import { FriendAvatar } from "../characters/FriendAvatar";
 import Modal from "../ui/Modal";
 import { communityApi } from "../api/community-api";
@@ -110,6 +110,14 @@ export default function CommunityBoard({
       flight.current?.abort();
       sequence.current++;
     };
+  }, [load]);
+  // New posts show up when the person comes back to the app, without a manual refresh button.
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
   }, [load]);
   useEffect(() => {
     if (!user || !enabled) return;
@@ -223,8 +231,8 @@ export default function CommunityBoard({
           포동이와 약속 제안
         </button>
       )}
-      <div className="board-tools">
-        {!policyOnly && (
+      {!policyOnly && (
+        <div className="board-tools">
           <div className="board-filters" aria-label="글 종류">
             {(["all", "story", "wish"] as const).map((value, i) => (
               <button
@@ -236,16 +244,8 @@ export default function CommunityBoard({
               </button>
             ))}
           </div>
-        )}
-        <button
-          className="icon-btn"
-          disabled={loading || !enabled}
-          aria-label="새 글 확인"
-          onClick={() => void load()}
-        >
-          <RefreshCw size={19} />
-        </button>
-      </div>
+        </div>
+      )}
       <label className="board-search">
         <span className="sr-only">{policyOnly ? "정책 검색" : "글 검색"}</span>
         <input
@@ -307,7 +307,7 @@ export default function CommunityBoard({
         {feed.posts.map((post) => (
           <article key={post.id} className="board-post">
             <div className="board-author-column">
-              <FriendAvatar tone={post.author.avatar} />
+              <FriendAvatar tone={post.author.avatar} accessory={post.category === "policy" ? "staff" : undefined} />
               <span aria-hidden="true" />
             </div>
             <div className="board-post-main">
@@ -352,8 +352,11 @@ export default function CommunityBoard({
                 onLike={() => void like(post)}
                 onOpen={() => onOpen(post.id)}
                 onShare={() =>
-                  void copyPost(post.id, setLink, () =>
-                    setNotice("글 링크를 복사했어요."),
+                  void copyPost(
+                    post.id,
+                    setLink,
+                    () => setNotice("글 링크를 복사했어요."),
+                    post.title || post.body.split("\n")[0],
                   )
                 }
               />
@@ -431,6 +434,21 @@ export default function CommunityBoard({
             복사해서 공유해 주세요
             <input readOnly value={link} onFocus={(e) => e.target.select()} />
           </label>
+          <button
+            type="button"
+            className="btn primary full"
+            onClick={() =>
+              void navigator.clipboard
+                .writeText(link)
+                .then(() => {
+                  setLink("");
+                  setNotice("글 링크를 복사했어요.");
+                })
+                .catch(() => undefined)
+            }
+          >
+            링크 복사
+          </button>
         </Modal>
       )}
     </section>

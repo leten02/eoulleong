@@ -7,9 +7,9 @@ import {FriendAvatar} from '../characters/FriendAvatar';
 import type {ParticipationPersona} from '../characters/persona';
 import './splash.css';
 
-// 포동이가 첫 방문자에게 어울렁의 기능을 한 장면씩 소개한다.
+// Podongi introduces Eoulleong's features to first-time visitors, one scene at a time.
 type Focus='hello'|'meal'|'chat'|'ride'|'cheer';
-// speech는 앞 단계에서 이어지는 포동이의 말, reply는 다음 단계로 넘기는 사용자의 대답이다.
+// speech is Podongi's line continuing from the previous step; reply is the visitor's answer that moves to the next step.
 export const introSteps:readonly {focus:Focus;action:MascotAction;title:string;speech:string;detail:string;reply:string}[]=[
  {focus:'hello',action:'wave',title:'혼자 필요한 만큼,\n함께 어울렁.',speech:'안녕! 나는 포동이야',detail:'옥천 청년들이 퇴근하고 동네에서 같이 어울리는 곳이에요. 어떤 걸 할 수 있는지 보여줄게요.',reply:'뭘 할 수 있어?'},
  {focus:'meal',action:'meal',title:'혼자 시키긴 많을 땐\n함께 주문',speech:'먼저, 반씩 나눠 먹자!',detail:'필요한 만큼만 신청하고, 사람이 모이면 함께 받아요.',reply:'오, 또 있어?'},

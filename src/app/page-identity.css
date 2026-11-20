@@ -5,7 +5,7 @@
 .live-app .app-body:has(.main[data-page=evening]):before{display:none}
 .live-app .app-body:has(.main[data-page=evening]) .topbar{background-color:transparent!important}
 
-/* 함께 귀가 */
+/* Ride home (함께 귀가) */
 .main[data-page=ride] .page-character-art:has(.ride-route){width:min(100%,560px);height:auto}
 .ride-route{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:10px;width:100%;padding:118px 4px 0}
 .ride-route-stop{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;max-width:120px}
@@ -20,7 +20,7 @@
 @media(max-width:600px){.ride-route{padding-top:104px}.ride-route-travellers{width:128px;bottom:70px}.ride-route-stop{max-width:92px}.ride-route-stop b{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.ride-route-car{animation:none}}
 
-/* 내 어울렁 */
+/* My gatherings (내 어울렁) */
 .my-eoulleong-head{display:flex;align-items:center;gap:18px;margin:8px 0 26px;padding:20px 22px;border-radius:24px;background:var(--color-ride-surface)}
 .my-eoulleong-avatar{flex:0 0 auto;width:84px;height:84px;display:grid;place-items:center;border-radius:50%;background:#fff}
 .my-eoulleong-avatar>:is(.mascot-motion,.friend-avatar){width:72px;height:72px}

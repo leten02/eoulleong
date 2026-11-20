@@ -9,5 +9,8 @@ import './styles/scene.css';
 // A shared /p/<id> link that reached the app shell (offline, local preview) still opens the post.
 const shared=/^\/p\/([0-9a-f-]{36})\/?$/i.exec(location.pathname);
 if(shared)history.replaceState(null,'','/#community/'+shared[1]);
+// /privacy and /terms are stable links for app stores and Kakao settings.
+const legal=/^\/(privacy|terms)\/?$/.exec(location.pathname);
+if(legal)history.replaceState(null,'','/#'+legal[1]);
 
 createRoot(document.getElementById('root')!).render(<IdentityApp>{(key,config)=><CommunityApp key={key} config={config}/>}</IdentityApp>);

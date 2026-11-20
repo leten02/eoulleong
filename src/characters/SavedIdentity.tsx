@@ -11,7 +11,7 @@ export default function SavedIdentity({value,onChange,previous,nameLabel}:{value
  return <>
   <div className="live-join-identity">
    <FriendAvatar tone={value.avatar} accessory={value.accessory}/>
-   {hasSavedName?<strong>{value.name}</strong>:<label>{nameLabel}<input required maxLength={12} value={value.name} onChange={e=>onChange({...value,name:e.target.value})}/></label>}
+   {hasSavedName?<strong>{value.name}</strong>:<label>{nameLabel}<input required maxLength={12} placeholder="예: 느긋한친구" value={value.name} onChange={e=>onChange({...value,name:e.target.value})}/></label>}
   </div>
   <button type="button" className="text-link" onClick={()=>setEditing(true)}>캐릭터와 이름 수정</button>
  </>;

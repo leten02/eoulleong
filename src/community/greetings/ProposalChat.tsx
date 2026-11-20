@@ -161,6 +161,7 @@ export default function ProposalChat({
                         제안 제목
                         <input
                           ref={titleField}
+                          placeholder="예: 퇴근하고 옥천역 근처에서 커피"
                           value={draft.title}
                           required
                           minLength={2}
@@ -173,6 +174,7 @@ export default function ProposalChat({
                       <label>
                         소개
                         <textarea
+                          placeholder="무엇을 하는지, 누구와 함께하고 싶은지 적어 주세요"
                           value={draft.body}
                           required
                           maxLength={400}

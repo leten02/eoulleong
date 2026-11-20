@@ -333,6 +333,11 @@ export default function BoardThreadView({
             if (!busy) setDeleting(null);
           }}
         >
+          <p>
+            {deleting === "post"
+              ? "글과 답글이 커뮤니티에서 보이지 않게 돼요."
+              : "이 답글이 글에서 보이지 않게 돼요."}
+          </p>
           {error && (
             <p className="form-error" role="alert">
               {error}
@@ -383,6 +388,21 @@ export default function BoardThreadView({
             복사해서 공유해 주세요
             <input readOnly value={link} onFocus={(e) => e.target.select()} />
           </label>
+          <button
+            type="button"
+            className="btn primary full"
+            onClick={() =>
+              void navigator.clipboard
+                .writeText(link)
+                .then(() => {
+                  setLink("");
+                  setNotice("글 링크를 복사했어요.");
+                })
+                .catch(() => undefined)
+            }
+          >
+            링크 복사
+          </button>
         </Modal>
       )}
     </section>

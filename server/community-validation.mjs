@@ -80,6 +80,7 @@ export function validateOperation(op,v={}){
  if(op==='message.send')return {...base,body:text(v.body,1,500,'메시지'),clientId:uuid(v.clientId)};
  if(op==='message.delete')return {...base,messageId:uuid(v.messageId)};
  if(op==='proposal.create')return {...base,peerId:uuid(v.peerId)};
+ if(op==='ride.depart'||op==='ride.arrive')return {...base,proposalId:uuid(v.proposalId)};
  if(op==='proposal.respond')return {...base,proposalId:uuid(v.proposalId),decision:one(v.decision,['accept','decline','cancel'],'응답')};
  fail('지원하지 않는 요청이에요.');
 }

@@ -367,16 +367,34 @@
 .live-app .main[data-page=ride] .ride-landing>.btn.primary{background:var(--color-ride-ink);color:#fff}
 .ride-route-stops li.is-stop>b{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#c97a2b;color:#fff;font-size:12px}
 .ride-pin-stop{width:24px;height:24px;display:grid!important;place-items:center;background:#c97a2b;color:#fff;font:700 12px/1 var(--font-body);transform:translateY(12px)}
-/* 내릴 곳 form */
-.drop-point-form .drop-kind{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.drop-point-form .drop-kind button{display:grid;gap:4px;text-align:left;padding:14px;border:1px solid var(--control-line);border-radius:var(--radius-control);background:#fff;color:#20262e}
-.drop-point-form .drop-kind button[aria-checked=true]{border:2px solid #315e7d;padding:13px}
-.drop-point-form .drop-kind small{font-size:13px;color:#6b7480;line-height:1.4}
-.drop-point-form .drop-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.drop-point-form .drop-search .btn{min-height:50px;gap:6px}
-.drop-privacy,.drop-status{margin:0;font-size:14px;line-height:1.65;color:#46515e}
-.drop-point-form .meeting-map{margin:4px 0 0}
-.drop-clear{justify-self:center;color:#a1362c}
+/* 내릴 곳 form: Podongi asks, two emoji tiles, one search field, one privacy line. */
+.drop-point-form{display:grid;gap:16px;padding-bottom:8px}
+.drop-point-form .character-prompt{margin:0}
+.drop-kind{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.drop-kind button{display:grid;justify-items:center;gap:2px;padding:18px 10px 16px;border:2px solid transparent;border-radius:22px;background:#fff;color:#20262e;box-shadow:0 1px 3px rgb(30 40 50 / 6%);transition:border-color .15s,transform .15s}
+.drop-kind button>span{font-size:38px;line-height:1.1;margin-bottom:6px}
+.drop-kind button strong{font-size:17px}.drop-kind button small{font-size:13px;color:#6b7480}
+.drop-kind button[aria-checked=true]{border-color:#2f6fe0;background:#f2f6ff}
+.drop-kind button:active{transform:scale(.98)}
+.drop-search{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 8px 0 18px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgb(30 40 50 / 6%);color:#6b7480}
+.drop-search:focus-within{box-shadow:0 0 0 3px #2f6fe033}
+.modal .drop-search input{flex:1;min-width:0;min-height:0;padding:14px 0;border:0;background:transparent;font-size:16px;box-shadow:none}
+.modal .drop-search input:focus-visible{box-shadow:none}
+.drop-search button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;background:#20262e;color:#fff;font-weight:600}
+.drop-status{margin:-6px 0 0;padding-left:18px;font-size:14px;color:#6b7480}
+.drop-results{display:grid;gap:6px}
+.drop-results button{display:grid;gap:2px;text-align:left;padding:12px 16px;border-radius:16px;background:#fff}
+.drop-results strong{font-size:15px}.drop-results span{font-size:13px;color:#6b7480}
+.drop-picked .meeting-map{margin:0;padding:14px;border-radius:22px;background:#fff}
+.drop-privacy{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 0;font-size:14px;color:#46515e}
+.drop-consent{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:600;color:#20262e;cursor:pointer}
+.drop-consent input{position:absolute;opacity:0;width:1px;height:1px}
+.drop-consent>span{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;border:2px solid #c3cbd3;background:#fff;color:transparent}
+.drop-consent input:checked+span{background:#2f6fe0;border-color:#2f6fe0;color:#fff}
+.drop-consent input:focus-visible+span{box-shadow:0 0 0 3px #2f6fe033}
+.drop-point-form>.btn.primary{min-height:54px;font-size:17px}
+.drop-foot{display:flex;justify-content:center;gap:18px}
+.drop-foot .text-link{font-size:13px;color:#6b7480}.drop-foot .drop-clear{color:#a1362c}
 .modal:has(.drop-point-form),.modal:has(.drop-point-form) .modal-head{background:#f3f5f4}.modal:has(.drop-point-form) .modal-head>.icon-btn{background:#fff}
 .ride-navi{display:grid;gap:10px;margin:-8px 0 18px}.ride-navi ol{display:grid;gap:4px;margin:0;padding:0;list-style:none}.ride-navi .text-link{min-height:40px;display:inline-flex;align-items:center}
 .drop-prompt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:-8px 0 20px;padding:12px 14px;border-radius:14px;background:var(--color-ride-surface)}

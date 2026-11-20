@@ -7,6 +7,7 @@ import {
   type ParticipationPersona,
 } from "../characters/persona";
 import PersonaPicker from "../characters/ParticipationPersona";
+import { FriendAvatar } from "../characters/FriendAvatar";
 import { CharacterPrompt, SheetSteps } from "../ui/GuidedSheet";
 import { money } from "./shared-orders";
 export default function OrderReserveFlow({
@@ -51,6 +52,8 @@ export default function OrderReserveFlow({
     ),
     [agreed, setAgreed] = useState(false),
     [step, setStep] = useState(1);
+  const [editing, setEditing] = useState(false);
+  const [hasSavedName] = useState(() => Boolean(persona.name.trim()));
   const body = useRef<HTMLDivElement>(null),
     prompt = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -145,11 +148,44 @@ export default function OrderReserveFlow({
                 <strong>{money(quantity * o.unitPrice)}</strong>
               </div>
             </section>
-            <PersonaPicker
-              value={persona}
-              onChange={setPersona}
-              previous={user.lastPersona || undefined}
-            />
+            {editing ? (
+              <PersonaPicker
+                value={persona}
+                onChange={setPersona}
+                previous={user.lastPersona || undefined}
+              />
+            ) : (
+              <>
+                <div className="live-join-identity">
+                  <FriendAvatar
+                    tone={persona.avatar}
+                    accessory={persona.accessory}
+                  />
+                  {hasSavedName ? (
+                    <strong>{persona.name}</strong>
+                  ) : (
+                    <label>
+                      대기실에서 쓸 별명
+                      <input
+                        required
+                        maxLength={12}
+                        value={persona.name}
+                        onChange={(e) =>
+                          setPersona({ ...persona, name: e.target.value })
+                        }
+                      />
+                    </label>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="text-link"
+                  onClick={() => setEditing(true)}
+                >
+                  캐릭터와 이름 수정
+                </button>
+              </>
+            )}
             <label className="checkbox-row">
               <input
                 type="checkbox"

@@ -24,3 +24,14 @@
 }
 .my-gathering-actions{display:flex;justify-content:center;align-items:center;gap:12px 24px;flex-wrap:wrap;margin:0 auto 28px}
 .my-gathering-actions>.text-link{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+/* Long proposal form: related fields share one white card on the sheet background. */
+.order-create-form .form-card{display:flex;flex-direction:column;gap:16px;background:#fff;border-radius:22px;padding:20px;margin:0 0 14px}
+.order-create-form .form-card>h3{margin:0;font:600 14px/1.4 var(--font-body);color:#6b7480;letter-spacing:0}
+.order-create-form .form-card label{margin:0}
+.order-create-form .form-card .live-form-columns{margin:0}
+@media(max-width:360px){.order-create-form .form-card{padding:16px;border-radius:18px}}
+.modal:has(.order-create-form),.modal:has(.order-create-form) .modal-head{background:#f3f5f4}
+.order-create-form{gap:12px}.order-create-form .form-card{margin:0}
+.order-create-form .order-form-kind{margin:0 0 4px}
+.order-create-form .form-card .live-join-identity strong{font-size:17px}
+.modal:has(.order-create-form) .modal-head>.icon-btn{background:#fff}

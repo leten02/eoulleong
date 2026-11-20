@@ -257,3 +257,23 @@
 .live-return-form .return-mode button{text-align:center;word-break:keep-all}
 /* The room heading reserves the hill below it, so the next section starts on the page. */
 .live-app .main[data-page=room] .live-room-heading{margin-bottom:calc(var(--scene-edge-space,0px) + 20px)}
+/* One control style for every form and modal field (inputs, selects, textareas, date/time).
+   Heavier than the older per-feature rules on purpose; the quick composer keeps its own plain card. */
+:is(.modal,.profile-form) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=hidden]):not([type=search]),select,textarea):not(:where(.board-quick-entry *)){
+ box-sizing:border-box;width:100%;min-width:0;min-height:50px;height:auto;margin:0;padding:12px 14px;border:1px solid var(--control-line);border-radius:var(--radius-control);background-color:#fff;color:#20262e;font:400 16px/1.5 var(--font-body);box-shadow:none;outline:0}
+:is(.modal,.profile-form) textarea:not(:where(.board-quick-entry *)){min-height:96px;resize:vertical}
+:is(.modal,.profile-form) select:not(:where(.board-quick-entry *)){appearance:none;-webkit-appearance:none;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2346515e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+:is(.modal,.profile-form) :is(input,select,textarea):not(:where(.board-quick-entry *)):focus-visible{border-color:#7b3694;box-shadow:0 0 0 3px #7b36941a;outline:0}
+:is(.modal,.profile-form) :is(input,textarea)::placeholder{color:#8a929c;opacity:1}
+/* Empty required date/time fields read as placeholders, not as entered values. */
+:is(.modal,.profile-form) input:is([type=date],[type=time],[type=datetime-local]):invalid{color:#8a929c}
+:is(.modal,.profile-form) input:is([type=date],[type=time],[type=datetime-local])::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
+/* Labels hold a caption above their field; they never stretch inside flex columns. */
+.modal .coordination-form label:not(.checkbox-row):not(.file-upload),.guided-body.profile-form label:not(.checkbox-row):not(.file-upload){flex:none}
+.live-join-identity>label{display:grid;gap:6px;font-size:15px;font-weight:600}
+/* Guided sheets: title clears the drag handle, close button matches the other sheets. */
+.guided-modal .modal-head{padding-top:26px}
+.guided-modal .modal-head>.icon-btn{background:#eef0f2}
+/* The draft review only draws its divider when chat messages sit above it. */
+.greeting-log:empty{display:none}.greeting-log:empty+.proposal-review,.proposal-review:first-child{border-top:0;padding-top:0;margin-top:0}
+.public-profile-form textarea{margin-top:0}.public-profile-form>label{font-size:16px;font-weight:600;display:grid;gap:8px}

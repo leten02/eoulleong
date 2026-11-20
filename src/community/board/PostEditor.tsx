@@ -157,12 +157,12 @@ export default function PostEditor({
                         ? "함께 주문하고 싶은 게 있나요?"
                         : "동네에 어떤 이야기를 남길까요?"
                   }
-                  value={draft.body}
+              value={draft.body}
                   onChange={(e) => setDraft({ ...draft, body: e.target.value })}
                 />
               </div>
             </div>
-            <details className="board-quick-options">
+            <details className="board-quick-options" open={!!initial?.title || undefined}>
               <summary>
                 글 옵션 <ChevronDown size={16} />
               </summary>
@@ -187,7 +187,8 @@ export default function PostEditor({
                 제목 · 선택
                 <input
                   maxLength={100}
-                  value={draft.title}
+                  placeholder="비워 두면 첫 줄이 제목이 돼요"
+              value={draft.title}
                   onChange={(e) =>
                     setDraft({ ...draft, title: e.target.value })
                   }
@@ -234,6 +235,7 @@ export default function PostEditor({
               required
               minLength={2}
               maxLength={100}
+              placeholder="예: 옥천군 청년 월세 지원"
               value={draft.title}
               onChange={(e) => setDraft({ ...draft, title: e.target.value })}
             />
@@ -244,6 +246,7 @@ export default function PostEditor({
               required
               rows={6}
               maxLength={2000}
+              placeholder="지원 내용과 금액, 모집 시기를 짧게 정리해 주세요"
               value={draft.body}
               onChange={(e) => setDraft({ ...draft, body: e.target.value })}
             />
@@ -257,6 +260,7 @@ export default function PostEditor({
               required
               maxLength={300}
               rows={2}
+              placeholder="예: 옥천군 거주 19~39세 청년"
               value={draft.policy.eligibility}
               onChange={(e) =>
                 setDraft({
@@ -311,6 +315,7 @@ export default function PostEditor({
             <input
               type="url"
               pattern="https://.*"
+              placeholder="https://"
               value={draft.policy.applyUrl}
               onChange={(e) =>
                 setDraft({
@@ -337,6 +342,7 @@ export default function PostEditor({
             문의처 · 선택
             <input
               maxLength={160}
+              placeholder="예: 옥천군 성장정책과 043-730-0000"
               value={draft.policy.contact}
               onChange={(e) =>
                 setDraft({

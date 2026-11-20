@@ -15,6 +15,13 @@
 .live-app :is(.live-empty,.live-profile,.live-room-people,.live-chat,.live-returns){background:transparent;border:0;box-shadow:none;border-radius:0}
 .live-app .live-empty{padding:32px 0;margin-block:24px}
 .live-app .live-empty-art{width:145px;max-width:46%;margin-bottom:20px}
+@font-face{
+  font-family:"Eoulleong Handwriting Names";
+  font-style:normal;
+  font-weight:700;
+  font-display:swap;
+  src:url('/fonts/Eoulleong-Handwriting-Names.woff2') format('woff2');
+}
 .live-app .live-profile{
   max-width:650px;
   padding:10px 0 24px;
@@ -24,14 +31,12 @@
 .live-app .live-profile>h2{
   margin:0;
   color:var(--text-strong);
-  font-size:clamp(26px,3vw,32px);
+  font-family:"Eoulleong Handwriting","Eoulleong Handwriting Names",var(--font-body);
+  font-size:clamp(32px,3vw,36px);
+  font-synthesis:none;
   font-weight:700;
   line-height:1.3;
   text-align:center;
-}
-.live-app .live-profile>h2.profile-default-name{
-  font-family:var(--font-display);
-  font-synthesis:none;
 }
 .live-app .live-profile>.live-account-connected{
   font-size:14px;
@@ -44,15 +49,18 @@
   line-height:1.6;
   word-break:keep-all;
 }
+.live-app .live-profile .info-list .profile-handwritten-label{
+  font-family:var(--font-display);
+  font-size:21px;
+  font-synthesis:none;
+  font-weight:700;
+  line-height:1.25;
+}
 .live-app .live-profile .info-list small{
   font-size:14px;
   line-height:1.5;
 }
-.live-app .live-profile>.text-link,.live-app .live-profile>.btn{margin-top:20px}
-.live-app .live-profile>.text-link{
-  font-size:16px;
-  line-height:1.5;
-}
+.live-app .live-profile>.btn{margin-top:20px}
 .live-app .live-room-heading{margin-bottom:32px}
 .live-app .live-room-layout{gap:48px}
 .live-app .live-room-people,.live-app .live-chat,.live-app .live-returns{padding:0;min-width:0}
@@ -97,7 +105,7 @@
  .live-app .home-mascot-copy{padding-bottom:14px}.live-app .home-discovery>.shared-discovery{padding-top:18px}
  .live-app .gathering-calendar{padding:0}.live-app .calendar-week button{min-height:56px}
  .live-app .live-empty{padding:24px 0}.live-app .live-empty-art{width:135px}
- .live-app .live-profile{padding-top:0}.live-app .live-profile>.friend-avatar{width:150px;height:165px}
+ .live-app .live-profile{padding-top:0}.live-app .live-profile>.friend-avatar{width:150px;height:165px;margin-bottom:38px}
  .live-app .live-room-people,.live-app .live-chat,.live-app .live-returns{padding:0}
  .live-app .live-member-scene{padding:10px 0 24px}
  .live-app .live-room-heading{margin-bottom:28px}.live-app .live-room-switch{background:#fff}

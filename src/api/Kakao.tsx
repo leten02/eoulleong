@@ -9,6 +9,7 @@ export function KakaoAccount({config,user,onBeforeLogin}:{config:KakaoConfig;use
   user?<button type="button" className="text-link" onClick={async()=>{try{const r=await fetch('/api/logout',{method:'POST'});if(!r.ok)throw Error();history.replaceState(null,'','/#profile');location.reload()}catch{setError('로그아웃하지 못했어요. 다시 시도해 주세요.')}}}>로그아웃</button>:
   <button type="button" className="kakao-login" disabled={!config.loginEnabled||config.identityPending} aria-busy={config.identityPending||undefined} onClick={()=>{onBeforeLogin?.();location.assign('/api/kakao-login')}}><span aria-hidden="true">●</span>{config.identityPending?'로그인 연결 확인 중…':config.loginEnabled?(config.previewIdentity?'테스트 계정으로 계속':'카카오로 시작하기'):'카카오 로그인 · 연결 준비 중'}</button>}
   {user&&<p>신청 정보는 이 브라우저에만 저장돼요.</p>}{error&&<p role="alert">{error}</p>}
+  <p className="legal-links">{!user&&'시작하면 '}<a href="#terms">이용약관</a>{!user?'과 ':' · '}<a href="#privacy">개인정보 처리방침</a>{!user&&'에 동의하게 돼요.'}</p>
  </section>;
 }
 export function IdentityApp({children}:{children:(key:string,config:KakaoConfig,user:{id:string}|null)=>React.ReactNode}){

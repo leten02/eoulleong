@@ -30,7 +30,7 @@ export default function DropPointForm({mapsKey,value,busy,onSave,onClear}:{mapsK
    {picked&&<MeetingMap mapsKey={mapsKey} name={picked.name} place={{id:'drop',...picked}} label="내릴 곳"/>}
   </section>
   <section className="form-card"><h3>누가 보나요?</h3>
-   <p className="drop-privacy">주소 글자는 나만 볼 수 있어요. 귀가가 확정된 운전자에게만 모임 당일 지도 핀으로 보이고, 도착을 확인하면 운전자 화면에서 사라져요. 내 정보에서 언제든 지울 수 있어요.</p>
+   <p className="drop-privacy">주소 글자는 나만 볼 수 있어요. 귀가가 확정된 운전자에게만 모임 당일 지도 핀으로 보이고, 도착을 확인하면 운전자 화면에서 사라져요. 내 정보에서 언제든 지울 수 있어요. <a href="#privacy">개인정보 처리방침</a></p>
    <label className="checkbox-row"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>이 위치를 위 방식으로 저장하고, 함께 탈 운전자에게 지도 핀으로 보여주는 데 동의해요.</label>
   </section>
   <DisabledHint reason={!busy&&(!picked?'내릴 곳을 검색해서 골라 주세요.':!consent&&'저장하려면 동의에 체크해 주세요.')}/>

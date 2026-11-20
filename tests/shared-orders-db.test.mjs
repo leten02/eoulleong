@@ -41,5 +41,18 @@ test('shared order transactions on an isolated PostgreSQL database',{skip:!url},
  await t.test('test data is hidden from the real-user scope',async()=>{const result=(await pool.query("SELECT eoulleong.request(NULL,false,false,'bootstrap','{}') AS result")).rows[0].result;assert.equal(result.events.some(e=>e.id===id),false)});
  await t.test('expired orders reject both reservations and confirmation',async()=>{await pool.query("UPDATE eoulleong.shared_orders SET confirmed_at=NULL,deadline=now()-interval '1 second' WHERE gathering_id=$1",[id]);await assert.rejects(()=>reserve(winner,1),/기한/);await assert.rejects(()=>request('qa:order:host','order.confirm',{gatheringId:id,supplierAgreed:true}),/기한/)});
  await t.test('cancellation clears reservations',async()=>{await request('qa:order:host','event.cancel',{gatheringId:id});const count=await pool.query('SELECT count(*)::int AS n FROM eoulleong.shared_order_reservations WHERE gathering_id=$1',[id]);assert.equal(count.rows[0].n,0);await assert.rejects(()=>reserve(winner,1),/취소/);});
+ await t.test('host sets the real date of a date-later order; others cannot',async()=>{
+  const day=new Date(Date.now()+9*3600000+60*86400000).toISOString().slice(0,10);
+  const tbd={...data,clientId:crypto.randomUUID(),event:{...data.event,title:'날짜 미정 주문',startsAt:day+'T19:00:00+09:00',endsAt:day+'T20:00:00+09:00',rideTimes:['20:00']},order:{...data.order,scheduleTbd:true,deadline:new Date(Date.now()+59*86400000).toISOString()}};
+  const order=await request('qa:order:host','order.create',tbd);
+  const real=new Date(Date.now()+9*3600000+3*86400000).toISOString().slice(0,10);
+  const when={gatheringId:order.id,startsAt:real+'T18:00:00+09:00',endsAt:real+'T19:00:00+09:00'};
+  await assert.rejects(()=>request('qa:order:alice','order.schedule',when),/제안한 사람만/);
+  await assert.rejects(()=>request('qa:order:host','order.schedule',{...when,startsAt:new Date(Date.now()-3600000).toISOString()}),/다시 확인/);
+  await request('qa:order:host','order.schedule',when);
+  const ev=(await request(null,'bootstrap')).events.find(e=>e.id===order.id);
+  assert.equal(ev.order.scheduleTbd,false);assert.equal(ev.date,real);assert.equal(ev.start,'18:00');
+  assert.ok(Date.parse(ev.order.deadline)<=Date.parse(when.startsAt)-3600000);
+ });
  }finally{await pool.end()}
 });

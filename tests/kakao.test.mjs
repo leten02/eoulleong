@@ -10,3 +10,12 @@ test('callback rejects state mismatch without exchanging credentials',async()=>{
 test('successful callback creates private identity session without storing Kakao tokens',async()=>{const login=await call('/api/kakao-login');const url=new URL(login.headers.location);const cookie=login.headers['set-cookie'].split(';')[0];let requests=0;const r=await call('/api/kakao-callback?code=good&state='+url.searchParams.get('state'),{headers:{cookie}},env,async()=>({ok:true,json:async()=>++requests===1?{access_token:'NEVER_STORE_TOKEN'}:{id:123}}));assert.equal(requests,2);assert.match(r.headers.location,/auth=success/);const session=r.headers['set-cookie'][1].split(';')[0];assert.ok(!JSON.stringify(r).includes('NEVER_STORE_TOKEN'));const result=await call('/api/session',{headers:{cookie:session}});assert.deepEqual(JSON.parse(result.body),{user:{id:'123'}})});
 test('logout requires POST and same origin',async()=>{assert.equal((await call('/api/logout')).status,405);assert.equal((await call('/api/logout',{method:'POST',headers:{origin:'https://other.test'}})).status,403);assert.equal((await call('/api/logout',{method:'POST',headers:{origin:env.APP_ORIGIN}})).status,200)});
 test('map config exposes only the public JavaScript key, never server credentials',async()=>{const r=await call('/api/kakao-config',{}, {...env,KAKAO_JAVASCRIPT_KEY:'public-map-key'});assert.deepEqual(JSON.parse(r.body),{loginEnabled:true,mapsKey:'public-map-key'});for(const secret of [env.KAKAO_REST_API_KEY,env.KAKAO_CLIENT_SECRET,env.SESSION_SECRET])assert.equal(r.body.includes(secret),false)});
+
+test('kakao gender is kept only when the user agreed to share it', async () => {
+  const {kakaoGender} = await import('../server/kakao.mjs');
+  assert.equal(kakaoGender({kakao_account: {gender: 'female', gender_needs_agreement: false}}), '여성');
+  assert.equal(kakaoGender({kakao_account: {gender: 'male'}}), '남성');
+  assert.equal(kakaoGender({kakao_account: {gender: 'female', gender_needs_agreement: true}}), '');
+  assert.equal(kakaoGender({kakao_account: {}}), '');
+  assert.equal(kakaoGender({}), '');
+});

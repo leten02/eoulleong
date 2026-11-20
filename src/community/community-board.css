@@ -34,3 +34,17 @@
 .board-quick-options summary svg{transition:transform .2s}.board-quick-options[open] summary svg{transform:rotate(180deg)}
 .board-share-link input{text-overflow:ellipsis}
 .board-share-link+.btn{margin-top:16px}
+/* One feed: pick what to write, filter with chips, the latest policy pinned on top. */
+.board-start{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-4px 0 18px;padding:2px}
+.board-start::-webkit-scrollbar{display:none}
+.board-start button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:#fff;border:1px solid #e3e7ea;font-size:14px;font-weight:600;color:#20262e}
+.board-start button .friend-avatar{width:22px;height:24px;flex:0 0 22px}
+.board-start-dot{width:10px;height:10px;border-radius:50%;background:#8fae8b}
+.board-tools .board-filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;padding:2px}
+.board-tools .board-filters::-webkit-scrollbar{display:none}
+.board-tools .board-filters>button{flex:none}
+.board-pinned{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;margin:0 0 18px;padding:12px 16px;border-radius:18px;background:#f4f7fb;border:1px solid #e3eaf2;text-align:left;color:#20262e}
+.board-pinned .friend-avatar{width:40px;height:44px}
+.board-pinned span{display:grid;gap:2px;min-width:0}.board-pinned small{font-size:12px;color:#315e7d;font-weight:600}
+.board-pinned strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board-category{display:inline-flex;align-items:center;gap:4px}

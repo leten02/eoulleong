@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, MessageCircle, Plus, X } from "lucide-react";
 import { FriendAvatar } from "../characters/FriendAvatar";
+import { GrapeArt, BasketArt } from "../ui/Illustrations";
 import Modal from "../ui/Modal";
 import { communityApi } from "../api/community-api";
 import type {
@@ -26,7 +27,6 @@ type BoardProps = {
   coordination: CoordinationAccess;
   user: CommunityUser | null;
   enabled: boolean;
-  policyOnly: boolean;
   postId: string | null;
   onLogin: () => void;
   onProposal: () => void;
@@ -36,16 +36,20 @@ export default function CommunityBoard({
   coordination,
   user,
   enabled,
-  policyOnly,
   postId,
   onLogin,
   onProposal,
   onOpen,
 }: BoardProps) {
-  const [filter, setFilter] = useState<"all" | "story" | "wish">("all"),
+  const [filter, setFilter] = useState<
+      "all" | "proposal" | "story" | "wish" | "policy"
+    >("all"),
     [query, setQuery] = useState(""),
     [search, setSearch] = useState("");
-  const category = policyOnly ? "policy" : filter;
+  const policyOnly = filter === "policy";
+  // One feed with chips: 모임 제안 are story posts that carry a proposal.
+  const category = filter === "proposal" ? "story" : filter;
+  const [pinned, setPinned] = useState<BoardPost | null>(null);
   const [feed, setFeed] = useState<BoardFeed>({ posts: [], nextCursor: null }),
     [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
@@ -111,6 +115,14 @@ export default function CommunityBoard({
       sequence.current++;
     };
   }, [load]);
+  useEffect(() => {
+    if (!enabled) return;
+    const control = new AbortController();
+    communityApi<BoardFeed>("board.feed", { category: "policy", query: "" }, control.signal)
+      .then((result) => setPinned(result.posts[0] || null))
+      .catch(() => undefined);
+    return () => control.abort();
+  }, [enabled]);
   // New posts show up when the person comes back to the app, without a manual refresh button.
   useEffect(() => {
     const refresh = () => {
@@ -135,6 +147,17 @@ export default function CommunityBoard({
       }
     } catch {}
   }, [user?.id, enabled]);
+  const visible =
+    filter === "proposal"
+      ? feed.posts.filter((p) => p.proposal)
+      : filter === "story"
+        ? feed.posts.filter((p) => !p.proposal)
+        : feed.posts;
+  // Chips that filter on the client keep pulling pages until something shows.
+  useEffect(() => {
+    if ((filter === "proposal" || filter === "story") && visible.length < 5 && feed.nextCursor && !loading)
+      void load(true);
+  }, [filter, visible.length, feed.nextCursor, loading, load]);
   function begin(category: PostCategory) {
     if (!user) {
       try {
@@ -180,7 +203,7 @@ export default function CommunityBoard({
         postId={postId}
         user={user}
         enabled={enabled}
-        backLabel={policyOnly ? "정책 목록" : "이야기 목록"}
+        backLabel="커뮤니티"
         onLogin={onLogin}
         onBack={() => {
           onOpen(null);
@@ -192,68 +215,70 @@ export default function CommunityBoard({
   return (
     <section
       className="community-board"
-      aria-label={policyOnly ? "옥천 청년 정책" : "동네 이야기 피드"}
+      aria-label="커뮤니티 피드"
     >
-      {policyOnly ? (
-        <div className="board-policy-heading">
-          <div>
-            <h2>옥천 청년에게 필요한 소식</h2>
-            <p>운영자가 정리해요. 신청 조건은 공식 공고에서 확인해 주세요.</p>
-          </div>
-          {user?.role === "admin" && (
+      <button
+        className="board-composer-prompt"
+        disabled={!enabled}
+        onClick={() => begin(filter === "wish" ? "wish" : "story")}
+      >
+        <FriendAvatar tone={user?.lastPersona?.avatar || "grape"} />
+        <span>무슨 이야기 할까요?</span>
+        <Plus size={21} />
+      </button>
+      <div className="board-start" aria-label="글 종류 골라 쓰기">
+        {coordination.greetingEnabled && (
+          <button type="button" disabled={!enabled} onClick={onProposal}>
+            <GrapeArt size={22} />
+            모임 제안
+          </button>
+        )}
+        <button type="button" disabled={!enabled} onClick={() => begin("story")}>
+          <span className="board-start-dot" aria-hidden="true" />
+          이야기
+        </button>
+        <button type="button" disabled={!enabled} onClick={() => begin("wish")}>
+          <BasketArt size={20} />
+          같이 주문
+        </button>
+        {user?.role === "admin" && (
+          <button type="button" disabled={!enabled} onClick={() => begin("policy")}>
+            <FriendAvatar tone="grape" accessory="staff" />
+            정책 등록
+          </button>
+        )}
+      </div>
+      <div className="board-tools">
+        <div className="board-filters" aria-label="글 종류">
+          {(["all", "proposal", "story", "wish", "policy"] as const).map((value, i) => (
             <button
-              className="btn primary"
-              disabled={!enabled}
-              onClick={() => begin("policy")}
+              key={value}
+              aria-pressed={filter === value}
+              onClick={() => setFilter(value)}
             >
-              <Plus size={17} />
-              정책 등록
+              {["전체", "모임 제안", "동네 이야기", "같이 주문", "청년 정책"][i]}
             </button>
-          )}
+          ))}
         </div>
-      ) : (
-        <button
-          className="board-composer-prompt"
-          disabled={!enabled}
-          onClick={() => begin(filter === "wish" ? "wish" : "story")}
-        >
-          <FriendAvatar tone={user?.lastPersona?.avatar || "grape"} />
-          <span>옥천에서 어떤 이야기를 나눌까요?</span>
-          <Plus size={21} />
+      </div>
+      {filter === "all" && !search && pinned && (
+        <button type="button" className="board-pinned" onClick={() => onOpen(pinned.id)}>
+          <FriendAvatar tone={pinned.author.avatar} accessory="staff" />
+          <span>
+            <small>📌 청년 정책</small>
+            <strong>{pinned.title || pinned.body.split("\n")[0]}</strong>
+          </span>
+          <ArrowRight size={18} />
         </button>
-      )}
-      {!policyOnly && coordination.greetingEnabled && (
-        <button
-          className="text-link board-proposal-entry"
-          onClick={onProposal}
-        >
-          <Plus size={17} />
-          포동이와 약속 제안
-        </button>
-      )}
-      {!policyOnly && (
-        <div className="board-tools">
-          <div className="board-filters" aria-label="글 종류">
-            {(["all", "story", "wish"] as const).map((value, i) => (
-              <button
-                key={value}
-                aria-pressed={filter === value}
-                onClick={() => setFilter(value)}
-              >
-                {["전체", "동네 이야기", "같이 주문"][i]}
-              </button>
-            ))}
-          </div>
-        </div>
       )}
       <label className="board-search">
-        <span className="sr-only">{policyOnly ? "정책 검색" : "글 검색"}</span>
+        <span className="sr-only">글 검색</span>
         <input
           type="search"
           value={query}
           maxLength={80}
           placeholder={
-            policyOnly ? "궁금한 정책을 찾아요" : "궁금한 이야기를 찾아요"
+            policyOnly ? "궁금한 정책을 찾아요" : "글 찾기"
           }
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -278,11 +303,11 @@ export default function CommunityBoard({
       )}
       {!enabled ? (
         <p className="board-empty">글 공간을 준비하고 있어요.</p>
-      ) : loading && !feed.posts.length ? (
+      ) : loading && !visible.length ? (
         <p className="board-empty" role="status">
           글을 불러오고 있어요…
         </p>
-      ) : !feed.posts.length && !error ? (
+      ) : !visible.length && !error ? (
         <div className="board-empty">
           <MessageCircle size={26} />
           <h3>
@@ -290,21 +315,29 @@ export default function CommunityBoard({
               ? "찾는 글이 없어요"
               : policyOnly
                 ? "등록된 정책이 아직 없어요"
-                : "첫 이야기를 들려주세요"}
+                : filter === "proposal"
+                  ? "아직 모임 제안이 없어요"
+                  : filter === "wish"
+                    ? "같이 주문하고 싶은 걸 남겨 봐요"
+                    : "첫 이야기를 들려주세요"}
           </h3>
           {!policyOnly && (
             <button
               className="text-link"
-              onClick={() => begin(filter === "wish" ? "wish" : "story")}
+              onClick={() =>
+                filter === "proposal"
+                  ? onProposal()
+                  : begin(filter === "wish" ? "wish" : "story")
+              }
             >
-              글 쓰기
+              {filter === "proposal" ? "모임 제안하기" : "글 쓰기"}
               <ArrowRight size={16} />
             </button>
           )}
         </div>
       ) : null}
       <div className="board-feed">
-        {feed.posts.map((post) => (
+        {visible.map((post) => (
           <article key={post.id} className="board-post">
             <div className="board-author-column">
               <FriendAvatar tone={post.author.avatar} accessory={post.category === "policy" ? "staff" : undefined} />
@@ -322,7 +355,8 @@ export default function CommunityBoard({
                 />
               </header>
               <span className={"board-category category-" + post.category}>
-                {labels[post.category]}
+                {post.proposal ? <GrapeArt size={16} /> : post.category === "wish" ? <BasketArt size={16} /> : null}
+                {post.proposal ? "모임 제안" : labels[post.category]}
               </span>
               <button
                 className="board-post-content"

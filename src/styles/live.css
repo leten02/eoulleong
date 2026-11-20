@@ -151,7 +151,7 @@
 .live-app .logo-mark>img{display:block;width:100%;height:100%;object-fit:contain}
 
 /* ---- brand-experience ---- */
-/* Handwriting identifies the product; account names, numbers and reading text stay in Pretendard. */
+/* Handwriting identifies the product; numbers and reading text stay in Pretendard. */
 .live-app :is(.live-feed-heading h1,.page-heading h1,.live-page-title,.home-ideas-heading h2,.home-feature-copy h2,.home-live-heading,.live-empty h2,.section-title h2,.live-neighbors-title,.resting-speech,.calendar-filter-heading h2),
 .live-app .topbar :is(.web-appbar>strong,.native-appbar>strong),
 .modal :is(.modal-head h2,.persona-heading h3,.return-choice-heading,.form-step-title),
@@ -223,3 +223,12 @@
 @media(max-width:600px){.live-app .main[data-page=evening]>.gathering-calendar{margin-inline:0}.live-app .main[data-page=evening]>.gathering-calendar>header,.live-app .main[data-page=evening]>.gathering-calendar>footer{padding-inline:8px}}
 
 .friend-avatar>.prop-staff{left:0;top:0;width:100%;height:100%}
+@media(prefers-reduced-motion:no-preference){
+ .prop-staff .staff-pencil{transform-origin:85px 51px;animation:staff-write 1.2s ease-in-out 3}
+ @keyframes staff-write{
+  0%,100%{transform:rotate(0)}
+  30%{transform:rotate(10deg)}
+  55%{transform:rotate(-5deg)}
+  75%{transform:rotate(6deg)}
+ }
+}

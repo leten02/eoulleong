@@ -11,7 +11,7 @@ import './splash.css';
 type Focus='hello'|'meal'|'chat'|'ride'|'cheer';
 // speech is Podongi's line continuing from the previous step; reply is the visitor's answer that moves to the next step.
 export const introSteps:readonly {focus:Focus;action:MascotAction;title:string;speech:string;detail:string;reply:string}[]=[
- {focus:'hello',action:'wave',title:'혼자 필요한 만큼,\n함께 어울렁.',speech:'안녕! 나는 포동이야',detail:'옥천 청년들이 퇴근하고 동네에서 같이 어울리는 곳이에요. 어떤 걸 할 수 있는지 보여줄게요.',reply:'뭘 할 수 있어?'},
+ {focus:'hello',action:'wave',title:'혼자 필요한 만큼,\n함께 어울렁.',speech:'안녕! 나는 포동이야',detail:'퇴근한 옥천 청년들이 슬쩍 들르는 곳이에요. 포동이가 여기서 같이 할 수 있는 걸 보여줄게요!',reply:'뭘 할 수 있어?'},
  {focus:'meal',action:'meal',title:'혼자 시키긴 많을 땐\n함께 주문',speech:'먼저, 반씩 나눠 먹자!',detail:'필요한 만큼만 신청하고, 사람이 모이면 함께 받아요.',reply:'오, 또 있어?'},
  {focus:'chat',action:'write',title:'하고 싶은 걸 올리면\n사람이 모여요',speech:'하고 싶은 게 생기면 말해줘',detail:'커뮤니티에 글을 쓰고 사람 모아보기를 누르면, 시간과 인원은 포동이가 맞춰볼게요.',reply:'그럼 끝나고는?'},
  {focus:'ride',action:'home',title:'끝나면\n같이 집에 가요',speech:'다 놀았으면, 같이 가자!',detail:'늦은 저녁에도 같은 동네로 돌아가는 이웃과 귀가 시간을 맞춰요.',reply:'좋다, 해볼래!'},

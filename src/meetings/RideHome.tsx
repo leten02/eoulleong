@@ -1,63 +1,94 @@
-import MeetingMap from '../map/MeetingMap';
-import RideRouteMap,{type RouteStop} from '../map/RideRouteMap';
+import RideTripMap,{useTripRoute,type TripRoute} from '../map/RideTripMap';
+import type {RouteStop} from '../map/RideRouteMap';
 import {dropOrder} from '../map/drop-order';
 import {canStartNavi,startNavi,kakaoMapTo} from '../map/kakao-navi';
 import {rideAreaOffices} from '../map/ride-areas';
-import {kakaoPlaceLink} from '../map/places';
-import {CheckCircle2,Circle,ArrowRight,MapPin,Car} from 'lucide-react';
+import {CheckCircle2,Circle,ArrowRight,Car} from 'lucide-react';
 import {FriendAvatar} from '../characters/FriendAvatar';
 import type {CommunityRoom,CommunityUser} from '../api/community-types';
+
+type Proposal=CommunityRoom['proposals'][number];
+
+const clock=(ms:number)=>new Intl.DateTimeFormat('ko-KR',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Seoul'}).format(new Date(ms));
+
+// 함께 귀가 in a ride-app layout: full-width map with the route on top, a sheet below with the status,
+// the 출발 → 하차 → 도착 timeline with estimated times, then the ride actions and matching.
 export default function CommunityReturns({room,user,mapsKey,busy,onVerify,onEdit,onPropose,onRespond,onRide,onEditDrop}:{mapsKey:string;onEditDrop:()=>void;room:CommunityRoom;user:CommunityUser;busy:boolean;onVerify:()=>void;onEdit:()=>void;onPropose:(id:string)=>void;onRespond:(id:string,decision:'accept'|'decline'|'cancel')=>void;onRide:(id:string,step:'depart'|'arrive')=>void}){
- const plan=room.me.plan;
+ const plan=room.me.plan,place=room.event.meetingLocation,mine=user.dropPoint;
+ const driver=plan.mode==='driver',self=plan.mode==='self';
+ const accepted=room.proposals.filter(p=>p.status==='accepted');
+ const pending=room.proposals.filter(p=>p.status!=='accepted');
  const neighbors=room.neighbors.filter(peer=>!room.proposals.some(proposal=>proposal.peer.id===peer.id));
- return <section className="live-returns"><div className="section-title"><h2>같이 돌아가는 길</h2><button className="text-link" onClick={onEdit}>귀가 방향 수정</button></div>
- <RideRouteSection mapsKey={mapsKey} room={room} user={user} onEditDrop={onEditDrop}/>{plan.mode==='self'?<div className="live-return-self"><p>이번에는 따로 돌아가요.</p><button className="btn outlined" onClick={onEdit}>귀가 방향 등록하기</button></div>:<>
- <div className="live-return-route"><Car size={20}/><strong>{plan.area}</strong><span>{plan.time} 출발</span></div>
- {user.verification!=='verified'&&<div className="live-verification"><strong>{user.verification==='pending'?'운영자가 확인하고 있어요.':user.verification==='rejected'?'확인 내용을 보완해 주세요.':'함께 귀가 전, 운영자 확인이 필요해요.'}</strong><p>{user.verification==='pending'?'확인이 끝나면 같은 방향의 이웃에게 제안할 수 있어요.':'모임 참여와 대화는 계속할 수 있어요.'}</p>{user.verificationNote&&<p>{user.verificationNote}</p>}{user.verification!=='pending'&&<button className="btn outlined" onClick={onVerify}>{user.verification==='rejected'?'확인 내용 보완':'운영자 확인 요청'}</button>}</div>}
- {room.proposals.map(proposal=><article className={`live-proposal ${proposal.status}`} key={proposal.id}>
- {proposal.status==='accepted'&&<div className="live-return-pair" aria-hidden="true"><FriendAvatar tone={room.me.persona.avatar} accessory={room.me.persona.accessory}/><FriendAvatar tone={proposal.peer.avatar} accessory={proposal.peer.accessory}/></div>}<div className="live-proposal-person">{proposal.status!=='accepted'&&<FriendAvatar tone={proposal.peer.avatar} accessory={proposal.peer.accessory}/>}<div><span>{proposal.status==='accepted'?'오늘 함께 집에 갈 사람':'함께 귀가 제안'}</span><h3>{proposal.peer.name}</h3></div></div>
- <div className="live-proposal-checks"><span>{proposal.myAccepted?<CheckCircle2 size={16}/>:<Circle size={16}/>}내 확인 {proposal.myAccepted?'완료':'대기'}</span><span>{proposal.peerAccepted?<CheckCircle2 size={16}/>:<Circle size={16}/>}상대 확인 {proposal.peerAccepted?'완료':'대기'}</span></div>
- {proposal.status==='accepted'?<div className="live-confirmed-route"><strong>{proposal.time} · {room.event.meetingPoint}</strong><span><MapPin size={16}/>{proposal.area} 방향</span><small>현장에서 서로의 별명과 캐릭터를 확인하고 출발해요.</small><RideProgress proposal={proposal} busy={busy} onRide={step=>onRide(proposal.id,step)}/><a className="text-link" href={kakaoPlaceLink(room.event.meetingPoint,room.event.meetingLocation)} target="_blank" rel="noopener noreferrer">카카오맵에서 만날 장소 보기<ArrowRight size={15}/></a></div>:<><p className="live-proposal-guidance">{proposal.myAccepted?'상대가 확인하면 함께 갈 사람이 정해져요.':'모임에서 서로 만난 뒤, 함께 갈지 확인해 주세요.'}</p><button className="btn primary full" disabled={busy||proposal.myAccepted||user.verification!=='verified'} onClick={()=>onRespond(proposal.id,'accept')}>{proposal.myAccepted?'상대의 확인을 기다리고 있어요':'이 이웃과 함께 갈게요'}</button></>}
- {!proposal.arrivedAt&&<button className="text-link live-proposal-cancel" disabled={busy} onClick={()=>onRespond(proposal.id,proposal.status==='accepted'||proposal.myAccepted?'cancel':'decline')}>{proposal.status==='accepted'?'귀가 연결 취소':proposal.myAccepted?'보낸 제안 취소':'이번 제안 거절'}</button>}
- </article>)}
- {(neighbors.length>0||!room.proposals.length)&&<h3 className="live-neighbors-title">같은 방향의 이웃</h3>}{neighbors.length?neighbors.map(peer=><div className="live-neighbor" key={peer.id}><FriendAvatar tone={peer.avatar} accessory={peer.accessory}/><div><strong>{peer.name}</strong><small>{peer.mode==='driver'?`빈자리 ${peer.availableSeats}개`: '차가 필요해요'} · {peer.time}</small><span>{peer.verified?'운영자 확인 완료':'운영자 확인 대기'}</span></div><button className="text-link" disabled={busy||user.verification!=='verified'||!peer.verified} onClick={()=>onPropose(peer.id)}>함께 귀가 제안<ArrowRight size={14}/></button></div>):!room.proposals.length?<div className="live-neighbor-wait"><p className="live-neighbors-empty">{room.proposals.length?'귀가 제안에서 서로의 확인 상태를 볼 수 있어요.':'아직 같은 방향의 이웃이 없어요.'}</p></div>:null}
- </>}
+ const office=plan.area?rideAreaOffices[plan.area]:undefined;
+ const home:RouteStop|null=mine?{lat:mine.lat,lng:mine.lng,label:mine.name}:null;
+ const stops=driver&&place?dropOrder(place,accepted.filter(p=>p.peerDrop&&!p.arrivedAt).map(p=>({lat:p.peerDrop!.lat,lng:p.peerDrop!.lng,label:p.peer.name+' 님 내려 주기'}))):[];
+ const destination:RouteStop|null=home||(office&&!self?{...office,label:plan.area}:null);
+ const route=useTripRoute(place,home||(driver&&stops.length&&office?{...office,label:plan.area}:null),stops,home||self?undefined:plan.area||undefined);
+ const endLabel=home?'내리는 곳':plan.area||'도착';
+
+ const departedAt=accepted.map(p=>p.departedAt).filter(Boolean).map(d=>Date.parse(d!)).sort()[0];
+ const arrived=accepted.length>0&&accepted.every(p=>p.arrivedAt);
+ const plannedTime=accepted[0]?.time||plan.time;
+ const planned=plannedTime?Date.parse(`${room.event.date}T${plannedTime}:00+09:00`):NaN;
+ const base=departedAt||planned;
+ const eta=(leg:number)=>{if(!route?.legs||!Number.isFinite(base))return null;const seconds=route.legs.slice(0,leg+1).reduce((n,l)=>n+(l.duration||0),0);return base+seconds*1000};
+ const total=route&&!route.estimated?route.duration:null;
+ const minutesLeft=departedAt&&total!=null?Math.max(1,Math.round((departedAt+total*1000-Date.now())/60000)):null;
+
+ const peer=accepted[0]?.peer;
+ const headline=arrived?'잘 도착했어요':departedAt?(minutesLeft!=null?`약 ${minutesLeft}분 후 도착해요`:'집으로 가는 중이에요')
+  :accepted.length?`${plannedTime} 출발해요`:self?'오늘은 따로 돌아가요':driver?'같이 갈 이웃을 찾고 있어요':plan.area?'같이 갈 운전자를 찾고 있어요':'집까지 길을 확인해요';
+ const sub=accepted.length?(driver?accepted.map(p=>p.peer.name).join(', ')+' 님과 함께 가요':`${peer?.name} 님 차로 함께 가요`):total!=null?`집까지 차로 약 ${Math.max(1,Math.round(total/60))}분`:room.event.meetingPoint;
+
+ return <section className="ride-trip" aria-label="함께 귀가">
+  <RideTripMap mapsKey={mapsKey} meetingPoint={room.event.meetingPoint} place={place} route={route} stops={stops} endLabel={endLabel} onSetHome={!destination?onEditDrop:undefined}/>
+  <div className="ride-sheet">
+   <div className="trip-head">
+    <span className={'trip-badge'+(peer?' has-peer':'')} aria-hidden="true">{peer?<FriendAvatar tone={peer.avatar} accessory={peer.accessory}/>:<Car size={26}/>}</span>
+    <div><h2>{headline}</h2><p>{sub}</p></div>
+    <span className="trip-box"><small>{driver?'운전':self?'귀가':'동승'}</small><strong>{driver?`빈자리 ${Math.max(0,plan.seats-accepted.length)}`:self?'따로':plannedTime||'—'}</strong></span>
+   </div>
+   <Timeline route={route} startTime={Number.isFinite(base)?clock(base):plannedTime} meetingPoint={room.event.meetingPoint} stops={stops} destination={destination} driver={driver} eta={eta} onEditDrop={onEditDrop}/>
+   <TripActions accepted={accepted} driver={driver} busy={busy} onRide={onRide}/>
+   {driver&&stops.length>0&&destination&&<div className="trip-actions">
+    {canStartNavi()&&<button type="button" className="btn primary full" onClick={()=>void startNavi(mapsKey,destination,stops).catch(()=>undefined)}>카카오내비로 안내 시작</button>}
+    <div className="trip-links">{[...stops,destination].map((s,i)=><a key={i} className="text-link" href={kakaoMapTo(s)} target="_blank" rel="noopener noreferrer">{i<stops.length?`${i+1}번 길찾기`:'도착 길찾기'} ↗</a>)}</div>
+   </div>}
+   <div className="drop-prompt"><p>{home?(driver?'마지막 도착지는 저장한 내릴 곳이에요.':'내리는 곳은 운전자에게 지도 핀으로만 보이고, 도착하면 사라져요.'):'집(내릴 곳)을 저장하면 집 앞까지 경로와 도착 시각을 알려 드려요.'}</p><button type="button" className="text-link" onClick={onEditDrop}>{home?'내릴 곳 바꾸기':'내릴 곳 저장하기'}</button></div>
+   <div className="section-title"><h3>같이 돌아가는 방법</h3><button className="text-link" onClick={onEdit}>{self?'귀가 방향 등록':'귀가 방향 수정'}</button></div>
+   {!self&&<>
+    {user.verification!=='verified'&&<div className="live-verification"><strong>{user.verification==='pending'?'운영자가 확인하고 있어요.':user.verification==='rejected'?'확인 내용을 보완해 주세요.':'함께 귀가 전, 운영자 확인이 필요해요.'}</strong><p>{user.verification==='pending'?'확인이 끝나면 같은 방향의 이웃에게 제안할 수 있어요.':'모임 참여와 대화는 계속할 수 있어요.'}</p>{user.verificationNote&&<p>{user.verificationNote}</p>}{user.verification!=='pending'&&<button className="btn outlined" onClick={onVerify}>{user.verification==='rejected'?'확인 내용 보완':'운영자 확인 요청'}</button>}</div>}
+    {pending.map(proposal=><article className={`live-proposal ${proposal.status}`} key={proposal.id}>
+     <div className="live-proposal-person"><FriendAvatar tone={proposal.peer.avatar} accessory={proposal.peer.accessory}/><div><span>함께 귀가 제안</span><h3>{proposal.peer.name}</h3></div></div>
+     <div className="live-proposal-checks"><span>{proposal.myAccepted?<CheckCircle2 size={16}/>:<Circle size={16}/>}내 확인 {proposal.myAccepted?'완료':'대기'}</span><span>{proposal.peerAccepted?<CheckCircle2 size={16}/>:<Circle size={16}/>}상대 확인 {proposal.peerAccepted?'완료':'대기'}</span></div>
+     <p className="live-proposal-guidance">{proposal.myAccepted?'상대가 확인하면 함께 갈 사람이 정해져요.':'모임에서 서로 만난 뒤, 함께 갈지 확인해 주세요.'}</p>
+     <button className="btn primary full" disabled={busy||proposal.myAccepted||user.verification!=='verified'} onClick={()=>onRespond(proposal.id,'accept')}>{proposal.myAccepted?'상대의 확인을 기다리고 있어요':'이 이웃과 함께 갈게요'}</button>
+     <button className="text-link live-proposal-cancel" disabled={busy} onClick={()=>onRespond(proposal.id,proposal.myAccepted?'cancel':'decline')}>{proposal.myAccepted?'보낸 제안 취소':'이번 제안 거절'}</button>
+    </article>)}
+    {!arrived&&(neighbors.length>0||!room.proposals.length)&&<h3 className="live-neighbors-title">같은 방향의 이웃</h3>}
+    {!arrived&&(neighbors.length?neighbors.map(peer=><div className="live-neighbor" key={peer.id}><FriendAvatar tone={peer.avatar} accessory={peer.accessory}/><div><strong>{peer.name}</strong><small>{peer.mode==='driver'?`빈자리 ${peer.availableSeats}개`:'차가 필요해요'} · {peer.time}</small><span>{peer.verified?'운영자 확인 완료':'운영자 확인 대기'}</span></div><button className="text-link" disabled={busy||user.verification!=='verified'||!peer.verified} onClick={()=>onPropose(peer.id)}>함께 귀가 제안<ArrowRight size={14}/></button></div>):!room.proposals.length?<div className="live-neighbor-wait"><p className="live-neighbors-empty">아직 같은 방향의 이웃이 없어요.</p></div>:null)}
+    {accepted.filter(p=>!p.arrivedAt).map(p=><button key={p.id} className="text-link live-proposal-cancel" disabled={busy} onClick={()=>onRespond(p.id,'cancel')}>{p.peer.name} 님과 귀가 연결 취소</button>)}
+   </>}
+  </div>
  </section>;
 }
 
-// Accepted ride → 출발 → 도착. The passenger confirms arrival; then Eoulleong gives the driver grape points.
-function RideProgress({proposal,busy,onRide}:{proposal:CommunityRoom['proposals'][number];busy:boolean;onRide:(step:'depart'|'arrive')=>void}){
- const driver=proposal.myRole==='driver';
- const steps=[{label:'함께 가기로 했어요',done:true},{label:'출발했어요',done:!!proposal.departedAt},{label:'잘 도착했어요',done:!!proposal.arrivedAt}];
- return <div className="ride-progress">
-  <ol aria-label="귀가 진행">{steps.map(step=><li key={step.label} className={step.done?'is-done':''}>{step.done?<CheckCircle2 size={16}/>:<Circle size={16}/>}{step.label}</li>)}</ol>
-  {!proposal.departedAt?<button className="btn primary full" disabled={busy} onClick={()=>onRide('depart')}>출발했어요</button>
-  :!proposal.arrivedAt?(driver?<p className="ride-progress-note">함께 탄 이웃이 도착을 확인하면 어울렁이 포도송이를 드려요.</p>:<button className="btn primary full" disabled={busy} onClick={()=>onRide('arrive')}>잘 도착했어요</button>)
-  :<p className="ride-progress-note is-done">{driver?(proposal.grapes?`도착 확인 완료 · 포도송이 ${proposal.grapes}송이를 받았어요`:'도착 확인 완료 · 오늘 받을 수 있는 포도송이를 모두 받았어요'):proposal.grapes?'도착을 확인했어요. 운전한 이웃에게 어울렁이 포도송이를 드렸어요.':'도착을 확인했어요. 함께 와 줘서 고마워요.'}</p>}
- </div>;
+function Timeline({route,startTime,meetingPoint,stops,destination,driver,eta,onEditDrop}:{route:TripRoute|null;startTime:string;meetingPoint:string;stops:RouteStop[];destination:RouteStop|null;driver:boolean;eta:(leg:number)=>number|null;onEditDrop:()=>void}){
+ const at=(leg:number)=>{const t=eta(leg);return t?`약 ${clock(t)}`:''};
+ return <ol className="trip-timeline" aria-label="귀가 일정">
+  <li className="is-ride"><span className="trip-dot is-start" aria-hidden="true">●</span><b>출발</b><span><strong>{startTime||'시간 미정'}</strong><small>{meetingPoint}</small></span></li>
+  {driver&&stops.map((s,i)=><li key={i} className="is-ride"><span className="trip-dot" aria-hidden="true">{i+1}</span><b>경유</b><span><strong>{at(i)||'예상 시각 계산 중'}</strong><small>{s.label}</small></span></li>)}
+  <li><span className="trip-dot is-end" aria-hidden="true">⚑</span><b>{driver?'도착':'하차'}</b>{destination?<span><strong>{route?.legs?at(route.legs.length-1):route?'':'경로 계산 중'}</strong><small>{destination.label}</small></span>:<span><strong>내릴 곳을 정해 주세요</strong><button type="button" className="text-link" onClick={onEditDrop}>집 저장하기</button></span>}</li>
+ </ol>;
 }
 
-// Riders see only their own way: meeting place → their drop point (or the neighbourhood office).
-// Drivers see each matched passenger's drop pin (no address text) in drop order, plus Kakao Navi / Kakao Map hand-off.
-function RideRouteSection({mapsKey,room,user,onEditDrop}:{mapsKey:string;room:CommunityRoom;user:CommunityUser;onEditDrop:()=>void}){
- const plan=room.me.plan,place=room.event.meetingLocation,mine=user.dropPoint;
- const office=rideAreaOffices[plan.area];
- const destination:RouteStop|null=mine?{lat:mine.lat,lng:mine.lng,label:'내 도착 · '+mine.name}:office?{...office,label:plan.area}:null;
- if(plan.mode!=='driver')return <>
-  <RideRouteMap mapsKey={mapsKey} meetingPoint={room.event.meetingPoint} place={place} area={mine?undefined:plan.area||undefined} to={mine?{lat:mine.lat,lng:mine.lng,label:'집 · '+mine.name}:null} note={mine?'저장한 내릴 곳 기준 · 다른 동승자의 위치는 보이지 않아요':undefined} onSetHome={onEditDrop}/>
-  <DropPrompt saved={!!mine} onEdit={onEditDrop} text={mine?(plan.mode==='passenger'?'운전자에게는 지도 핀으로만 보이고, 도착하면 사라져요.':'저장한 집(내릴 곳)까지의 길이에요.'):'집(내릴 곳)을 저장하면 모임 장소에서 집까지 경로가 보여요.'}/>
- </>;
- const riders=room.proposals.filter(p=>p.status==='accepted'&&p.peerDrop&&!p.arrivedAt);
- const stops=place?dropOrder(place,riders.map(p=>({lat:p.peerDrop!.lat,lng:p.peerDrop!.lng,label:p.peer.name+' 님 내릴 곳'}))):[];
- return <>
-  <RideRouteMap mapsKey={mapsKey} meetingPoint={room.event.meetingPoint} place={place} area={plan.area} to={stops.length||mine?destination:null} stops={stops} note={stops.length?'가까운 순서로 내려 주는 경로예요 · 동승자 주소는 표시하지 않아요':undefined}/>
-  {stops.length>0&&destination&&<div className="ride-navi">
-   {canStartNavi()&&<button type="button" className="btn primary full" onClick={()=>void startNavi(mapsKey,destination,stops).catch(()=>undefined)}>카카오내비로 안내 시작</button>}
-   <ol>{[...stops,destination].map((s,i)=><li key={i}><a className="text-link" href={kakaoMapTo(s)} target="_blank" rel="noopener noreferrer">{i<stops.length?`${i+1}. ${s.label}`:`도착 · ${s.label}`} 카카오맵 길찾기 ↗</a></li>)}</ol>
-  </div>}
-  <DropPrompt saved={!!mine} onEdit={onEditDrop} text={mine?'내 도착지는 저장한 내릴 곳으로 안내해요.':'내 집 근처를 저장하면 마지막 도착지까지 한 번에 안내받아요.'}/>
- </>;
-}
-function DropPrompt({saved,text,onEdit}:{saved:boolean;text:string;onEdit:()=>void}){
- return <div className="drop-prompt"><p>{text}</p><button type="button" className="text-link" onClick={onEdit}>{saved?'내릴 곳 바꾸기':'내릴 곳 저장하기'}</button></div>;
+// Accepted ride → 출발 → 도착. The passenger confirms arrival; then Eoulleong gives the driver grape points.
+function TripActions({accepted,driver,busy,onRide}:{accepted:Proposal[];driver:boolean;busy:boolean;onRide:(id:string,step:'depart'|'arrive')=>void}){
+ if(!accepted.length)return null;
+ const waiting=accepted.filter(p=>!p.departedAt),riding=accepted.filter(p=>p.departedAt&&!p.arrivedAt),done=accepted.filter(p=>p.arrivedAt);
+ return <div className="trip-actions">
+  {waiting.length>0&&<button className="btn primary full" disabled={busy} onClick={()=>waiting.forEach(p=>onRide(p.id,'depart'))}>출발했어요</button>}
+  {riding.length>0&&(driver?<p className="trip-note">함께 탄 이웃이 도착을 확인하면 어울렁이 포도송이를 드려요.</p>:<button className="btn primary full" disabled={busy} onClick={()=>riding.forEach(p=>onRide(p.id,'arrive'))}>잘 도착했어요</button>)}
+  {done.length>0&&<p className="trip-note">{driver?(done.some(p=>p.grapes)?`도착 확인 완료 · 포도송이 ${done.reduce((n,p)=>n+(p.grapes||0),0)}송이를 받았어요`:'도착 확인 완료 · 오늘 받을 수 있는 포도송이를 모두 받았어요'):done[0].grapes?'도착을 확인했어요. 운전한 이웃에게 어울렁이 포도송이를 드렸어요.':'도착을 확인했어요. 함께 와 줘서 고마워요.'}</p>}
+ </div>;
 }

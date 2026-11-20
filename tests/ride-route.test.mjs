@@ -37,6 +37,7 @@ test('stops along the way use the waypoint API and keep the given order',async()
  assert.match(called.url,/waypoints\/directions/);
  assert.deepEqual(called.body.waypoints,[{x:127.5,y:36.32}]);
  assert.equal(result.to.label,'내 도착');assert.equal(result.estimated,false);
+ assert.equal(result.legs.length,1);
 });
 test('drop order visits the nearest stop first',()=>{
  const order=dropOrder({lat:36.30,lng:127.57},[{id:'far',lat:36.35,lng:127.38},{id:'near',lat:36.31,lng:127.50}]);

@@ -40,7 +40,7 @@ export default function OrderProposalChat({kind,user,busy,mapsKey,onSubmit}:{kin
  if(step==='who')return <section className="guided-flow order-chat">
   <div className="guided-body">
    <CharacterPrompt text="어떤 나로 제안할까요?"/>
-   <div className="form-card profile-form"><SavedIdentity value={persona} onChange={setPersona} previous={user.lastPersona||undefined} nameLabel="대기실에서 쓸 별명"/></div>
+   <div className="profile-form"><div className="form-card"><SavedIdentity value={persona} onChange={setPersona} previous={user.lastPersona||undefined} nameLabel="대기실에서 쓸 별명"/></div></div>
   </div>
   <footer className="guided-actions">
    <DisabledHint reason={!persona.name.trim()&&'대기실에서 쓸 별명을 적어 주세요.'}/>

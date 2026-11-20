@@ -394,7 +394,7 @@
 .legal-page th,.legal-page td{border:1px solid #e3e7ea;padding:8px 10px;text-align:left;vertical-align:top;min-width:88px}.legal-page th{background:#f3f5f4;font-weight:600}
 .legal-page a,.legal-links a{color:var(--color-community-ink);text-decoration:underline;text-underline-offset:2px}
 .legal-links{font-size:13px;color:#6b7480;margin:12px 0 0;line-height:1.6}
-.sidebar-legal{margin-top:auto;padding:0 12px 8px}
+.sidebar-legal{margin-top:12px;padding:0 12px 8px}
 .live-app .app-body:has(.main:is([data-page=privacy],[data-page=terms])):before{display:none}
 /* Mid widths (large phones in landscape, small tablets): the scene and background reach both edges,
    content stays at a readable width in the middle. */
@@ -456,3 +456,17 @@
 .live-app .main[data-page=ride] .ride-landing-others,.live-app .main[data-page=ride] .ride-map-entry{margin-top:24px}
 .live-app .main[data-page=ride]>.page-character-scene{display:none}
 @media(max-width:1023px){.live-app .main[data-page=ride]{padding-top:0}}
+/* ---- spacing specs (design-lead review, 2026-11-20) ----
+   Buttons: 50px tall, 20px side padding, 8px icon-text gap, 18px icons.
+   Text links: 6px gap, 16px icons. Icon buttons: 44px touch target. Search boxes: 52px tall, 16px text. */
+.live-app .btn{padding-inline:20px;gap:8px;border-radius:999px}
+.live-app :is(.home-hero-actions,.page-character-copy)>.btn{gap:8px}
+/* Icon-only send buttons keep their square shape. */
+.live-app :is(.greeting-composer,.live-chat-form,.drop-search) .btn{padding-inline:14px}
+.live-app .btn>svg{width:18px;height:18px;flex:none}
+.live-app .text-link{gap:6px}
+.live-app .text-link>svg{width:16px;height:16px;flex:none}
+.live-app .icon-btn{min-width:44px;min-height:44px}
+.live-app .home-search,.live-app .board-search{min-height:52px;border-radius:var(--radius-control);padding-inline:16px;gap:10px}
+.live-app .home-search input,.live-app .board-search input{font-size:16px;padding-block:14px}
+.live-app .home-calendar-button{border-radius:var(--radius-control)}

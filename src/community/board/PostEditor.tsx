@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import DisabledHint from "../../ui/DisabledHint";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { FriendAvatar } from "../../characters/FriendAvatar";
 import Modal from "../../ui/Modal";
@@ -214,6 +215,15 @@ export default function PostEditor({
             )}
           </div>
           <div className="guided-actions board-quick-actions">
+            <DisabledHint
+              reason={
+                !busy &&
+                !!draft.body.trim() &&
+                !initial &&
+                !draft.name.trim() &&
+                "별명을 적으면 게시할 수 있어요."
+              }
+            />
             <span className="board-character-count">
               {draft.body.length}/2000
             </span>

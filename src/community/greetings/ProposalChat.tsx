@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import DisabledHint from "../../ui/DisabledHint";
 import { ArrowRight, Pencil, Send } from "lucide-react";
 import Modal from "../../ui/Modal";
 import { CharacterPrompt } from "../../ui/GuidedSheet";
@@ -223,6 +224,14 @@ export default function ProposalChat({
             )}
             {draft ? (
               <>
+                <DisabledHint
+                  reason={
+                    !busy &&
+                    (!draftIsReady
+                      ? "제안 제목과 소개를 채워 주세요."
+                      : !name.trim() && "내 별명을 적어 주세요.")
+                  }
+                />
                 <button
                   form="proposal-review"
                   className="btn primary full"

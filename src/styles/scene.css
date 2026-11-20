@@ -272,8 +272,8 @@
  .live-app .main[data-page=today]{padding-top:calc(12px + var(--app-safe-top));min-height:100%}
  .live-app .main{min-height:calc(100% - var(--mobile-header-height));padding-bottom:var(--dock-clearance)}
  .live-app .app-body:has(.main[data-page=today]){scroll-padding-top:var(--app-safe-top)}
- .live-app .app-body:has(.main[data-page=today]):before{height:calc(var(--home-scene-height,480px) + var(--app-safe-top))}
- .app-body:has(.main[data-page=today])>.weather-precipitation{--precipitation-height:calc(var(--home-scene-height,480px) + var(--app-safe-top))}
+ .live-app .app-body:has(.main[data-page=today]):before{height:var(--home-scene-height,calc(480px + var(--app-safe-top)))}
+ .app-body:has(.main[data-page=today])>.weather-precipitation{--precipitation-height:var(--home-scene-height,calc(480px + var(--app-safe-top)))}
 }
 @media(max-width:1023px) and (display-mode:standalone){
  /* iOS draws light status icons over the web app when the status bar is translucent. */

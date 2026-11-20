@@ -47,8 +47,9 @@ jobs:
           done
       - name: Unit and database tests (none skipped)
         run: |
+          set -o pipefail
           pnpm test 2>&1 | tee test.log
-          grep -q '^ℹ skipped 0$' test.log
+          grep -Eq '^(ℹ|#) skipped 0$' test.log
       - run: pnpm build:vercel
       - name: Check pull request conventions
         if: github.event_name == 'pull_request'

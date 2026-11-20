@@ -62,3 +62,12 @@ export function CarArt({size=30}:{size?:number}){
   <rect x="9" y="36" width="4" height="3" rx="1.5" fill="#f5bf68"/><rect x="51" y="36" width="4" height="3" rx="1.5" fill="#e8846b"/>
  </svg>;
 }
+
+export function ChatArt({size=22}:{size?:number}){
+ return <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+  <path d="M5 8 q0 -4 4 -4 h12 q4 0 4 4 v7 q0 4 -4 4 h-8 l-5 4 v-4 q-3 0 -3 -4z" fill="#8fae8b"/>
+  <path d="M13 15 q0 -3 3 -3 h9 q3 0 3 3 v5 q0 3 -3 3 h-1 v3 l-4 -3 h-4 q-3 0 -3 -3z" fill="#fff4da"/>
+  <circle cx="18" cy="17.5" r="1.1" fill="#4a3a52"/><circle cx="21.5" cy="17.5" r="1.1" fill="#4a3a52"/><circle cx="25" cy="17.5" r="1.1" fill="#4a3a52"/>
+  <path d="M10 11 q1.5 -1.6 3 0 M16 11 q1.5 -1.6 3 0" stroke="#fff" strokeWidth="1.4" fill="none" strokeLinecap="round"/>
+ </svg>;
+}

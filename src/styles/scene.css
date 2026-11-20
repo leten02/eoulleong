@@ -501,3 +501,50 @@
 .route-sketch svg{position:absolute;inset:0;width:100%;height:100%}
 .sketch-pin{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgb(30 40 50 / 18%)}
 .sketch-via{width:30px;height:30px;background:var(--primary);color:#fff;font:700 13px/1 var(--font-body);border:3px solid #fff}
+
+/* ---- One "+ 만들기" (floating) and its sheet of three illustrated choices ---- */
+.create-fab{position:fixed;right:max(20px,calc((100vw - var(--app-width,480px))/2 + 20px));bottom:calc(var(--dock-clearance,96px) + 12px);z-index:35;display:inline-flex;align-items:center;gap:6px;min-height:52px;padding:0 20px 0 16px;border-radius:999px;background:var(--primary);color:#fff;font-size:16px;font-weight:700;box-shadow:0 8px 22px rgb(123 54 148 / 32%)}
+.create-fab:active{transform:scale(.97)}
+@media(min-width:1024px){.create-fab{right:40px;bottom:36px}}
+.create-choices{display:grid;gap:12px;padding-bottom:6px}
+.create-choices>button{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:16px;padding:16px;border-radius:22px;background:#f6f4f8;text-align:left;color:#20262e;transition:transform .15s,background .15s}
+.create-choices>button:hover{background:var(--primary-soft)}.create-choices>button:active{transform:scale(.98)}
+.create-art{display:grid;place-items:center;width:72px;height:72px;border-radius:20px;background:#fff;box-shadow:0 2px 8px rgb(30 40 50 / 8%)}
+.create-choices strong{display:block;font-size:17px;margin-bottom:2px}.create-choices small{font-size:14px;color:#6b7480;line-height:1.5}
+
+/* ---- Home schedule: week strip + one list of meetups and group orders ---- */
+.home-schedule{grid-area:meet;min-width:0;padding-top:4px}
+@media(min-width:1024px){.home-overview .home-schedule{grid-row:1/span 2}}
+.schedule-days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 2px}
+.schedule-days::-webkit-scrollbar{display:none}
+.schedule-days button{position:relative;flex:none;display:grid;justify-items:center;gap:2px;width:56px;padding:10px 0 12px;border-radius:18px;background:#fff;border:1px solid #eceef1;color:#20262e}
+.schedule-days small{font-size:12px;color:#6b7480}.schedule-days strong{font-size:18px;line-height:1.2}
+.schedule-days button[aria-selected=true]{background:var(--primary);border-color:var(--primary);color:#fff}
+.schedule-days button[aria-selected=true] small{color:#ecdcf3}
+.schedule-days i{position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--primary)}
+.schedule-days button[aria-selected=true] i{background:#fff}
+.schedule-kinds{display:flex;gap:6px;margin:14px 0 6px}
+.schedule-kinds button{min-height:38px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;color:#46515e;background:transparent}
+.schedule-kinds button[aria-pressed=true]{background:#20262e;color:#fff}
+.schedule-list{list-style:none;margin:0;padding:0}
+.schedule-list li+li{border-top:1px solid #eef0f2}
+.schedule-list button{display:grid;grid-template-columns:minmax(0,1fr) 84px;align-items:center;gap:14px;width:100%;padding:16px 2px;text-align:left;color:#20262e}
+.schedule-text{display:grid;gap:4px;min-width:0}
+.schedule-text small{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+.schedule-text small.is-meet{color:var(--primary)}.schedule-text small.is-order{color:#c96a54}
+.schedule-text small b{padding:2px 7px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-size:11px}
+.schedule-text>strong{font-size:17px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.schedule-meta,.schedule-count{display:flex;align-items:center;gap:4px;font-size:13px;color:#6b7480;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.schedule-count em{margin-left:6px;font-style:normal;font-weight:700;color:#c96a54}
+.schedule-list img{width:84px;height:84px;border-radius:18px;object-fit:cover;background:#f6f1ea}
+.schedule-empty{display:grid;justify-items:center;gap:10px;padding:36px 16px;border-radius:24px;background:#fff;text-align:center}
+.schedule-empty p{margin:0;color:#46515e}
+
+/* ---- 내 어울렁: 다가오는 / 지난 ---- */
+.my-tabs{display:inline-flex;gap:4px;padding:4px;margin:4px 0 16px;border-radius:999px;background:#f1f2f4}
+.my-tabs button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:600;color:#6b7480}
+.my-tabs button span{font-size:12px;color:#9aa1aa}
+.my-tabs button[aria-selected=true]{background:#fff;color:#20262e;box-shadow:0 1px 4px rgb(30 40 50 / 10%)}
+.my-tabs button[aria-selected=true] span{color:var(--primary)}
+.board-policy-add{margin:0 0 16px}
+@media(min-width:1024px){.home-schedule{position:relative;z-index:1;background:#fff;border-radius:28px;padding:20px 24px 8px;box-shadow:0 10px 30px rgb(30 40 50 / 8%)}}

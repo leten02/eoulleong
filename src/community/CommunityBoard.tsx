@@ -158,6 +158,12 @@ export default function CommunityBoard({
     if ((filter === "proposal" || filter === "story") && visible.length < 5 && feed.nextCursor && !loading)
       void load(true);
   }, [filter, visible.length, feed.nextCursor, loading, load]);
+  // "+ 만들기 → 이야기 쓰기" opens the composer here.
+  useEffect(() => {
+    const open = (e: Event) => begin(((e as CustomEvent).detail as PostCategory) || "story");
+    window.addEventListener("eoulleong:compose", open);
+    return () => window.removeEventListener("eoulleong:compose", open);
+  });
   function begin(category: PostCategory) {
     if (!user) {
       try {
@@ -217,37 +223,6 @@ export default function CommunityBoard({
       className="community-board"
       aria-label="커뮤니티 피드"
     >
-      <button
-        className="board-composer-prompt"
-        disabled={!enabled}
-        onClick={() => begin(filter === "wish" ? "wish" : "story")}
-      >
-        <FriendAvatar tone={user?.lastPersona?.avatar || "grape"} />
-        <span>무슨 이야기 할까요?</span>
-        <Plus size={21} />
-      </button>
-      <div className="board-start" aria-label="글 종류 골라 쓰기">
-        {coordination.greetingEnabled && (
-          <button type="button" disabled={!enabled} onClick={onProposal}>
-            <GrapeArt size={22} />
-            모임 제안
-          </button>
-        )}
-        <button type="button" disabled={!enabled} onClick={() => begin("story")}>
-          <span className="board-start-dot" aria-hidden="true" />
-          이야기
-        </button>
-        <button type="button" disabled={!enabled} onClick={() => begin("wish")}>
-          <BasketArt size={20} />
-          같이 주문
-        </button>
-        {user?.role === "admin" && (
-          <button type="button" disabled={!enabled} onClick={() => begin("policy")}>
-            <FriendAvatar tone="grape" accessory="staff" />
-            정책 등록
-          </button>
-        )}
-      </div>
       <div className="board-tools">
         <div className="board-filters" aria-label="글 종류">
           {(["all", "proposal", "story", "wish", "policy"] as const).map((value, i) => (
@@ -256,11 +231,17 @@ export default function CommunityBoard({
               aria-pressed={filter === value}
               onClick={() => setFilter(value)}
             >
-              {["전체", "모임 제안", "동네 이야기", "같이 주문", "청년 정책"][i]}
+              {["전체", "모임 소식", "동네 이야기", "같이 주문", "청년 정책"][i]}
             </button>
           ))}
         </div>
       </div>
+      {policyOnly && user?.role === "admin" && (
+        <button className="btn outlined board-policy-add" disabled={!enabled} onClick={() => begin("policy")}>
+          <Plus size={17} />
+          정책 등록
+        </button>
+      )}
       {filter === "all" && !search && pinned && (
         <button type="button" className="board-pinned" onClick={() => onOpen(pinned.id)}>
           <FriendAvatar tone={pinned.author.avatar} accessory="staff" />

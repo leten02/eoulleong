@@ -67,7 +67,9 @@ export default function OrderGuidedDetails({
           <div className="order-logistics">
             <p>
               <Clock size={17} />
-              {orderTime(o.deadline)} 신청 마감
+              {o.scheduleTbd
+                ? `선착 ${o.maximum}${o.unit} · ${Math.max(0, o.maximum - o.quantity)}${o.unit} 남음 · 날짜는 모이면 정해요`
+                : `${orderTime(o.deadline)} 신청 마감`}
             </p>
             <p>
               <MapPin size={17} />

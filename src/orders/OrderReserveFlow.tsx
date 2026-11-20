@@ -22,6 +22,7 @@ export default function OrderReserveFlow({
   onSubmit: (
     quantity: number,
     persona: ParticipationPersona,
+    note: string,
   ) => Promise<boolean>;
 }) {
   const o = event.order!,
@@ -51,6 +52,7 @@ export default function OrderReserveFlow({
         : o.persona || user.lastPersona || emptyPersona(),
     ),
     [agreed, setAgreed] = useState(false),
+    [note, setNote] = useState(o.myNote || ""),
     [step, setStep] = useState(1);
   const body = useRef<HTMLDivElement>(null),
     prompt = useRef<HTMLHeadingElement>(null);
@@ -80,7 +82,7 @@ export default function OrderReserveFlow({
       quantity > maximum
     )
       return;
-    if (await onSubmit(quantity, persona))
+    if (await onSubmit(quantity, persona, note.trim()))
       try {
         sessionStorage.removeItem(key);
       } catch {}
@@ -146,6 +148,16 @@ export default function OrderReserveFlow({
                 <strong>{money(quantity * o.unitPrice)}</strong>
               </div>
             </section>
+            <label className="order-note">
+              내 옵션 · 선택
+              <input
+                maxLength={60}
+                value={note}
+                placeholder="예: 양념 반, 덜 맵게"
+                onChange={(e) => setNote(e.target.value)}
+              />
+              <small>함께 신청한 사람들만 대기실에서 봐요.</small>
+            </label>
             <SavedIdentity
               value={persona}
               onChange={setPersona}

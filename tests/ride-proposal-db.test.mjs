@@ -39,6 +39,23 @@ test("sending a ride proposal counts as the proposer's own confirmation", { skip
 
     const answered = await call("qa:ride:driver", "proposal.respond", { gatheringId, proposalId: sent.id, decision: "accept" });
     assert.equal(answered.status, "accepted");
+
+    // Departure and arrival only during the gathering's ride window.
+    await assert.rejects(call("qa:ride:driver", "ride.depart", { gatheringId, proposalId: sent.id }), /모임 당일/);
+    await db.query("UPDATE eoulleong.gatherings SET starts_at=now()-interval '2 hours', ends_at=now()-interval '10 minutes' WHERE id=$1", [gatheringId]);
+    await call("qa:ride:driver", "ride.depart", { gatheringId, proposalId: sent.id });
+    await assert.rejects(call("qa:ride:driver", "ride.arrive", { gatheringId, proposalId: sent.id }), /함께 탄 사람/);
+    await assert.rejects(call("qa:ride:passenger", "ride.arrive", { gatheringId, proposalId: sent.id }), /조금 뒤에/);
+    await db.query("UPDATE eoulleong.return_proposals SET departed_at=now()-interval '20 minutes' WHERE id=$1", [sent.id]);
+    const arrived = await call("qa:ride:passenger", "ride.arrive", { gatheringId, proposalId: sent.id });
+    assert.equal(arrived.awarded, 3);
+    assert.equal((await call("qa:ride:passenger", "ride.arrive", { gatheringId, proposalId: sent.id })).awarded, 3);
+    const driverBoot = await call("qa:ride:driver", "bootstrap", {});
+    assert.equal(driverBoot.me.grapes, 3);
+    assert.equal((await call("qa:ride:passenger", "bootstrap", {})).me.grapes, 0);
+    const done = (await room("qa:ride:driver")).proposals[0];
+    assert.ok(done.departedAt && done.arrivedAt);
+    assert.equal(done.grapes, 3);
   } finally {
     await db.end();
   }

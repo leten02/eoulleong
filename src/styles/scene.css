@@ -280,6 +280,10 @@
  .live-app::after{content:'';position:fixed;inset:0 0 auto;height:var(--app-safe-top);background:rgb(23 36 54 / 72%);z-index:35;pointer-events:none}
  .live-app[data-scene=night]::after{background:#252c51}
 }
+@media(max-width:767px) and (display-mode:standalone){
+ .modal:is(.intro-modal,.greeting-modal)[open]::after{content:'';position:fixed;inset:0 0 auto;height:var(--app-safe-top);background:#405267;z-index:6;pointer-events:none}
+ .intro-modal .modal-head .icon-btn{top:calc(16px + var(--app-safe-top))}
+}
 
 /* ---- readable over any scene ---- */
 /* Notices can land on the illustrated band, so they carry their own surface. */

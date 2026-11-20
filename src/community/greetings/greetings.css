@@ -117,3 +117,82 @@
   font-weight: 700;
   color: #315e48;
 }
+
+.proposal-review {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 20px 0 4px;
+}
+.proposal-draft-card {
+  padding: 10px 18px 20px;
+  border-radius: 22px;
+  background: #f2eaf5;
+  overflow-wrap: anywhere;
+}
+.proposal-draft-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: 12px;
+  color: #66386d;
+  font-size: 13px;
+  font-weight: 750;
+}
+.proposal-draft-heading .text-link,
+.proposal-draft-fields .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 4px;
+}
+.proposal-draft-preview h3 {
+  margin: 2px 0 8px;
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+.proposal-draft-preview p {
+  margin: 0;
+  color: var(--text-body);
+  font-size: 15px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+.proposal-draft-fields {
+  display: grid;
+  gap: 12px;
+}
+.proposal-draft-fields .text-link {
+  justify-self: end;
+  min-width: 44px;
+}
+.proposal-draft-fields label,
+.proposal-draft-name {
+  display: grid;
+  gap: 6px;
+  color: var(--text-body);
+  font-size: 13px;
+  font-weight: 650;
+}
+.proposal-draft-fields :is(input, textarea),
+.proposal-draft-name input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #d9ccdf;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+}
+.proposal-draft-fields textarea {
+  resize: vertical;
+}

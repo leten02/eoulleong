@@ -7,6 +7,7 @@ import {
   type ParticipationPersona,
 } from "../characters/persona";
 import SavedIdentity from "../characters/SavedIdentity";
+import DisabledHint from "../ui/DisabledHint";
 import { CharacterPrompt, SheetSteps } from "../ui/GuidedSheet";
 import { money } from "./shared-orders";
 export default function OrderReserveFlow({
@@ -168,6 +169,15 @@ export default function OrderReserveFlow({
         </p>
       </div>
       <footer className="guided-actions">
+        <DisabledHint
+          reason={
+            !busy &&
+            step === 2 &&
+            (!persona.name.trim()
+              ? "대기실에서 쓸 별명을 적어 주세요."
+              : !agreed && "위 확인 항목에 체크하면 신청할 수 있어요.")
+          }
+        />
         <button
           className="btn primary full"
           disabled={

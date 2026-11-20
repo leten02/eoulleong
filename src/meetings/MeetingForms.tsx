@@ -1,4 +1,5 @@
 import {useEffect,useState,type FormEvent} from 'react';
+import DisabledHint from '../ui/DisabledHint';
 import {ArrowRight} from 'lucide-react';
 import SavedIdentity from '../characters/SavedIdentity';
 import SelectField from '../ui/SelectField';
@@ -27,6 +28,7 @@ export function LiveParticipation({event,user,onSubmit,busy}:{event:Gathering;us
  <p className="live-join-meeting"><strong>{event.title}</strong><span>{dateText(event.date)} · {event.start} · {event.meetingPoint}</span></p>
   <SavedIdentity value={persona} onChange={setPersona} previous={user.lastPersona||undefined} nameLabel="모임에서 쓸 별명"/>
   {event.cost&&<p>{event.cost}</p>}
+  <DisabledHint reason={!busy&&!persona.name.trim()&&'모임에서 쓸 별명을 적어 주세요.'}/>
   <button type="submit" disabled={busy||!persona.name.trim()} className="btn primary full">{busy?'참여 중…':'참여하고 대기실로'}<ArrowRight size={17}/></button>
  </form>;
 }

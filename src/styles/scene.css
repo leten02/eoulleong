@@ -488,3 +488,10 @@
 .live-app .home-search,.live-app .board-search{min-height:52px;border-radius:var(--radius-control);padding-inline:16px;gap:10px}
 .live-app .home-search input,.live-app .board-search input{font-size:16px;padding-block:14px}
 .live-app .home-calendar-button{border-radius:var(--radius-control)}
+
+/* Timeline stops as drawn art: car at the start, numbered grapes for drop-offs, a house at the end. */
+.trip-timeline li{grid-template-columns:48px auto minmax(0,1fr)}
+.trip-timeline li:not(:last-child):after{left:23px;top:52px}
+.trip-dot{width:48px;height:48px;font-size:15px;background:var(--primary)}
+.trip-dot.is-art{background:#fff;box-shadow:0 1px 4px rgb(30 40 50 / 12%)}
+.trip-timeline b,.trip-timeline span{padding-top:12px}

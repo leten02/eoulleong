@@ -50,3 +50,15 @@ export function BasketArt({size=22}:{size?:number}){
   <path d="M11 19 v6 M16 19 v6 M21 19 v6" stroke="#fff4da" strokeWidth="1.8" strokeLinecap="round"/>
  </svg>;
 }
+
+export function CarArt({size=30}:{size?:number}){
+ return <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+  <path d="M14 34 q2 -12 10 -13 h16 q8 1 10 13z" fill="#7cabc6"/>
+  <path d="M20 33 q1.5 -8 6 -9 h5 v9z M35 33 v-9 h4 q5 1 6 9z" fill="#edf5fb"/>
+  <rect x="8" y="32" width="48" height="15" rx="7" fill="#315e7d"/>
+  <circle cx="20" cy="48" r="5.5" fill="#4a3a52"/><circle cx="20" cy="48" r="2.2" fill="#c5dbea"/>
+  <circle cx="44" cy="48" r="5.5" fill="#4a3a52"/><circle cx="44" cy="48" r="2.2" fill="#c5dbea"/>
+  <path d="M23 39.5 q1.5 -1.6 3 0 M38 39.5 q1.5 -1.6 3 0 M29.5 42 q2.5 2 5 0" stroke="#fff4da" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
+  <rect x="9" y="36" width="4" height="3" rx="1.5" fill="#f5bf68"/><rect x="51" y="36" width="4" height="3" rx="1.5" fill="#e8846b"/>
+ </svg>;
+}

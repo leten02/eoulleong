@@ -15,7 +15,7 @@ export function routeSummary(route:Pick<RideRoute,'distance'|'duration'|'estimat
 
 // Start (public meeting place) → optional stops → destination, drawn like a ride app.
 // The destination is either a neighbourhood office (area) or a saved drop point (to).
-export default function RideRouteMap({mapsKey,meetingPoint,place,area,to,stops=[],note}:{mapsKey:string;meetingPoint:string;place?:PublicPlace|null;area?:string;to?:RouteStop|null;stops?:RouteStop[];note?:string}){
+export default function RideRouteMap({mapsKey,meetingPoint,place,area,to,stops=[],note,onSetHome}:{mapsKey:string;meetingPoint:string;place?:PublicPlace|null;area?:string;to?:RouteStop|null;stops?:RouteStop[];note?:string;onSetHome?:()=>void}){
  const ref=useRef<HTMLDivElement>(null),[route,setRoute]=useState<RideRoute|null>(null),[failed,setFailed]=useState(false);
  const key=JSON.stringify([place?.lat,place?.lng,area,to,stops]);
  useEffect(()=>{
@@ -55,6 +55,7 @@ export default function RideRouteMap({mapsKey,meetingPoint,place,area,to,stops=[
     {stops.map((s,i)=><li key={i} className="is-stop"><b aria-hidden="true">{i+1}</b><span><small>{i+1}번째로 내려 줘요</small><strong>{s.label}</strong></span></li>)}
     <li><Flag size={16}/><span><small>도착</small><strong>{end||'집을 저장해 주세요'}</strong></span></li>
    </ol>
+   {!end&&onSetHome&&<button type="button" className="ride-route-set-home btn primary" onClick={onSetHome}>집 저장하고 길 보기</button>}
   </div>
   <p className="ride-route-summary"><strong>{end?routeSummary(route):'집까지 경로는 내릴 곳을 저장하면 보여요'}</strong>{route&&end&&<small>{note||(to?'저장한 내릴 곳 기준':`${route.to.label} 기준 · 집 주소는 공유하지 않아요`)}</small>}</p>
   <a className="text-link" href={kakaoPlaceLink(meetingPoint,place,true)} target="_blank" rel="noopener noreferrer">카카오맵에서 출발 장소 길찾기 ↗</a>

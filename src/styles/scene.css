@@ -372,7 +372,7 @@
 .drop-point-form .character-prompt{margin:0}
 .drop-kind{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .drop-kind button{display:grid;justify-items:center;gap:2px;padding:18px 10px 16px;border:2px solid transparent;border-radius:22px;background:#fff;color:#20262e;box-shadow:0 1px 3px rgb(30 40 50 / 6%);transition:border-color .15s,transform .15s}
-.drop-kind button>span{font-size:38px;line-height:1.1;margin-bottom:6px}
+.drop-kind button>svg{margin-bottom:4px}
 .drop-kind button strong{font-size:17px}.drop-kind button small{font-size:13px;color:#6b7480}
 .drop-kind button[aria-checked=true]{border-color:#2f6fe0;background:#f2f6ff}
 .drop-kind button:active{transform:scale(.98)}

@@ -23,6 +23,7 @@ export function useTripRoute(place:PublicPlace|null|undefined,to:RouteStop|null,
  return route;
 }
 
+// Route line uses the brand grape (--primary #7b3694); Kakao overlays cannot read CSS variables.
 // Full-width ride map: the drawn route, a "타는 곳" label at the meeting place, "경유" numbers for drop stops
 // and a "내리는 곳" label at the end, like ride apps. "전체 경로보기" fits the whole way again.
 export default function RideTripMap({mapsKey,meetingPoint,place,route,stops,endLabel,onSetHome}:{mapsKey:string;meetingPoint:string;place?:PublicPlace|null;route:TripRoute|null;stops:RouteStop[];endLabel:string;onSetHome?:()=>void}){
@@ -35,8 +36,8 @@ export default function RideTripMap({mapsKey,meetingPoint,place,route,stops,endL
    const map=new k.Map(ref.current,{center:start,level:5,scrollwheel:false});
    const label=(p:Point,html:string,yAnchor=2.1)=>drawn.push(new k.CustomOverlay({map,position:new k.LatLng(p.lat,p.lng),yAnchor,content:html}));
    const path=route?route.path.map(([lat,lng])=>new k.LatLng(lat,lng)):[start];
-   if(route&&!route.estimated)drawn.push(new k.Polyline({map,path,strokeWeight:7,strokeColor:'#2f6fe0',strokeOpacity:.95}));
-   else if(route)drawn.push(new k.Polyline({map,path,strokeWeight:5,strokeColor:'#2f6fe0',strokeOpacity:.6,strokeStyle:'shortdash'}));
+   if(route&&!route.estimated)drawn.push(new k.Polyline({map,path,strokeWeight:7,strokeColor:'#7b3694',strokeOpacity:.95}));
+   else if(route)drawn.push(new k.Polyline({map,path,strokeWeight:5,strokeColor:'#7b3694',strokeOpacity:.6,strokeStyle:'shortdash'}));
    label(place,'<span class="trip-pin trip-pin-start" aria-hidden="true"></span>',1);
    label(place,`<a class="trip-label" href="${kakaoPlaceLink(meetingPoint,place,true)}" target="_blank" rel="noopener noreferrer">타는 곳 <b>›</b></a>`);
    stops.forEach((s,i)=>label(s,`<span class="trip-via" aria-hidden="true">${i+1}</span>`,.5));

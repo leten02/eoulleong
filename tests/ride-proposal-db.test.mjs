@@ -51,6 +51,10 @@ test("sending a ride proposal counts as the proposer's own confirmation", { skip
     assert.deepEqual(pin, { lat: 36.31, lng: 127.57, kind: "home" });
     assert.ok(!JSON.stringify(await room("qa:ride:driver")).includes("중앙로"));
     assert.equal((await room("qa:ride:passenger")).proposals[0].peerDrop, null);
+    // Without an arrival confirmation the pin still disappears 8 hours after the gathering ends.
+    await db.query("UPDATE eoulleong.gatherings SET ends_at=now()-interval '9 hours', starts_at=now()-interval '11 hours' WHERE id=$1", [gatheringId]);
+    assert.equal((await room("qa:ride:driver")).proposals[0].peerDrop, undefined);
+    await db.query("UPDATE eoulleong.gatherings SET starts_at=now()-interval '2 hours', ends_at=now()-interval '10 minutes' WHERE id=$1", [gatheringId]);
     await call("qa:ride:driver", "ride.depart", { gatheringId, proposalId: sent.id });
     await assert.rejects(call("qa:ride:driver", "ride.arrive", { gatheringId, proposalId: sent.id }), /함께 탄 사람/);
     await assert.rejects(call("qa:ride:passenger", "ride.arrive", { gatheringId, proposalId: sent.id }), /조금 뒤에/);

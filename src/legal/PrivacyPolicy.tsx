@@ -19,6 +19,7 @@ export default function PrivacyPolicy(){
   <h2>2. 처리하는 개인정보</h2>
   <table><thead><tr><th>구분</th><th>항목</th><th>받는 때</th></tr></thead><tbody>
    <tr><td>필수</td><td>카카오 회원번호</td><td>카카오 로그인</td></tr>
+   <tr><td>선택</td><td>카카오 계정 성별(동의한 경우에만)</td><td>함께 귀가 동성 조건 자동 입력</td></tr>
    <tr><td>필수</td><td>이번 별명, 캐릭터 모양</td><td>모임·주문 참여, 글쓰기</td></tr>
    <tr><td>선택</td><td>한마디 소개, 관심사, 오늘의 기분</td><td>소개 작성</td></tr>
    <tr><td>선택</td><td>근무처, 운영자 확인 결과와 메모</td><td>함께 귀가를 위한 운영자 확인 요청</td></tr>

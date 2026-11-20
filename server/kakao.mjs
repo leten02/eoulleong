@@ -36,10 +36,13 @@ export function createHandler(env=process.env,fetcher=fetch){return async functi
    if(!response.ok)throw Error('token');const token=await response.json();if(!token.access_token)throw Error('token');
    const account=await fetcher('https://kapi.kakao.com/v2/user/me',{headers:{Authorization:'Bearer '+token.access_token},signal:AbortSignal.timeout(10000)});
    if(!account.ok)throw Error('user');const user=await account.json();if(!Number.isSafeInteger(user.id)||user.id<=0)throw Error('id');
-   res.setHeader('Set-Cookie',[cookie('eoulleong_oauth','',0),cookie('eoulleong_session',seal({id:String(user.id),exp:Date.now()+ttl*1000},secret),ttl)]);
+   res.setHeader('Set-Cookie',[cookie('eoulleong_oauth','',0),cookie('eoulleong_session',seal({id:String(user.id),gender:kakaoGender(user),exp:Date.now()+ttl*1000},secret),ttl)]);
    return redirect(origin+'/?auth=success#profile');
   }catch{return redirect(origin+'/?auth=failed#profile')}
  }
  return json(404,{error:'not_found'});
 }}
 export default createHandler();
+
+// Gender is an optional Kakao consent item; only an agreed value is kept, and only for same-gender rides.
+export function kakaoGender(user){const a=user?.kakao_account;if(!a||a.gender_needs_agreement===true)return '';return a.gender==='female'?'여성':a.gender==='male'?'남성':''}

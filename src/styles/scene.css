@@ -584,3 +584,19 @@
 .dock-face{display:block;width:26px;height:26px}.dock-face>.friend-avatar{width:26px;height:26px}
 .kind-face.is-art{display:grid;place-items:center;background:var(--primary-soft)}
 .my-settings button:disabled{opacity:1;cursor:default;color:#20262e}
+.checkbox-note{margin-left:auto;font-size:13px;color:#6b7480;font-weight:500}
+/* The icon circle is also a span: keep text spacing off it and the drawing inside it. */
+.trip-timeline .trip-dot{padding:0;gap:0;overflow:hidden;align-self:start}
+.trip-timeline .trip-dot svg{display:block}
+.order-schedule{display:grid;gap:12px;margin:14px 0 4px;padding:16px;border-radius:20px;background:var(--primary-soft)}
+.order-schedule>strong{display:flex;align-items:center;gap:6px;font-size:16px;color:var(--primary-strong)}
+.order-schedule-fields{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+.order-schedule-fields input{width:100%;min-width:0;min-height:48px;padding:0 10px;border-radius:var(--radius-control);border:1px solid var(--control-line);background:#fff;font-size:15px}
+/* Keep the ride action and the drop-point note as two separate blocks. */
+.trip-actions{display:grid;gap:10px;margin:16px 0}
+.trip-actions+.drop-prompt,.trip-timeline+.drop-prompt{margin-top:12px}
+/* Date on its own row, then start ~ end, so nothing is cut off on phones. */
+.order-schedule-fields{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;row-gap:8px}
+.order-schedule-fields>label:first-child{grid-column:1/-1}
+.order-schedule-fields>i{font-style:normal;color:#6b7480}
+.order-schedule-fields input{font-variant-numeric:tabular-nums}

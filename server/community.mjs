@@ -15,10 +15,14 @@ export function createCommunityHandler(env=process.env,dispatch=dispatchDatabase
   const request=req.method==='POST'?await body(req):Object.fromEntries(new URL(req.url,'http://local').searchParams);
   const op=request.op;
   if(typeof op!=='string'||(req.method==='GET'&&!readOperations.has(op))||(req.method==='POST'&&readOperations.has(op)))return send(res,405,{error:'요청 방식을 확인해 주세요.'});
-  const data=validateOperation(op,req.method==='POST'?request.data:request);
   const cookies=Object.fromEntries((req.headers.cookie||'').split(';').map(s=>{const i=s.indexOf('=');return [s.slice(0,i).trim(),s.slice(i+1)]}));
   const session=env.SESSION_SECRET?unseal(cookies.eoulleong_session||'',env.SESSION_SECRET):null;
-  const loopback=['localhost','127.0.0.1'].includes(new URL(origin).hostname);
+  // A gender agreed at Kakao login fills same-gender ride conditions, so riders are not asked again.
+  const sessionGender=['여성','남성'].includes(session?.gender)?session.gender:'';
+  const raw=req.method==='POST'?request.data:request;
+  if(sessionGender&&raw?.plan&&typeof raw.plan==='object'&&!Array.isArray(raw.plan))raw.plan={...raw.plan,gender:sessionGender};
+  const data=validateOperation(op,raw);
+  const loopback=URL.canParse(origin)&&['localhost','127.0.0.1'].includes(new URL(origin).hostname);
   const test=loopback&&env.COMMUNITY_TEST_MODE==='true';
   const subject=typeof session?.id==='string'&&(/^\d{1,24}$/.test(session.id)||test&&/^qa:[a-zA-Z0-9:-]{1,100}$/.test(session.id))?session.id:null;
   if(!publicReadOperations.has(op)&&!subject)return send(res,401,{error:'카카오 로그인 후 이용해 주세요.'});
@@ -40,6 +44,7 @@ export function createCommunityHandler(env=process.env,dispatch=dispatchDatabase
    const ticket=await dispatch(env,subject,isAdmin,test,'greeting.prepare',data);
    result=ticket.run?await dispatch(env,subject,isAdmin,test,'greeting.finish',{postId,clientId,body:await answerAsPodongi(env,ticket.activity,data.body)}):{ok:!ticket.pending};
   }else result=await dispatch(env,subject,isAdmin,test,op,data);
+  if(op==='bootstrap'&&result?.me)result={...result,me:{...result.me,gender:sessionGender}};
   return send(res,200,{data:result});
  }catch(error){
   if(error instanceof InputError)return send(res,400,{error:error.message});

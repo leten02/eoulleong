@@ -77,9 +77,9 @@ export default function CommunityReturns({room,user,mapsKey,busy,onVerify,onEdit
 export function Timeline({route,startTime,meetingPoint,stops,destination,driver,eta,onEditDrop}:{route:TripRoute|null;startTime:string;meetingPoint:string;stops:RouteStop[];destination:RouteStop|null;driver:boolean;eta:(leg:number)=>number|null;onEditDrop:()=>void}){
  const at=(leg:number)=>{const t=eta(leg);return t?`약 ${clock(t)}`:''};
  return <ol className="trip-timeline" aria-label="귀가 일정">
-  <li className="is-ride"><span className="trip-dot is-art" aria-hidden="true"><CarArt size={38}/></span><b>출발</b><span><strong>{startTime||'시간 미정'}</strong><small>{meetingPoint}</small></span></li>
+  <li className="is-ride"><span className="trip-dot is-art" aria-hidden="true"><CarArt size={34}/></span><b>출발</b><span><strong>{startTime||'시간 미정'}</strong><small>{meetingPoint}</small></span></li>
   {driver&&stops.map((s,i)=><li key={i} className="is-ride"><span className="trip-dot" aria-hidden="true">{i+1}</span><b>경유</b><span><strong>{at(i)||'예상 시각 계산 중'}</strong><small>{s.label}</small></span></li>)}
-  <li><span className="trip-dot is-art" aria-hidden="true"><HouseArt size={40}/></span><b>{driver?'도착':'하차'}</b>{destination?<span><strong>{route?.legs?at(route.legs.length-1):route?'':'경로 계산 중'}</strong><small>{destination.label}</small></span>:<span><strong>내릴 곳을 정해 주세요</strong><button type="button" className="text-link" onClick={onEditDrop}>집 저장하기</button></span>}</li>
+  <li><span className="trip-dot is-art" aria-hidden="true"><HouseArt size={34}/></span><b>{driver?'도착':'하차'}</b>{destination?<span><strong>{route?.legs?at(route.legs.length-1):route?'':'경로 계산 중'}</strong><small>{destination.label}</small></span>:<span><strong>내릴 곳을 정해 주세요</strong><button type="button" className="text-link" onClick={onEditDrop}>집 저장하기</button></span>}</li>
  </ol>;
 }
 

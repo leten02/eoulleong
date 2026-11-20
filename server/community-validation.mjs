@@ -81,6 +81,7 @@ export function validateOperation(op,v={}){
  if(op==='order.reserve')return {...base,quantity:integer(v.quantity,1,5),note:text(v.note||'',0,60,'내 옵션'),persona:persona(v.persona),plan:plan(v.plan)};
  if(op==='order.withdraw')return base;
  if(op==='order.confirm')return {...base,supplierAgreed:boolean(v.supplierAgreed)};
+ if(op==='order.schedule'){const pattern=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\+09:00$/;const startsAt=text(v.startsAt,25,25,'받는 시간'),endsAt=text(v.endsAt,25,25,'끝나는 시간');if(!pattern.test(startsAt)||!pattern.test(endsAt)||!(Date.parse(endsAt)>Date.parse(startsAt))||Date.parse(endsAt)-Date.parse(startsAt)>12*3600000||Date.parse(startsAt)<Date.now()+3600000)fail('받는 날짜와 시간을 다시 확인해 주세요.');return {...base,startsAt,endsAt}}
  if(op==='reflection.set')return {...base,feeling:v.feeling===null?null:one(v.feeling,['happy','sad'],'그날의 느낌')};
  if(['snapshot','event.cancel','event.leave'].includes(op))return base;
  if(op==='event.join')return {...base,persona:persona(v.persona),plan:plan(v.plan)};

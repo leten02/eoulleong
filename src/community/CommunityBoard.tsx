@@ -231,7 +231,7 @@ export default function CommunityBoard({
               aria-pressed={filter === value}
               onClick={() => setFilter(value)}
             >
-              {["전체", "모임 소식", "동네 이야기", "같이 주문", "청년 정책"][i]}
+              {["전체", "모임 소식", "동네 이야기", "함께 주문", "청년 정책"][i]}
             </button>
           ))}
         </div>

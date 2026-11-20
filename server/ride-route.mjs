@@ -50,11 +50,20 @@ export function dropOrder(from,stops){
 
 function readCoordinate(value,min,max){const n=Number(value);return Number.isFinite(n)&&n>=min&&n<=max?n:null}
 
+// Per-instance limit: 30 route lookups per account per 10 minutes protects the Kakao Mobility quota.
+const routeHits=new Map();
+export function allowRoute(id,now=Date.now(),limit=30,windowMs=600000){
+ const hits=(routeHits.get(id)||[]).filter(t=>now-t<windowMs);if(hits.length>=limit){routeHits.set(id,hits);return false}
+ hits.push(now);routeHits.set(id,hits);if(routeHits.size>5000)routeHits.delete(routeHits.keys().next().value);return true;
+}
+
 export function createRouteHandler(env=process.env,fetcher=fetch){return async function handle(req,res){
  const send=(status,data)=>{res.statusCode=status;res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','private, max-age=3600');res.end(JSON.stringify(data))};
  const url=new URL(req.url,'http://local');
  const cookie=(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('eoulleong_session='));
- if(!env.SESSION_SECRET||!unseal(cookie?.slice(18)||'',env.SESSION_SECRET))return send(401,{error:'카카오 로그인 후 이용해 주세요.'});
+ const session=env.SESSION_SECRET?unseal(cookie?.slice(18)||'',env.SESSION_SECRET):null;
+ if(!session)return send(401,{error:'카카오 로그인 후 이용해 주세요.'});
+ if(!allowRoute(String(session.id)))return send(429,{error:'경로를 너무 자주 찾았어요. 잠시 후 다시 시도해 주세요.'});
  // Korea bounding box keeps the API from being used as a general routing proxy.
  const point=raw=>{const [a,b]=(raw||'').split(',');const lat=readCoordinate(a,33,39),lng=readCoordinate(b,124,132);return lat===null||lng===null?null:{lat,lng}};
  const lat=readCoordinate(url.searchParams.get('lat'),33,39),lng=readCoordinate(url.searchParams.get('lng'),124,132),area=url.searchParams.get('area')||'';

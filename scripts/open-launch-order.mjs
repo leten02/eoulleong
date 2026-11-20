@@ -6,7 +6,9 @@ import { validateOperation } from "../server/community-validation.mjs";
 if (!process.argv.includes("--publish") || !process.env.DATABASE_URL) {
   throw Error("Run with a configured DATABASE_URL and --publish.");
 }
-const subject = "system:ops-launch";
+// Host it as an operator's Kakao account so a real person can set the date and confirm the order.
+const subject = (process.env.ADMIN_KAKAO_IDS || "").split(",").map((s) => s.trim()).find((s) => /^\d{1,24}$/.test(s));
+if (!subject) throw Error("Set ADMIN_KAKAO_IDS so the order has a real operator host.");
 const persona = { name: "어울렁 운영팀", avatar: "grape", accessory: "wave", nameMode: "nickname", mood: "" };
 const description = [
   "20kg 한 상자는 혼자 김장하기엔 많아요. 10kg씩 반 상자로 나눠 받아요.",

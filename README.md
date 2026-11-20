@@ -112,13 +112,7 @@ AIQ-beta의 Pretendard, 인디고 `#534feb`, 표면·포커스 토큰을 유지�
 
 홈의 ‘다음엔 언제 어울렁 할까요?’에서 희망을 남긴 뒤 내 정보 → 운영자 화면 체험 → ‘이번 주 어울렁 만들기’에서 조건 비교와 검토 후 모집을 체험할 수 있습니다. 일정은 가입·참여·귀가까지 연결됩니다. 실제 AI 모델과 공유 데이터베이스는 아직 연결하지 않았습니다. [흐름과 제한](docs/gathering-planning.md)을 참고하세요.
 
-현재 Vercel 프로젝트는 로컬 정적 빌드 결과를 배포합니다. 재배포 순서:
-
-```sh
-pnpm build
-node scripts/prepare-vercel.mjs
-vercel deploy --prebuilt --prod --scope leten02s-projects
-```
+`main`에 머지하면 Vercel이 자동으로 운영 배포합니다. 운영 빌드는 새 DB 마이그레이션을 먼저 적용하고, 실패하면 배포하지 않습니다(`scripts/vercel-build.mjs`). 다른 브랜치는 배포하지 않습니다. 자세한 기준은 [실제 서비스 문서](docs/live-service.md#개발검증배포)를 참고하세요.
 
 ## 카카오 로그인과 귀가 지도
 
@@ -126,7 +120,7 @@ vercel deploy --prebuilt --prod --scope leten02s-projects
 
 ## 사용자 흐름 회귀 검사
 
-개발 서버를 켠 상태에서 `pnpm qa:flow`로 모바일·PC의 신규 사용자 흐름을 확인할 수 있습니다. gstack 브라우저가 필요하며, 테스트 브라우저의 로컬 게스트 체험 데이터만 초기화합니다. 외부 배포 주소로는 데이터 초기화를 실행하지 않습니다. 외부 카카오 본인 인증을 대신하지 않으며 성공/실패 복귀 분기를 모의 검증합니다. 개인정보·OAuth·운영 규칙 검사는 `pnpm test`로 실행합니다.
+`pnpm test`는 인증·입력·권한 단위 검사와, `*_TEST_DB`가 있으면 빈 로컬 DB에 마이그레이션 전체를 적용하는 DB 테스트를 실행합니다. CI는 Postgres를 띄워 DB 테스트를 하나도 건너뛰지 않고 실행합니다. 두 계정 화면 확인은 `scripts/preview-shared-orders.mjs`로 격리 DB 미리보기 서버를 띄워 진행합니다.
 
 ## 개발 참여와 Git 운영
 

@@ -172,7 +172,7 @@ export default function BoardThreadView({
         <>
           <article className="board-post is-thread">
             <div className="board-author-column">
-              <FriendAvatar tone={post!.author.avatar} />
+              <FriendAvatar tone={post!.author.avatar} accessory={post!.category === "policy" ? "staff" : undefined} />
             </div>
             <div className="board-post-main">
               <header>
@@ -210,8 +210,11 @@ export default function BoardThreadView({
                 onLike={() => void like()}
                 onOpen={() => document.getElementById("board-reply")?.focus()}
                 onShare={() =>
-                  void copyPost(postId, setLink, () =>
-                    setNotice("글 링크를 복사했어요."),
+                  void copyPost(
+                    postId,
+                    setLink,
+                    () => setNotice("글 링크를 복사했어요."),
+                    post!.title || post!.body.split("\n")[0],
                   )
                 }
               />

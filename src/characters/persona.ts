@@ -1,5 +1,5 @@
 import type {AvatarTone} from './characters';
-export type CharacterAccessory='wave'|'meal'|'book'|'walk';
+export type CharacterAccessory='wave'|'meal'|'book'|'walk'|'staff';
 export type ParticipationPersona={name:string;avatar:AvatarTone;nameMode:'nickname'|'name';mood:string;accessory?:CharacterAccessory};
 export const emptyPersona=():ParticipationPersona=>({name:'',avatar:'grape',nameMode:'nickname',mood:'',accessory:'wave'});
 export const moods=['편하게 이야기할래요','조용히 듣고 싶어요','새로운 걸 해볼래요'];

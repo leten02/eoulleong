@@ -16,6 +16,7 @@ export const errorText = (e: unknown) =>
   e instanceof Error ? e.message : "다시 시도해 주세요.";
 export function when(value: string) {
   return new Intl.DateTimeFormat("ko-KR", {
+    year: "numeric",
     month: "numeric",
     day: "numeric",
     hour: "2-digit",
@@ -179,15 +180,26 @@ export function Manage({
     </details>
   ) : null;
 }
+// /p/<id> carries a link preview for messengers and then opens the post in the app.
 function shareLink(id: string) {
-  return location.origin + location.pathname + "#community/" + id;
+  return location.origin + "/p/" + id;
 }
 export async function copyPost(
   id: string,
   onFallback: (link: string) => void,
   onNotice: () => void,
+  title = "",
 ) {
   const link = shareLink(id);
+  // Phones get the system share sheet (KakaoTalk, messages); computers copy the link.
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try {
+      await navigator.share({ title: title || "어울렁더울렁", url: link });
+      return;
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return;
+    }
+  }
   try {
     await navigator.clipboard.writeText(link);
     onNotice();

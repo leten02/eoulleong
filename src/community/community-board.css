@@ -4,12 +4,12 @@
 
 .live-app .app-body:has(.main[data-page=community] .community-hub.is-feed)>.topbar{background:#fff;color:#20262e}.live-app .app-body:has(.community-hub.is-feed)>.topbar :is(strong,.icon-btn){color:#20262e}
 
-.board-quick-entry{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.board-quick-entry{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:#fff;border:1px solid #e3e7ea;border-radius:18px;padding:14px 16px}
 .board-quick-entry>.friend-avatar{width:44px;height:48px}
 .board-quick-entry strong{display:block;padding-top:5px;overflow-wrap:anywhere}
-.board-quick-entry textarea,.board-quick-name input{display:block;width:100%;min-width:0;padding:8px 0;background:transparent;border:0;border-radius:0;font:inherit;font-size:16px}
-.board-quick-entry textarea{min-height:128px;resize:vertical;line-height:1.65}
-.board-quick-name input{max-width:220px;border-bottom:1px solid #d9dedb}
+.modal .board-quick-entry textarea,.modal .board-quick-name input,.board-quick-entry textarea,.board-quick-name input{display:block;width:100%;min-width:0;padding:8px 0;background:transparent;border:0;border-radius:0;font:inherit;font-size:16px}
+.board-quick-entry textarea{min-height:128px;resize:none;line-height:1.65}.board-quick-entry :is(textarea,input):focus{outline:0}.board-quick-entry:focus-within{border-color:#7b3694;box-shadow:0 0 0 3px #7b36941a}
+.modal .board-quick-name input,.board-quick-name input{max-width:220px;border-bottom:1px solid #d9dedb;border-radius:0}
 .board-quick-options{margin-top:12px;font-size:14px}
 .board-quick-options summary{display:flex;align-items:center;gap:6px;min-height:44px;width:fit-content;cursor:pointer;color:#46515e}
 .board-quick-options summary::-webkit-details-marker{display:none}
@@ -27,3 +27,6 @@
 .board-recap-context span{font-size:13px;font-weight:700;color:#315e48}
 .board-recap-context strong{font-size:17px;color:#20262e}
 .live-recap-button{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:44px;margin:4px auto 0}
+/* Outweighs the shared modal control rule so the quick composer stays a plain card with an underline name. */
+.modal .board-quick-entry :is(textarea,input:not([type=checkbox]):not([type=radio]):not([type=file])){border-radius:0;border-color:transparent}
+.modal .board-quick-name :is(input:not([type=checkbox]):not([type=radio]):not([type=file])){border-bottom-color:#d9dedb}

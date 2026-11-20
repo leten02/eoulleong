@@ -273,7 +273,8 @@ body{background:#e9ecf0;color:var(--app-ink)}
 /* One form language: compact labels, equal control heights, no fieldset frames. */
 .profile-form label:not(.checkbox-row):not(.file-upload),.participant-intro>label{font-size:14px;font-weight:600;line-height:1.5;gap:9px}
 .profile-form input:not([type=checkbox]):not([type=file]),.participant-intro input{height:50px;min-height:50px;padding:12px 14px;border:1px solid #d6dae0;border-radius:10px;font-size:16px;font-weight:400;background:#fff;box-shadow:none}
-.profile-form input:focus,.participant-intro input:focus{border-color:#7b3694;outline:0;box-shadow:0 0 0 3px #7b36940c}
+.profile-form textarea{width:100%;min-height:96px;padding:12px 14px;border:1px solid #d6dae0;border-radius:10px;font-size:16px;line-height:1.6;font-weight:400;background:#fff;box-shadow:none;resize:vertical}
+.profile-form input:focus,.profile-form textarea:focus,.participant-intro input:focus{border-color:#7b3694;outline:0;box-shadow:0 0 0 3px #7b36940c}
 .select-field{position:relative;width:100%;min-width:0;font-weight:400}
 .select-field-native{position:absolute!important;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0;pointer-events:none;clip-path:inset(50%)}
 .select-field-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:50px;padding:12px 14px;border:1px solid #d6dae0;border-radius:10px;background:#fff;color:var(--app-ink);font-size:16px;font-weight:400;text-align:left}

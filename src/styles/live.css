@@ -221,3 +221,5 @@
 .live-app .main[data-page=evening]>:is(.gathering-calendar,.live-empty,.calendar-filter-heading,.live-event-grid,.calendar-day-empty){width:100%;max-width:720px;margin-left:0;margin-right:0}
 .live-app .main[data-page=evening]>.live-empty{margin-top:24px}
 @media(max-width:600px){.live-app .main[data-page=evening]>.gathering-calendar{margin-inline:0}.live-app .main[data-page=evening]>.gathering-calendar>header,.live-app .main[data-page=evening]>.gathering-calendar>footer{padding-inline:8px}}
+
+.friend-avatar>.prop-staff{left:0;top:0;width:100%;height:100%}

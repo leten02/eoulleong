@@ -1,7 +1,6 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import {ArrowRight} from 'lucide-react';
-import {FriendAvatar} from '../characters/FriendAvatar';
-import PersonaPicker from '../characters/ParticipationPersona';
+import SavedIdentity from '../characters/SavedIdentity';
 import SelectField from '../ui/SelectField';
 import {emptyPersona,parseParticipationDraft,participationDraftKey,type ParticipationPersona} from '../characters/persona';
 import type {CommunityEvent,CommunityUser,ReturnPlan} from '../api/community-types';
@@ -15,8 +14,6 @@ export function LiveParticipation({event,user,onSubmit,busy}:{event:Gathering;us
   try{const saved=parseParticipationDraft(sessionStorage.getItem(key),event.id);if(saved)return saved.persona}catch{}
   return user.lastPersona||emptyPersona();
  });
- const [editing,setEditing]=useState(false);
- const [hasSavedName]=useState(()=>Boolean(persona.name.trim()));
  useEffect(()=>{
   if(!persona.name.trim())return;
   try{sessionStorage.setItem(key,JSON.stringify({eventId:event.id,expiresAt:Date.now()+1800000,persona,activity:event.activity,choice:'self',ride:{},demo:false}))}catch{}
@@ -28,13 +25,7 @@ export function LiveParticipation({event,user,onSubmit,busy}:{event:Gathering;us
  }
  return <form className="profile-form live-join-form" onSubmit={submit}>
  <p className="live-join-meeting"><strong>{event.title}</strong><span>{dateText(event.date)} · {event.start} · {event.meetingPoint}</span></p>
-  {editing?<PersonaPicker value={persona} onChange={setPersona} previous={user.lastPersona||undefined}/>:<>
-   <div className="live-join-identity">
-    <FriendAvatar tone={persona.avatar} accessory={persona.accessory}/>
-    {hasSavedName?<strong>{persona.name}</strong>:<label>모임에서 쓸 별명<input required maxLength={12} value={persona.name} onChange={e=>setPersona({...persona,name:e.target.value})}/></label>}
-   </div>
-   <button type="button" className="text-link" onClick={()=>setEditing(true)}>캐릭터와 이름 수정</button>
-  </>}
+  <SavedIdentity value={persona} onChange={setPersona} previous={user.lastPersona||undefined} nameLabel="모임에서 쓸 별명"/>
   {event.cost&&<p>{event.cost}</p>}
   <button type="submit" disabled={busy||!persona.name.trim()} className="btn primary full">{busy?'참여 중…':'참여하고 대기실로'}<ArrowRight size={17}/></button>
  </form>;

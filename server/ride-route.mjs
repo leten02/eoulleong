@@ -36,7 +36,7 @@ export async function rideRoute(env,from,area,fetcher=fetch,{to:target=null,via=
   const points=[];
   for(const section of route.sections||[])for(const road of section.roads||[])for(let i=0;i+1<road.vertexes.length;i+=2)points.push([road.vertexes[i+1],road.vertexes[i]]);
   if(points.length<2)return base;
-  return {...base,distance:route.summary.distance,duration:route.summary.duration,path:thinPath(points),estimated:false};
+  return {...base,distance:route.summary.distance,duration:route.summary.duration,legs:(route.sections||[]).map(section=>({distance:section.distance,duration:section.duration})),path:thinPath(points),estimated:false};
  }catch{return base}
 }
 

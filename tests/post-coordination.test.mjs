@@ -118,7 +118,7 @@ test("coordination times require a real date and explicit timezone", () => {
     );
 });
 
-test("BizRouter is the only configured provider and never falls through to a Vercel token", async () => {
+test("BizRouter is used without an OpenAI key and never falls through to a Vercel token", async () => {
   let endpoint;
   await coordinate(plan, { BIZROUTER_API_KEY: "test" }, async (url) => {
     endpoint = url;
@@ -129,4 +129,17 @@ test("BizRouter is the only configured provider and never falls through to a Ver
     VERCEL_OIDC_TOKEN: "unrelated-token",
   });
   assert.equal(result.unavailable, "not_configured");
+});
+
+test("an OpenAI key routes coordination to OpenAI with its own model and token budget", async () => {
+  let endpoint, request;
+  await coordinate(plan, { OPENAI_API_KEY: "sk-test", OPENAI_MODEL: "test-model", BIZROUTER_API_KEY: "unused" }, async (url, init) => {
+    endpoint = url;
+    request = JSON.parse(init.body);
+    return { ok: false, status: 401 };
+  });
+  assert.equal(endpoint, "https://api.openai.com/v1/chat/completions");
+  assert.equal(request.model, "test-model");
+  assert.ok(request.max_completion_tokens >= 2000);
+  assert.equal("max_tokens" in request, false);
 });

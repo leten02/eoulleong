@@ -20,8 +20,7 @@ export default function RideLanding({mapsKey,event,dropPoint,joined,onOpen,onEdi
  const area=!dropPoint&&plan&&plan.mode!=='self'&&plan.area?plan.area:undefined;
  return <section className="ride-landing" aria-label={joined?'다음 귀가':'모임에서 집까지'}>
   <div className="ride-landing-head"><span>{joined?`다음 귀가 · ${dateText(event.date)} ${event.end}`:`가까운 모임 · ${dateText(event.date)} ${event.start}`}</span><h2>{event.title}</h2></div>
-  <RideRouteMap mapsKey={mapsKey} meetingPoint={event.meetingPoint} place={place} area={area} to={dropPoint?{lat:dropPoint.lat,lng:dropPoint.lng,label:'집 · '+dropPoint.name}:null} note={dropPoint?'저장한 집(내릴 곳) 기준 · 나만 볼 수 있어요':undefined}/>
-  {!dropPoint&&<div className="drop-prompt"><p>집(내릴 곳)을 저장하면 모임 장소에서 집까지 경로가 보여요.</p><button type="button" className="text-link" onClick={onEditDrop}>집 저장하기</button></div>}
+  <RideRouteMap mapsKey={mapsKey} meetingPoint={event.meetingPoint} place={place} area={area} to={dropPoint?{lat:dropPoint.lat,lng:dropPoint.lng,label:'집 · '+dropPoint.name}:null} note={dropPoint?'저장한 집(내릴 곳) 기준 · 나만 볼 수 있어요':undefined} onSetHome={onEditDrop}/>
   <button className="btn primary full" onClick={onOpen}>{joined?'귀가 확인하기':'이 모임 보기'}<ArrowRight size={17}/></button>
  </section>;
 }

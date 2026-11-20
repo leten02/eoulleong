@@ -44,7 +44,7 @@ function RideRouteSection({mapsKey,room,user,onEditDrop}:{mapsKey:string;room:Co
  const office=rideAreaOffices[plan.area];
  const destination:RouteStop|null=mine?{lat:mine.lat,lng:mine.lng,label:'내 도착 · '+mine.name}:office?{...office,label:plan.area}:null;
  if(plan.mode!=='driver')return <>
-  <RideRouteMap mapsKey={mapsKey} meetingPoint={room.event.meetingPoint} place={place} area={mine?undefined:plan.area||undefined} to={mine?{lat:mine.lat,lng:mine.lng,label:'집 · '+mine.name}:null} note={mine?'저장한 내릴 곳 기준 · 다른 동승자의 위치는 보이지 않아요':undefined}/>
+  <RideRouteMap mapsKey={mapsKey} meetingPoint={room.event.meetingPoint} place={place} area={mine?undefined:plan.area||undefined} to={mine?{lat:mine.lat,lng:mine.lng,label:'집 · '+mine.name}:null} note={mine?'저장한 내릴 곳 기준 · 다른 동승자의 위치는 보이지 않아요':undefined} onSetHome={onEditDrop}/>
   <DropPrompt saved={!!mine} onEdit={onEditDrop} text={mine?(plan.mode==='passenger'?'운전자에게는 지도 핀으로만 보이고, 도착하면 사라져요.':'저장한 집(내릴 곳)까지의 길이에요.'):'집(내릴 곳)을 저장하면 모임 장소에서 집까지 경로가 보여요.'}/>
  </>;
  const riders=room.proposals.filter(p=>p.status==='accepted'&&p.peerDrop&&!p.arrivedAt);

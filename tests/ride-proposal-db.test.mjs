@@ -43,6 +43,14 @@ test("sending a ride proposal counts as the proposer's own confirmation", { skip
     // Departure and arrival only during the gathering's ride window.
     await assert.rejects(call("qa:ride:driver", "ride.depart", { gatheringId, proposalId: sent.id }), /모임 당일/);
     await db.query("UPDATE eoulleong.gatherings SET starts_at=now()-interval '2 hours', ends_at=now()-interval '10 minutes' WHERE id=$1", [gatheringId]);
+    // Drop points: the owner sees the address; the matched driver sees a pin only; the passenger sees nothing of others.
+    await assert.rejects(call("qa:ride:passenger", "drop.set", { kind: "home", place: { id: "home", name: "옥천읍 중앙로 25", address: "충북 옥천군 옥천읍 중앙로 25", lat: 36.31, lng: 127.57 } }), /동의/);
+    await call("qa:ride:passenger", "drop.set", { kind: "home", consent: true, place: { id: "home", name: "옥천읍 중앙로 25", address: "충북 옥천군 옥천읍 중앙로 25", lat: 36.31, lng: 127.57 } });
+    assert.equal((await call("qa:ride:passenger", "bootstrap", {})).me.dropPoint.address, "충북 옥천군 옥천읍 중앙로 25");
+    const pin = (await room("qa:ride:driver")).proposals[0].peerDrop;
+    assert.deepEqual(pin, { lat: 36.31, lng: 127.57, kind: "home" });
+    assert.ok(!JSON.stringify(await room("qa:ride:driver")).includes("중앙로"));
+    assert.equal((await room("qa:ride:passenger")).proposals[0].peerDrop, null);
     await call("qa:ride:driver", "ride.depart", { gatheringId, proposalId: sent.id });
     await assert.rejects(call("qa:ride:driver", "ride.arrive", { gatheringId, proposalId: sent.id }), /함께 탄 사람/);
     await assert.rejects(call("qa:ride:passenger", "ride.arrive", { gatheringId, proposalId: sent.id }), /조금 뒤에/);
@@ -56,6 +64,9 @@ test("sending a ride proposal counts as the proposer's own confirmation", { skip
     const done = (await room("qa:ride:driver")).proposals[0];
     assert.ok(done.departedAt && done.arrivedAt);
     assert.equal(done.grapes, 3);
+    assert.equal(done.peerDrop, null);
+    await call("qa:ride:passenger", "drop.clear", {});
+    assert.equal((await call("qa:ride:passenger", "bootstrap", {})).me.dropPoint, null);
   } finally {
     await db.end();
   }

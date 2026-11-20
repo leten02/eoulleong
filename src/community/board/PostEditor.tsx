@@ -13,20 +13,23 @@ export default function PostEditor({
   user,
   category,
   initial,
+  recap,
   onClose,
   onSaved,
 }: {
   user: CommunityUser;
   category: PostCategory;
   initial: BoardPost | null;
+  recap?: { id: string; title: string; activity: string };
   onClose: () => void;
   onSaved: (id: string) => void;
 }) {
-  const storageKey = `eoulleong-board-draft:${user.id}:${initial?.id || category}`;
+  const draftKey = initial?.id || (recap ? `recap:${recap.id}` : category);
+  const storageKey = `eoulleong-board-draft:${user.id}:${draftKey}`;
   const [draft, setDraft] = useState(() => {
     const d = {
       category,
-      title: initial?.title || "",
+      title: initial?.title || recap?.title.slice(0, 100) || "",
       body: initial?.body || "",
       name: user.lastPersona?.name || (category === "policy" ? "운영자" : ""),
       avatar: user.lastPersona?.avatar || "grape",
@@ -48,7 +51,7 @@ export default function PostEditor({
           category:
             category === "policy"
               ? "policy"
-              : saved.draft.category === "wish"
+              : !recap && saved.draft.category === "wish"
                 ? "wish"
                 : "story",
           policy: { ...emptyPolicy, ...saved.draft.policy },
@@ -106,7 +109,9 @@ export default function PostEditor({
           ? "글 수정"
           : category === "policy"
             ? "청년 정책 등록"
-            : "새 이야기"
+            : recap
+              ? "모임 후기 남기기"
+              : "새 이야기"
       }
       onClose={() => {
         if (!busy) onClose();
@@ -115,6 +120,12 @@ export default function PostEditor({
       {quick ? (
         <form className="guided-flow board-quick-editor" onSubmit={submit}>
           <div className="guided-body">
+            {recap && (
+              <div className="board-recap-context">
+                <span>{recap.activity}</span>
+                <strong>{recap.title}</strong>
+              </div>
+            )}
             <div className="board-quick-entry">
               <FriendAvatar tone={draft.avatar} />
               <div>
@@ -140,9 +151,11 @@ export default function PostEditor({
                   rows={5}
                   maxLength={2000}
                   placeholder={
-                    draft.category === "wish"
-                      ? "함께 주문하고 싶은 게 있나요?"
-                      : "동네에 어떤 이야기를 남길까요?"
+                    recap
+                      ? "어떤 모임이었나요? 다시 가고 싶은 이유를 남겨 주세요."
+                      : draft.category === "wish"
+                        ? "함께 주문하고 싶은 게 있나요?"
+                        : "동네에 어떤 이야기를 남길까요?"
                   }
                   value={draft.body}
                   onChange={(e) => setDraft({ ...draft, body: e.target.value })}
@@ -153,21 +166,23 @@ export default function PostEditor({
               <summary>
                 글 옵션 <ChevronDown size={16} />
               </summary>
-              <label>
-                글 종류
-                <select
-                  value={draft.category}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      category: e.target.value === "wish" ? "wish" : "story",
-                    })
-                  }
-                >
-                  <option value="story">{labels.story}</option>
-                  <option value="wish">{labels.wish}</option>
-                </select>
-              </label>
+              {!recap && (
+                <label>
+                  글 종류
+                  <select
+                    value={draft.category}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        category: e.target.value === "wish" ? "wish" : "story",
+                      })
+                    }
+                  >
+                    <option value="story">{labels.story}</option>
+                    <option value="wish">{labels.wish}</option>
+                  </select>
+                </label>
+              )}
               <label>
                 제목 · 선택
                 <input

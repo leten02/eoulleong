@@ -22,3 +22,8 @@
 .board-policy-cover figcaption{margin-top:6px;font-size:12px;line-height:1.5;color:#46515e;word-break:keep-all}
 .board-policy-cover figcaption>*{display:block}
 .board-policy-info .board-policy-cover figcaption a{min-height:0;padding:2px 0;font-weight:400;color:inherit;text-decoration:underline;text-underline-offset:2px}
+
+.board-recap-context{display:grid;gap:5px;margin:0 0 18px;padding:14px 16px;border-radius:16px;background:#edf3ee;overflow-wrap:anywhere}
+.board-recap-context span{font-size:13px;font-weight:700;color:#315e48}
+.board-recap-context strong{font-size:17px;color:#20262e}
+.live-recap-button{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:44px;margin:4px auto 0}

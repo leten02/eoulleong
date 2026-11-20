@@ -1,5 +1,6 @@
 import type {ReactNode} from 'react';
-import {Car,House,MapPin} from 'lucide-react';
+import {Car,ChevronRight,House,MapPin} from 'lucide-react';
+import {GrapeArt} from '../ui/Illustrations';
 import MascotMotion from '../characters/MascotMotion';
 import {dateText} from '../meetings/planning';
 import type {CommunityEvent} from '../api/community-types';
@@ -15,15 +16,20 @@ export function RideRoute({from,to,character}:{from:string;to:string;character?:
  </div>;
 }
 
-// 내 어울렁: a short personal header so the calendar and my gatherings come first.
-export function MyEoulleongHeader({avatar,mine,children}:{avatar?:ReactNode;mine:CommunityEvent[];children?:ReactNode}){
+// 내 어울렁: me first (character, name, grapes), then the next meetup as one tappable card.
+export function MyEoulleongHeader({avatar,name,grapes,mine,onOpen,children}:{avatar?:ReactNode;name?:string;grapes?:number;mine:CommunityEvent[];onOpen?:(event:CommunityEvent)=>void;children?:ReactNode}){
  const now=Date.now(),next=mine.filter(e=>e.status!=='cancelled'&&Date.parse(e.endsAt)>now).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt))[0];
  return <header className="my-eoulleong-head">
-  <span className="my-eoulleong-avatar" aria-hidden="true">{avatar||<MascotMotion action="wave"/>}</span>
-  <div className="my-eoulleong-copy">
-   <h1>내 어울렁</h1>
-   <p>{next?<>다음 약속 <strong>{dateText(next.date)} {next.start}</strong> · {next.title}</>:mine.length?'지난 어울렁을 달력에서 다시 볼 수 있어요.':'아직 함께한 어울렁이 없어요.'}</p>
-   {children}
+  <div className="my-eoulleong-me">
+   <span className="my-eoulleong-avatar" aria-hidden="true">{avatar||<MascotMotion action="wave"/>}</span>
+   <div className="my-eoulleong-copy">
+    <h1>{name||'내 어울렁'}</h1>
+    {grapes!==undefined&&<span className="my-grapes"><GrapeArt size={18}/>포도송이 <b>{grapes}</b></span>}
+    {children}
+   </div>
   </div>
+  {next&&onOpen&&<button type="button" className="my-next" onClick={()=>onOpen(next)}>
+   <small>곧 만나요</small><strong>{next.title}</strong><span>{next.order?.scheduleTbd?'날짜는 모이면 정해요':`${dateText(next.date)} ${next.start}`} · {next.meetingPoint}</span><ChevronRight size={20} aria-hidden="true"/>
+  </button>}
  </header>;
 }

@@ -34,7 +34,7 @@ Supabase transaction pooler에 node-postgres의 이름 없는 매개변수 쿼�
 - `pnpm db:migrate`: 전용 Supabase DB에 마이그레이션 적용. 이미 적용한 파일은 변경하지 않습니다.
 - `pnpm test:integration`: 별도 로컬 서명 키와 `qa:` 테스트 계정으로 실제 DB에 접속해 여러 사용자 동작·권한·동시 신청·귀가 수락을 확인합니다. 테스트 기록은 공개 목록에서 제외되며 종료 시 이 실행에서 만든 기록만 정리합니다.
 - `pnpm build:vercel`: 타입 검사, 프런트엔드와 API 묶음 생성.
-- 배포: Vercel이 GitHub에 연결되어 `main` 푸시마다 운영 배포합니다. 빌드 명령 `node scripts/vercel-build.mjs`가 production에서만 `DATABASE_URL`로 새 마이그레이션을 먼저 적용하고, 실패하면 빌드를 멈춰 배포하지 않습니다. 다른 브랜치는 `ignoreCommand`(`VERCEL_GIT_COMMIT_REF`)로 건너뜁니다(Preview에는 DB 설정이 없습니다).
+- 배포: Vercel이 GitHub에 연결되어 `main` 푸시마다 운영 배포합니다. 빌드 명령 `node scripts/vercel-build.mjs`가 production에서만 `DATABASE_URL`로 새 마이그레이션을 먼저 적용하고, 실패하면 빌드를 멈춰 배포하지 않습니다. 다른 브랜치는 배포 자체를 만들지 않아요(`git.deploymentEnabled`). 취소된 미리보기 배포도 무료 플랜의 하루 100회 배포 한도에 들어가기 때문이에요. 혹시 만들어져도 `ignoreCommand`(`VERCEL_GIT_COMMIT_REF`)로 건너뜁니다(Preview에는 DB 설정이 없습니다).
 - 긴급 수동 배포: `main`에서 `pnpm db:migrate` → `pnpm build:vercel` → `vercel deploy --prebuilt --prod`.
 
 `COMMUNITY_TEST_MODE`는 서버 origin이 localhost/127.0.0.1인 경우에만 작동하며 production에 설정하지 않습니다. 브라우저 테스트용 서버·계정은 공개 배포에 포함하지 않습니다. 개발 도구 연결이 끊겨도 공개 앱은 DB 장애를 표시하며 체험 데이터로 전환하지 않습니다.

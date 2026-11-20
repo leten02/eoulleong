@@ -1,5 +1,6 @@
 // Isolated local browser verification only. Never connects to a hosted database.
 import {createServer} from 'node:http';
+import {createRouteHandler} from '../server/ride-route.mjs';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import pg from 'pg';
@@ -23,13 +24,15 @@ if(process.argv.includes('--seed')){
  await request('qa:preview:admin','board.create',{clientId:'00000000-0000-4000-8000-000000000013',category:'policy',title:'[테스트] 운영자가 올리는 청년 정책',body:'화면 확인용 정책 예시입니다. 실제 지원사업이 아니며 신청할 수 없어요. 운영자는 이곳에 공고를 하나씩 정리할 수 있어요.',persona:{...persona,name:'운영자'},policy:{eligibility:'예시 · 실제 공고의 거주·나이·근무 조건을 등록해요.',sourceUrl:'https://www.oc.go.kr/young/',applyUrl:'',deadline:'',contact:'예시 · 실제 공고 문의처'}});
  await request('qa:preview:other','board.comment.create',{postId:story.id,clientId:'00000000-0000-4000-8000-000000000014',body:'[테스트] 저도 궁금해요. 괜찮은 곳 있으면 같이 가봐요.',persona:{...persona,name:'마루',avatar:'sage'}});
 }
+const routeHandler=createRouteHandler({SESSION_SECRET:secret,KAKAO_REST_API_KEY:process.env.KAKAO_REST_API_KEY});
 const handler=createCommunityHandler(env,async(_env,subject,_admin,_test,op,data)=>request(subject,op,data));
 const base=resolve('dist'),types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2','.jpg':'image/jpeg'};
 const json=(res,data)=>{res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify(data))};
 createServer(async(req,res)=>{try{
  const url=new URL(req.url,origin);
  if(url.pathname==='/api/community')return await handler(req,res);
- if(url.pathname==='/api/kakao-config')return json(res,{loginEnabled:true,mapsKey:'',previewIdentity:true});
+ if(url.pathname==='/api/kakao-config')return json(res,{loginEnabled:true,mapsKey:process.env.PREVIEW_MAPS_KEY||'',previewIdentity:true});
+ if(url.pathname==='/api/route')return await routeHandler(req,res);
  if(url.pathname==='/api/session'){const cookie=(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('eoulleong_session='));const session=unseal(cookie?.slice(18)||'',secret);return json(res,{user:session?{id:session.id}:null});}
  if(url.pathname==='/api/kakao-login'||url.pathname==='/__test/login'){
   const actor=['guest','host','other','admin'].includes(url.searchParams.get('actor'))?url.searchParams.get('actor'):'guest';

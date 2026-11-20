@@ -34,7 +34,7 @@
   --popover: #ffffff;
   --popover-foreground: #1a1a1f;
 
-  /* ---------- 브랜드: 어울렁 포도색 ---------- */
+  /* ---------- Brand: Eoulleong grape ---------- */
   --primary: #7b3694;
   --primary-foreground: #ffffff;
   --primary-strong: #622477;
@@ -52,7 +52,7 @@
   --input: #e7e7ec;
   --ring: #7b3694;
 
-  /* ---------- 기능적 상태 팔레트 (의미 전용) ---------- */
+  /* ---------- Functional status palette (meaning only) ---------- */
   --care: #d39c1d;
   --care-foreground: #9a6f12;
   --care-bg: #fbf5e8;
@@ -66,7 +66,7 @@
   --st-low-bg: #fdf4f4;
   --st-low-fg: #b91c1c;
 
-  /* ---------- Fill / Line 3단계 (Wanted 구조) ---------- */
+  /* ---------- Fill / Line, 3 levels (Wanted structure) ---------- */
   --fill-normal: rgb(138 138 148 / 8%);
   --fill-alternative: rgb(138 138 148 / 5%);
   --fill-strong: rgb(138 138 148 / 16%);
@@ -74,7 +74,7 @@
   --line-alternative: rgb(138 138 148 / 8%);
   --line-strong: rgb(138 138 148 / 52%);
 
-  /* ---------- Elevation (그림자) 4단계 ---------- */
+  /* ---------- Elevation (shadows), 4 levels ---------- */
   --shadow-normal: 0 0 1px rgb(0 0 0 / 8%), 0 1px 2px rgb(0 0 0 / 12%);
   --shadow-emphasize: 0 0 1px rgb(0 0 0 / 8%), 0 1px 4px rgb(0 0 0 / 8%), 0 2px 8px rgb(0 0 0 / 12%);
   --shadow-strong: 0 0 4px rgb(0 0 0 / 8%), 0 4px 8px rgb(0 0 0 / 8%), 0 6px 12px rgb(0 0 0 / 12%);
@@ -94,12 +94,12 @@
   --focus-ring-offset: 2px;
   --focus-ring-color: var(--ring);
 
-  /* ---------- 상태 disabled ---------- */
+  /* ---------- Disabled state ---------- */
   --state-disabled-opacity: 0.43;
 }
 
 
-/* 어울렁 보조 팔레트. 글씨는 ink, 넓은 영역은 surface 토큰을 사용한다. */
+/* Eoulleong secondary palette. Use ink tokens for text and surface tokens for large areas. */
 :root {
   --grape-500: #7b3694;
   --grape-700: #622477;

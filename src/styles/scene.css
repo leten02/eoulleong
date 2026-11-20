@@ -277,3 +277,10 @@
 /* The draft review only draws its divider when chat messages sit above it. */
 .greeting-log:empty{display:none}.greeting-log:empty+.proposal-review,.proposal-review:first-child{border-top:0;padding-top:0;margin-top:0}
 .public-profile-form textarea{margin-top:0}.public-profile-form>label{font-size:16px;font-weight:600;display:grid;gap:8px}
+/* Chat and reply composers outside modals share the form control look. */
+.live-app :is(.live-chat-form textarea,.greeting-composer input,.greeting-form>input,.board-reply-composer input,.board-reply-composer textarea){box-sizing:border-box;min-height:50px;padding:12px 14px;border:1px solid var(--control-line);border-radius:var(--radius-control);background:#fff;color:#20262e;font:400 16px/1.5 var(--font-body);box-shadow:none}
+.live-app .live-chat-form textarea{min-height:86px}
+.live-app :is(.live-chat-form textarea,.greeting-composer input,.greeting-form>input,.board-reply-composer input,.board-reply-composer textarea):focus-visible{border-color:#7b3694;box-shadow:0 0 0 3px #7b36941a;outline:0}
+.live-app :is(.live-chat-form textarea,.greeting-composer input,.greeting-form>input,.board-reply-composer input,.board-reply-composer textarea)::placeholder{color:#8a929c;opacity:1}
+.disabled-hint{margin:0 0 10px;font-size:14px;line-height:1.5;color:#6b4c00;text-align:center}.guided-actions .disabled-hint{grid-column:1/-1}
+.board-quick-actions{flex-wrap:wrap}.board-quick-actions .disabled-hint{flex-basis:100%;order:-1;margin:0;text-align:right}

@@ -30,3 +30,15 @@ test('the route endpoint needs a session and only known neighbourhoods inside Ko
  assert.equal((await call('lat=36.3&lng=127.5&area=서울',cookie)).statusCode,400);
  const ok=await call('lat=36.3&lng=127.5&area=옥천읍',cookie);assert.equal(ok.statusCode,200);assert.equal(ok.body.data.estimated,true);
 });
+import {dropOrder} from '../server/ride-route.mjs';
+test('stops along the way use the waypoint API and keep the given order',async()=>{
+ let called;
+ const result=await rideRoute({KAKAO_REST_API_KEY:'k'},from,'',async(url,init)=>{called={url,body:JSON.parse(init.body)};return {ok:true,json:async()=>({routes:[{result_code:0,summary:{distance:9000,duration:900},sections:[{roads:[{vertexes:[127.57,36.30,127.5,36.31]}]}]}]})}},{to:{lat:36.31,lng:127.45,label:'내 도착'},via:[{lat:36.32,lng:127.5}]});
+ assert.match(called.url,/waypoints\/directions/);
+ assert.deepEqual(called.body.waypoints,[{x:127.5,y:36.32}]);
+ assert.equal(result.to.label,'내 도착');assert.equal(result.estimated,false);
+});
+test('drop order visits the nearest stop first',()=>{
+ const order=dropOrder({lat:36.30,lng:127.57},[{id:'far',lat:36.35,lng:127.38},{id:'near',lat:36.31,lng:127.50}]);
+ assert.deepEqual(order.map(s=>s.id),['near','far']);
+});

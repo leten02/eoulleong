@@ -64,6 +64,8 @@ export function validateOperation(op,v={}){
  if(op==='board.comment.delete')return {postId:uuid(v.postId),commentId:uuid(v.commentId)};
 
  if(op==='interest.set')return {activity:one(v.activity,activities,'관심 활동'),interested:boolean(v.interested)};
+ if(op==='drop.clear')return {};
+ if(op==='drop.set'){if(v.consent!==true)fail('내릴 곳을 운전자에게 지도 핀으로 보여주는 데 동의해 주세요.');const p=publicPlace(v.place);if(!p)fail('내릴 곳을 지도에서 골라 주세요.');if(p.lat<33||p.lat>39||p.lng<124||p.lng>132)fail('국내 위치만 저장할 수 있어요.');return {kind:one(v.kind,['public','home'],'내릴 곳 종류'),place:{name:p.name,address:p.address,lat:p.lat,lng:p.lng},consent:true}}
  if(op==='verification.request')return {workplace:text(v.workplace,2,80,'근무처')};
  if(op==='verification.review')return {userId:uuid(v.userId),decision:one(v.decision,['verified','rejected'],'검토 결과'),note:text(v.note,2,300,'확인 방법과 메모')};
  if(op==='order.create'){const e=event(v.event),o=v.order||{};const minimum=integer(o.minimum,2,29),maximum=integer(o.maximum,minimum,29);const deadline=text(o.deadline,20,35,'모집 마감');if(!Number.isFinite(Date.parse(deadline))||Date.parse(deadline)>=Date.parse(e.startsAt))fail('마감은 이용 시작 전으로 정해 주세요.');return {clientId:uuid(v.clientId),event:{...e,capacity:30},persona:persona(v.persona),plan:plan(v.plan),order:{kind:one(o.kind,['split','visit'],'주문 종류'),item:text(o.item,2,160,'받을 것'),unit:text(o.unit,1,12,'수량 단위'),unitPrice:integer(o.unitPrice,0,1000000),minimum,maximum,deadline,supplier:text(o.supplier,2,80,'제공자')}};}

@@ -270,7 +270,9 @@
 :root{--app-safe-top:env(safe-area-inset-top,0px);--app-chrome-color:#e5f0f5}
 @media(max-width:1023px){
  html{background:var(--app-chrome-color)}
- body,#root{background:#fff}
+ /* iOS 26 Safari tints its top and bottom bars from the body background (theme-color is ignored). */
+ body{background:var(--app-chrome-color)}
+ #root{background:#fff}
  .live-app{--dock-clearance:calc(88px + var(--app-safe-bottom));--mobile-header-height:calc(64px + var(--app-safe-top));display:grid;grid-template-rows:minmax(0,1fr);height:100dvh;min-height:0;margin:0 auto;border:0;border-radius:0;padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px);background:var(--app-chrome-color);box-shadow:none}
  .live-app .app-body,.live-app .mobile-dock-area{grid-area:1/1}
  .live-app .app-body{min-height:0;overflow-y:auto;scroll-padding-block:var(--mobile-header-height) var(--dock-clearance)}
@@ -394,3 +396,12 @@
 .legal-links{font-size:13px;color:#6b7480;margin:12px 0 0;line-height:1.6}
 .sidebar-legal{margin-top:auto;padding:0 12px 8px}
 .live-app .app-body:has(.main:is([data-page=privacy],[data-page=terms])):before{display:none}
+/* Mid widths (large phones in landscape, small tablets): the scene and background reach both edges,
+   content stays at a readable width in the middle. */
+@media(min-width:481px) and (max-width:1023px){
+ .live-app{max-width:none;width:100%}
+ .live-app .main{max-width:640px;margin-inline:auto;width:100%}
+ .live-app .topbar{padding-inline:max(20px,calc((100% - 640px)/2 + 20px))}
+ .live-app .mobile-dock-area{max-width:640px;width:100%;justify-self:center}
+}
+.ride-route-set-home{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:3;box-shadow:0 6px 18px rgb(30 50 70 / 20%);background:var(--color-ride-ink)!important;color:#fff!important;white-space:nowrap}

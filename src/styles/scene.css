@@ -54,14 +54,14 @@
 .modal:not(.intro-modal):has(.participant-stage),.modal.greeting-modal{background:var(--color-community-surface)}
 .modal:not(.intro-modal):has(.participant-stage) .modal-head,.modal.greeting-modal .modal-head{background:var(--color-community-surface)}
 .modal .participant-intro input,.modal .mode-switch{background:#fff}
-@media(max-width:1023px){.live-app .live-room-layout{gap:36px}.live-app .live-chat{position:static}.live-app .home-tools{margin-bottom:8px}.live-app .app-body:before{height:355px}.live-app .home-discovery{padding-top:24px}.live-app .main[data-page=profile]{max-width:760px}}
+@media(max-width:1023px){.live-app .live-room-layout{gap:36px}.live-app .live-chat{position:static}.live-app .home-tools{margin-bottom:8px}.live-app .app-body:before{height:355px}.live-app .home-discovery>.shared-discovery{padding-top:24px}.live-app .main[data-page=profile]{max-width:760px}}
 @media(max-width:600px){
  .live-app .main{padding:24px 20px calc(112px + var(--app-safe-bottom))}
  .live-app .main[data-page=today]{padding-top:max(16px,env(safe-area-inset-top))}
  .live-app .app-body:before{height:345px;border-radius:0 0 50% 50% / 0 0 7% 7%}
  .live-app .home-tools{gap:10px}.home-search{padding-inline:13px;min-height:50px;border-radius:17px}.home-search input{font-size:15px}
  .home-calendar-button{padding:12px;min-height:50px;border-radius:17px}.home-calendar-button span{display:none}
- .live-app .home-mascot-copy{padding-bottom:14px}.live-app .home-discovery{padding-top:18px}
+ .live-app .home-mascot-copy{padding-bottom:14px}.live-app .home-discovery>.shared-discovery{padding-top:18px}
  .live-app .gathering-calendar{padding:0}.live-app .calendar-week button{min-height:56px}
  .live-app .live-empty{padding:24px 0}.live-app .live-empty-art{width:135px}
  .live-app .live-profile{padding-top:0}.live-app .live-profile>.friend-avatar{width:150px;height:165px}

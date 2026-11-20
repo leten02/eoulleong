@@ -1,5 +1,8 @@
 .live-app .main[data-page=today]{background:var(--card);min-height:100dvh;padding-top:24px}.live-app .app-body:has(.main[data-page=today]){background:var(--card)}
-.home-overview{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;align-items:start}.home-discovery{min-width:0}
+.home-overview{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:auto 1fr;grid-template-areas:'hero list' 'ideas list';column-gap:40px;align-items:start}.home-discovery{display:contents}
+.home-overview .home-mascot-hero{grid-area:hero}.home-overview .shared-discovery{grid-area:list;min-width:0}
+/* On wide screens the order ideas fill the space under Podongi and stay in view while the list scrolls. */
+.home-overview .shared-ideas{grid-area:ideas;min-width:0;position:sticky;top:24px;width:min(100%,460px);justify-self:center}.home-overview .shared-ideas .order-template-grid{gap:14px}.home-overview .shared-ideas .order-template-grid{grid-template-columns:minmax(0,1fr)}
 .home-mascot-hero{position:sticky;top:24px;min-width:0;border-radius:0;overflow:visible;background:transparent}
 .home-mascot-stage{height:290px;background:transparent;position:relative;overflow:visible;isolation:isolate;border-radius:0}
 
@@ -13,11 +16,14 @@
 .live-app .home-mascot-hero h1{font:700 38px/1.25 var(--font-display);color:var(--text-strong);letter-spacing:-.6px;margin:12px auto 10px;word-break:keep-all;text-wrap:balance;max-width:15ch}
 .home-mascot-copy>p{font-size:16px;line-height:1.7;color:var(--text-support);word-break:keep-all}.home-mascot-copy>.home-next-title{font-size:19px;line-height:1.5;font-weight:700;color:var(--text-strong);margin-top:12px;overflow-wrap:anywhere}.home-mascot-copy>.home-next-date{font-size:15px;margin-top:6px}
 .home-hero-actions{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:24px}.home-hero-actions>.btn{min-width:210px;justify-content:center;gap:12px;border-radius:99px}.home-create-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 12px;font-size:15px;font-weight:600;color:var(--color-community-ink);white-space:normal}
-@media(min-width:1600px){.home-overview{gap:56px}.home-mascot-stage{height:320px}}
-@media(max-width:1199px) and (min-width:1024px){.home-overview{grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:24px}.home-mascot-stage{height:260px}.live-app .home-mascot-hero h1{font-size:34px}.home-mascot-copy{padding-inline:12px}}
-@media(max-width:1023px){.home-overview{grid-template-columns:1fr;gap:10px}.home-mascot-hero{position:relative;top:auto}.home-mascot-stage{height:260px}.home-mascot-copy{padding-bottom:24px}.home-discovery{width:100%}}
+@media(min-width:1600px){.home-overview{column-gap:56px}.home-mascot-stage{height:320px}}
+@media(max-width:1199px) and (min-width:1024px){.home-overview{grid-template-columns:minmax(0,.8fr) minmax(0,1fr);column-gap:24px}.home-mascot-stage{height:260px}.live-app .home-mascot-hero h1{font-size:34px}.home-mascot-copy{padding-inline:12px}}
+@media(max-width:1023px){.home-overview{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:'hero' 'list' 'ideas';gap:10px}.home-overview .shared-ideas{position:static;width:auto;justify-self:stretch}.home-overview .shared-ideas .order-template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-mascot-hero{position:relative;top:auto}.home-mascot-stage{height:260px}.home-mascot-copy{padding-bottom:24px}.home-discovery{width:100%}}
 @media(max-width:600px){.live-app .main[data-page=today]{padding-top:max(12px,env(safe-area-inset-top))}.home-mascot-hero{margin-inline:-20px;border-radius:0}.home-mascot-stage{border-radius:0;height:225px}.home-mascot-speech{font-size:25px;top:52px;padding:11px 20px}.home-mascot-art{width:165px;bottom:-10px}.is-resting .home-mascot-art{width:255px;bottom:-48px}.is-resting .home-mascot-speech{top:54px}.home-mascot-copy{padding:12px 24px 18px}.live-app .home-mascot-hero h1{font-size:34px;margin-top:10px}.home-hero-actions{margin-top:20px;gap:4px}.home-hero-actions>.btn{min-width:210px}}
 @media(max-width:360px){.home-mascot-hero{margin-inline:-20px}.home-mascot-stage{height:210px}.is-resting .home-mascot-art{width:235px;bottom:-44px}.home-mascot-copy{padding-inline:20px}.live-app .home-mascot-hero h1{font-size:31px}.home-mascot-copy>p{font-size:15px}.home-hero-eyebrow{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.home-mascot-art>.friend-avatar{animation:none}}
 .home-mascot-hero:not(.is-resting) .home-mascot-art{bottom:3px}
 @media(max-width:600px){.home-mascot-hero:not(.is-resting) .home-mascot-art{width:155px}.home-mascot-hero:not(.is-resting) .home-mascot-speech{top:45px;font-size:24px;padding:9px 20px}}
+@media(max-width:640px){.home-overview .shared-ideas .order-template-grid{grid-template-columns:minmax(0,1fr)}}
+.home-overview .shared-ideas .shared-ideas-heading{flex-direction:column;align-items:flex-start;gap:6px}
+@media(max-width:1279px) and (min-width:1024px){.home-overview .shared-order-grid{grid-template-columns:minmax(0,1fr)}}

@@ -16,6 +16,21 @@ jobs:
     name: Test and build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: postgres
+      BOARD_TEST_DB: postgres://postgres:postgres@127.0.0.1:5432/eoulleong_orders_test_board
+      GREETING_TEST_DB: postgres://postgres:postgres@127.0.0.1:5432/eoulleong_orders_test_greeting
+      RIDE_TEST_DB: postgres://postgres:postgres@127.0.0.1:5432/eoulleong_orders_test_ride
+      ORDER_TEST_DB: postgres://postgres:postgres@127.0.0.1:5432/eoulleong_orders_test_order
+      COORDINATION_TEST_DB: postgres://postgres:postgres@127.0.0.1:5432/eoulleong_orders_test_coordination
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: pnpm/action-setup@v6.1.1
@@ -24,7 +39,17 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test
+      - name: Prepare empty test databases
+        run: |
+          psql -h 127.0.0.1 -U postgres -c "CREATE ROLE anon NOLOGIN" -c "CREATE ROLE authenticated NOLOGIN"
+          for name in board greeting ride order coordination; do
+            psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE eoulleong_orders_test_$name"
+          done
+      - name: Unit and database tests (none skipped)
+        run: |
+          set -o pipefail
+          pnpm test 2>&1 | tee test.log
+          grep -Eq '^(ℹ|#) skipped 0$' test.log
       - run: pnpm build:vercel
       - name: Check pull request conventions
         if: github.event_name == 'pull_request'

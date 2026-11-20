@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {Route as RouteIcon} from 'lucide-react';
 import {loadSdk} from './kakao-maps-sdk';
+import {CarArt,HouseArt} from '../ui/Illustrations';
 import {kakaoPlaceLink,type PublicPlace} from './places';
 import type {RouteStop} from './RideRouteMap';
 
@@ -49,9 +50,30 @@ export default function RideTripMap({mapsKey,meetingPoint,place,route,stops,endL
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[mapsKey,place?.lat,place?.lng,route,endLabel,stops.length]);
  return <div className="trip-map">
-  {mapsKey&&place&&!failed?<div ref={ref} className="trip-map-canvas" aria-label={`${meetingPoint}에서 ${endLabel}까지 지도`}/>:<div className="trip-map-canvas is-empty" aria-hidden="true"/>}
-  {failed&&<p className="trip-map-failed" role="status">지도를 불러오지 못했어요. 카카오맵에서 확인해 주세요.</p>}
+  {mapsKey&&place&&!failed?<div ref={ref} className="trip-map-canvas" aria-label={`${meetingPoint}에서 ${endLabel}까지 지도`}/>:route?<RouteSketch route={route} stops={stops} label={`${meetingPoint}에서 ${endLabel}까지 경로`}/>:<div className="trip-map-canvas is-empty" aria-hidden="true"/>}
+  {failed&&!route&&<p className="trip-map-failed" role="status">지도를 불러오지 못했어요. 카카오맵에서 확인해 주세요.</p>}
   {!route&&onSetHome?<button type="button" className="trip-map-action is-primary" onClick={onSetHome}>집 저장하고 길 보기</button>
   :route&&<button type="button" className="trip-map-action" onClick={()=>fitRef.current()}><RouteIcon size={16}/>전체 경로보기</button>}
+ </div>;
+}
+
+// When the Kakao map cannot load (unregistered address, outage), draw the real route coordinates as a simple sketch
+// so the way home is still visible: grape line, car at the start, numbered stops, house at the end.
+function RouteSketch({route,stops,label}:{route:TripRoute;stops:RouteStop[];label:string}){
+ const points=[...route.path,...stops.map(s=>[s.lat,s.lng] as [number,number])];
+ const lats=points.map(p=>p[0]),lngs=points.map(p=>p[1]);
+ const pad=.18,minLat=Math.min(...lats),maxLat=Math.max(...lats),minLng=Math.min(...lngs),maxLng=Math.max(...lngs);
+ const spanLat=Math.max(maxLat-minLat,.002),spanLng=Math.max(maxLng-minLng,.002);
+ const x=(lng:number)=>(pad+(1-2*pad)*(lng-minLng)/spanLng)*100,y=(lat:number)=>(pad+(1-2*pad)*(maxLat-lat)/spanLat)*100;
+ const line=route.path.map(([lat,lng])=>`${x(lng).toFixed(2)},${y(lat).toFixed(2)}`).join(' ');
+ const at=(lat:number,lng:number)=>({left:`${x(lng)}%`,top:`${y(lat)}%`});
+ return <div className="trip-map-canvas route-sketch" role="img" aria-label={label}>
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+   <polyline points={line} fill="none" stroke="#fff" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
+   <polyline points={line} fill="none" stroke="#7b3694" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={route.estimated?'10 10':undefined} vectorEffect="non-scaling-stroke"/>
+  </svg>
+  <span className="sketch-pin" style={at(route.from.lat,route.from.lng)}><CarArt size={34}/></span>
+  {stops.map((s,i)=><span key={i} className="sketch-pin sketch-via" style={at(s.lat,s.lng)}>{i+1}</span>)}
+  <span className="sketch-pin" style={at(route.to.lat,route.to.lng)}><HouseArt size={38}/></span>
  </div>;
 }

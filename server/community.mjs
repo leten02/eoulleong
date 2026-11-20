@@ -1,4 +1,4 @@
-import {draftWithPodongi,answerAsPodongi} from './podongi-ai.mjs';
+import {draftWithPodongi,answerAsPodongi,draftOrderWithPodongi} from './podongi-ai.mjs';
 import {coordinate} from './coordination-ai.mjs';
 import {unseal} from './kakao.mjs';
 import {readOperations,publicReadOperations,validateOperation,InputError} from './community-validation.mjs';
@@ -31,6 +31,10 @@ export function createCommunityHandler(env=process.env,dispatch=dispatchDatabase
   }else if(op==='greeting.draft'){
    await dispatch(env,subject,isAdmin,test,op,{});
    result=await draftWithPodongi(env,data.turns);
+  }else if(op==='order.draft'){
+   // Same login check and hourly limit as the meeting-proposal chat.
+   await dispatch(env,subject,isAdmin,test,'greeting.draft',{});
+   result=await draftOrderWithPodongi(env,data.kind,data.turns,new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',dateStyle:'short'}).format(new Date())+' '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',weekday:'long'}).format(new Date()));
   }else if(op==='greeting.ask'){
    const {postId,clientId}=data;
    const ticket=await dispatch(env,subject,isAdmin,test,'greeting.prepare',data);

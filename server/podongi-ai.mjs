@@ -78,3 +78,30 @@ export async function answerAsPodongi(env, activity, question) {
   const reply = clean(result?.reply, 400);
   return reply || "포동이 연결이 잠시 어려워요. " + fallback;
 }
+
+// Group-order proposal by chat: Podongi asks for one missing thing at a time and only fills what the person said.
+const orderFields = ["title", "item", "supplier", "unit", "unitPrice", "minimum", "maximum", "date", "start", "end", "deadline", "place", "description"];
+export function cleanOrderDraft(raw = {}) {
+  const draft = {};
+  const text = (key, max) => { const v = clean(raw[key], max); if (v) draft[key] = v; };
+  const int = (key, min, max) => { const v = Number(raw[key]); if (Number.isInteger(v) && v >= min && v <= max) draft[key] = v; };
+  const match = (key, pattern) => { if (typeof raw[key] === "string" && pattern.test(raw[key])) draft[key] = raw[key]; };
+  text("title", 80); text("item", 160); text("supplier", 80); text("unit", 12); text("place", 160); text("description", 400);
+  int("unitPrice", 0, 1000000); int("minimum", 2, 29); int("maximum", 2, 29);
+  if (draft.minimum && draft.maximum && draft.maximum < draft.minimum) delete draft.maximum;
+  match("date", /^\d{4}-\d{2}-\d{2}$/); match("start", /^([01]\d|2[0-3]):[0-5]\d$/); match("end", /^([01]\d|2[0-3]):[0-5]\d$/);
+  match("deadline", /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/);
+  return draft;
+}
+export async function draftOrderWithPodongi(env, kind, turns, today) {
+  const what = kind === "visit" ? "찾아오는 서비스(여러 명이 모이면 한곳에서 함께 받는 서비스)" : "반쪽 주문(혼자 먹기엔 많은 메뉴를 나눠 주문)";
+  const result = await complete(
+    env,
+    `함께 주문 제안(${what})을 대화로 정리해. 오늘은 ${today}(한국 시간)야. 사용자가 말한 것만 채우고, 말하지 않은 가격·날짜·장소·가게·인원은 절대 만들지 마. 비어 있는 중요한 항목(받을 것, 1단위 가격, 최소·최대 인원, 이용 날짜와 시간, 신청 마감, 만날 공개 장소, 가게 이름)을 한 번에 하나씩 짧게 물어봐. '내일', '토요일 저녁 7시' 같은 말은 오늘 기준으로 날짜와 24시간 시각으로 바꿔. 앱 결제는 없고 제공자와 직접 거래한다는 점은 필요할 때만 말해. JSON만 반환해. 형식: {"reply":"짧은 응답","draft":{"title":"제안 이름","item":"1단위에 받는 것","supplier":"가게·서비스 이름","unit":"인분|건 등","unitPrice":정수원,"minimum":정수,"maximum":정수,"date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM","deadline":"YYYY-MM-DDTHH:MM","place":"공개 장소","description":"추가 안내"}} 모르는 항목은 빼.`,
+    turns,
+  );
+  if (!result)
+    return { reply: "포동이 연결이 잠시 어려워요. 직접 입력으로 이어서 채워 주세요.", draft: {}, mode: "manual" };
+  return { reply: clean(result.reply, 300) || "어떤 걸 함께 주문하고 싶어요?", draft: cleanOrderDraft(result.draft || {}), mode: "ai" };
+}
+export const orderDraftFields = orderFields;

@@ -73,7 +73,7 @@ export default function CommunityReturns({room,user,mapsKey,busy,onVerify,onEdit
  </section>;
 }
 
-function Timeline({route,startTime,meetingPoint,stops,destination,driver,eta,onEditDrop}:{route:TripRoute|null;startTime:string;meetingPoint:string;stops:RouteStop[];destination:RouteStop|null;driver:boolean;eta:(leg:number)=>number|null;onEditDrop:()=>void}){
+export function Timeline({route,startTime,meetingPoint,stops,destination,driver,eta,onEditDrop}:{route:TripRoute|null;startTime:string;meetingPoint:string;stops:RouteStop[];destination:RouteStop|null;driver:boolean;eta:(leg:number)=>number|null;onEditDrop:()=>void}){
  const at=(leg:number)=>{const t=eta(leg);return t?`약 ${clock(t)}`:''};
  return <ol className="trip-timeline" aria-label="귀가 일정">
   <li className="is-ride"><span className="trip-dot is-start" aria-hidden="true">●</span><b>출발</b><span><strong>{startTime||'시간 미정'}</strong><small>{meetingPoint}</small></span></li>

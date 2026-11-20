@@ -11,7 +11,7 @@ export default function CommunityReturns({room,user,mapsKey,busy,onVerify,onEdit
  const plan=room.me.plan;
  const neighbors=room.neighbors.filter(peer=>!room.proposals.some(proposal=>proposal.peer.id===peer.id));
  return <section className="live-returns"><div className="section-title"><h2>같이 돌아가는 길</h2><button className="text-link" onClick={onEdit}>귀가 방향 수정</button></div>
- {plan.mode==='self'||!plan.area?<MeetingMap mapsKey={mapsKey} name={room.event.meetingPoint} place={room.event.meetingLocation} label="함께 출발할 장소"/>:<RideRouteSection mapsKey={mapsKey} room={room} user={user} onEditDrop={onEditDrop}/>}{plan.mode==='self'?<div className="live-return-self"><p>이번에는 따로 돌아가요.</p><button className="btn outlined" onClick={onEdit}>귀가 방향 등록하기</button></div>:<>
+ <RideRouteSection mapsKey={mapsKey} room={room} user={user} onEditDrop={onEditDrop}/>{plan.mode==='self'?<div className="live-return-self"><p>이번에는 따로 돌아가요.</p><button className="btn outlined" onClick={onEdit}>귀가 방향 등록하기</button></div>:<>
  <div className="live-return-route"><Car size={20}/><strong>{plan.area}</strong><span>{plan.time} 출발</span></div>
  {user.verification!=='verified'&&<div className="live-verification"><strong>{user.verification==='pending'?'운영자가 확인하고 있어요.':user.verification==='rejected'?'확인 내용을 보완해 주세요.':'함께 귀가 전, 운영자 확인이 필요해요.'}</strong><p>{user.verification==='pending'?'확인이 끝나면 같은 방향의 이웃에게 제안할 수 있어요.':'모임 참여와 대화는 계속할 수 있어요.'}</p>{user.verificationNote&&<p>{user.verificationNote}</p>}{user.verification!=='pending'&&<button className="btn outlined" onClick={onVerify}>{user.verification==='rejected'?'확인 내용 보완':'운영자 확인 요청'}</button>}</div>}
  {room.proposals.map(proposal=><article className={`live-proposal ${proposal.status}`} key={proposal.id}>
@@ -43,9 +43,9 @@ function RideRouteSection({mapsKey,room,user,onEditDrop}:{mapsKey:string;room:Co
  const plan=room.me.plan,place=room.event.meetingLocation,mine=user.dropPoint;
  const office=rideAreaOffices[plan.area];
  const destination:RouteStop|null=mine?{lat:mine.lat,lng:mine.lng,label:'내 도착 · '+mine.name}:office?{...office,label:plan.area}:null;
- if(plan.mode==='passenger')return <>
-  <RideRouteMap mapsKey={mapsKey} meetingPoint={room.event.meetingPoint} place={place} area={plan.area} to={mine?{lat:mine.lat,lng:mine.lng,label:'내릴 곳 · '+mine.name}:null} note={mine?'저장한 내릴 곳 기준 · 다른 동승자의 위치는 보이지 않아요':undefined}/>
-  <DropPrompt saved={!!mine} onEdit={onEditDrop} text={mine?'운전자에게는 지도 핀으로만 보이고, 도착하면 사라져요.':'내릴 곳을 저장하면 운전자가 그곳까지 바로 안내받아요.'}/>
+ if(plan.mode!=='driver')return <>
+  <RideRouteMap mapsKey={mapsKey} meetingPoint={room.event.meetingPoint} place={place} area={mine?undefined:plan.area||undefined} to={mine?{lat:mine.lat,lng:mine.lng,label:'집 · '+mine.name}:null} note={mine?'저장한 내릴 곳 기준 · 다른 동승자의 위치는 보이지 않아요':undefined}/>
+  <DropPrompt saved={!!mine} onEdit={onEditDrop} text={mine?(plan.mode==='passenger'?'운전자에게는 지도 핀으로만 보이고, 도착하면 사라져요.':'저장한 집(내릴 곳)까지의 길이에요.'):'집(내릴 곳)을 저장하면 모임 장소에서 집까지 경로가 보여요.'}/>
  </>;
  const riders=room.proposals.filter(p=>p.status==='accepted'&&p.peerDrop&&!p.arrivedAt);
  const stops=place?dropOrder(place,riders.map(p=>({lat:p.peerDrop!.lat,lng:p.peerDrop!.lng,label:p.peer.name+' 님 내릴 곳'}))):[];

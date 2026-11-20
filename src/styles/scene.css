@@ -451,3 +451,8 @@
 .order-chat .guided-actions{display:grid;gap:10px}
 .order-chat-form{background:#f3f5f4}.order-chat-back{margin:4px 0 8px}
 .modal.guided-modal .order-chat-form .profile-form{padding-bottom:16px}
+/* 함께 귀가 has no illustration band: the map itself is the top of the page. */
+.live-app .app-body:has(.main[data-page=ride]):before{display:none}
+.live-app .main[data-page=ride] .ride-landing-others,.live-app .main[data-page=ride] .ride-map-entry{margin-top:24px}
+.live-app .main[data-page=ride]>.page-character-scene{display:none}
+@media(max-width:1023px){.live-app .main[data-page=ride]{padding-top:0}}

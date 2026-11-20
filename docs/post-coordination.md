@@ -13,11 +13,11 @@
 
 ## AI 연결
 
-[BizRouter Chat Completions 공식 문서](https://bizrouter.ai/docs/chat-completions)의 `https://api.bizrouter.ai/v1/chat/completions`를 서버에서 호출한다. 요청 인증은 `BIZROUTER_API_KEY`, 모델 설정은 `BIZROUTER_MODEL`(기본 `bizrouter/route`)이다. 기존 `.env.local`에 추가하며 DB·카카오 설정을 덮어쓰지 않는다. 키에 `VITE_` 접두사를 사용하지 않는다. 배포 시 Vercel의 서버 환경변수로 별도 등록한다.
+서버에서 Chat Completions 형식으로 호출한다(`server/ai-provider.mjs`). `OPENAI_API_KEY`가 있으면 `https://api.openai.com/v1/chat/completions`를 `OPENAI_MODEL`(기본 `gpt-5-mini`)로 호출한다. 추론 모델이 숨은 추론에 토큰을 쓰므로 `max_completion_tokens`를 2000 이상으로 준다. OpenAI 키가 없으면 [BizRouter](https://bizrouter.ai/docs/chat-completions)를 `BIZROUTER_API_KEY`·`BIZROUTER_MODEL`(기본 `bizrouter/route`)로 호출한다. 포동이 약속 초안도 같은 설정을 쓴다. 키에 `VITE_` 접두사를 사용하지 않는다. 로컬은 `.env.local`, 배포는 Vercel production 서버 환경변수로 등록한다.
 
 AI 요청에는 시간별 응답 수·최소/최대 인원·소요 시간만 보낸다. 이름·직장·계정 ID·글과 댓글 원문은 보내지 않는다. 반환된 인덱스가 후보 범위를 벗어나거나 더 적은 인원을 고르면 채택하지 않는다. 예약·가격·참가자를 모델 출력으로 만들지 않는다.
 
-현재 실제 BizRouter 키를 받기 전이므로 실호출은 미검증이다. 키 없음·시간 초과·인증/잔액/모델 오류·잘못된 출력에서는 인원 수와 이른 날짜 순으로 정리하고 화면에 규칙 기반 정리임을 표시한다. 최소 인원이 안 모이면 AI를 호출하지 않는다. Vercel AI Gateway는 사용하지 않으며 Vercel 카드 등록도 필요하지 않다.
+키 없음·시간 초과·인증/잔액/모델 오류·잘못된 출력에서는 인원 수와 이른 날짜 순으로 정리하고 화면에 규칙 기반 정리임을 표시한다. 최소 인원이 안 모이면 AI를 호출하지 않는다. Vercel AI Gateway는 사용하지 않으며 Vercel 카드 등록도 필요하지 않다.
 
 키를 설정한 후 소량의 합성 집계로 호출 확인:
 

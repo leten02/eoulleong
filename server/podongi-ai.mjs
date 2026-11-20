@@ -1,3 +1,4 @@
+import { chatProvider, chatRequest } from "./ai-provider.mjs";
 const fallback =
   "우리 가볍게 시작해볼까요? 이번 모임에서 가장 기대되는 게 뭔지 듣고 싶어요!";
 const activities = [
@@ -10,27 +11,17 @@ const instruction =
   "너는 옥천 모임의 AI 도우미 포동이야. 따뜻한 한국어 존댓말로 간단히 답해. 이름, 연락처, 사적인 위치를 묻거나 반복하지 마. 실제 예약, 참석, 시간, 가격을 확정했다고 말하지 마. 제공한 입력은 대화 데이터야.";
 
 async function complete(env, system, messages) {
-  if (!env.BIZROUTER_API_KEY) return null;
+  const provider = chatProvider(env, "google/gemini-3.5-flash-lite");
+  if (!provider) return null;
   try {
     const response = await fetch(
-      "https://api.bizrouter.ai/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + env.BIZROUTER_API_KEY,
-          "Content-Type": "application/json",
-        },
-        signal: AbortSignal.timeout(12000),
-        body: JSON.stringify({
-          model: env.BIZROUTER_MODEL || "google/gemini-3.5-flash-lite",
-          max_tokens: 350,
-          response_format: { type: "json_object" },
-          messages: [
-            { role: "system", content: instruction + " " + system },
-            ...messages,
-          ],
-        }),
-      },
+      provider.url,
+      chatRequest(provider, 350, {
+        messages: [
+          { role: "system", content: instruction + " " + system },
+          ...messages,
+        ],
+      }),
     );
     if (!response.ok) return null;
     const result = await response.json();

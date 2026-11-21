@@ -33,6 +33,7 @@ createServer(async(req,res)=>{try{
  if(url.pathname==='/api/community')return await handler(req,res);
  if(url.pathname==='/api/kakao-config')return json(res,{loginEnabled:true,mapsKey:process.env.PREVIEW_MAPS_KEY||'',pushKey:process.env.VAPID_PUBLIC_KEY||'',previewIdentity:true});
  if(url.pathname==='/api/route')return await routeHandler(req,res);
+ if(url.pathname==='/api/image'){const id=url.searchParams.get('id');const r=/^[0-9a-f-]{36}$/i.test(id||'')?(await pool.query('SELECT mime,bytes FROM eoulleong.post_images WHERE id=$1',[id])).rows[0]:null;if(!r){res.statusCode=404;return res.end()}res.setHeader('Content-Type',r.mime);return res.end(r.bytes)}
  if(url.pathname==='/api/session'){const cookie=(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('eoulleong_session='));const session=unseal(cookie?.slice(18)||'',secret);return json(res,{user:session?{id:session.id}:null});}
  if(url.pathname==='/api/kakao-login'||url.pathname==='/__test/login'){
   const actor=['guest','host','other','admin'].includes(url.searchParams.get('actor'))?url.searchParams.get('actor'):'guest';

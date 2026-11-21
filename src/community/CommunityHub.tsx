@@ -1,5 +1,5 @@
 import CommunityBoard from "./CommunityBoard";
-import type { CommunityUser, CoordinationAccess } from "../api/community-types";
+import type { CommunityEvent, CommunityUser, CoordinationAccess } from "../api/community-types";
 import "./community-hub.css";
 
 type Props = {
@@ -10,6 +10,7 @@ type Props = {
   onPost: (id: string | null) => void;
   onLogin: () => void;
   onProposal: () => void;
+  meetings?: CommunityEvent[];
 };
 
 export default function CommunityHub({
@@ -20,6 +21,7 @@ export default function CommunityHub({
   onPost,
   onLogin,
   onProposal,
+  meetings,
 }: Props) {
   return (
     <div className="community-hub is-feed">
@@ -31,6 +33,7 @@ export default function CommunityHub({
         onLogin={onLogin}
         onProposal={onProposal}
         onOpen={onPost}
+        meetings={meetings}
       />
     </div>
   );

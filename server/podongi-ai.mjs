@@ -91,13 +91,18 @@ export function cleanOrderDraft(raw = {}) {
   if (draft.minimum && draft.maximum && draft.maximum < draft.minimum) delete draft.maximum;
   match("date", /^\d{4}-\d{2}-\d{2}$/); match("start", /^([01]\d|2[0-3]):[0-5]\d$/); match("end", /^([01]\d|2[0-3]):[0-5]\d$/);
   match("deadline", /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/);
+  // Several menus with their own prices (2–8); one menu stays as item + unitPrice.
+  if (Array.isArray(raw.options)) {
+    const options = raw.options.slice(0, 8).map((o) => ({ name: clean(o?.name, 30), price: Number(o?.price) })).filter((o) => o.name && Number.isInteger(o.price) && o.price >= 0 && o.price <= 1000000);
+    if (options.length >= 2 && new Set(options.map((o) => o.name)).size === options.length) draft.options = options;
+  }
   return draft;
 }
 export async function draftOrderWithPodongi(env, kind, turns, today) {
   const what = kind === "visit" ? "찾아오는 서비스(여러 명이 모이면 한곳에서 함께 받는 서비스)" : "반쪽 주문(혼자 먹기엔 많은 메뉴를 나눠 주문)";
   const result = await complete(
     env,
-    `함께 주문 제안(${what})을 대화로 정리해. 오늘은 ${today}(한국 시간)야. 사용자가 말한 것만 채우고, 말하지 않은 가격·날짜·장소·가게·인원은 절대 만들지 마. 비어 있는 중요한 항목(받을 것, 1단위 가격, 최소·최대 인원, 이용 날짜와 시간, 신청 마감, 만날 공개 장소, 가게 이름)을 한 번에 하나씩 짧게 물어봐. '내일', '토요일 저녁 7시' 같은 말은 오늘 기준으로 날짜와 24시간 시각으로 바꿔. 앱 결제는 없고 제공자와 직접 거래한다는 점은 필요할 때만 말해. JSON만 반환해. 형식: {"reply":"짧은 응답","draft":{"title":"제안 이름","item":"1단위에 받는 것","supplier":"가게·서비스 이름","unit":"인분|건 등","unitPrice":정수원,"minimum":정수,"maximum":정수,"date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM","deadline":"YYYY-MM-DDTHH:MM","place":"공개 장소","description":"추가 안내"}} 모르는 항목은 빼.`,
+    `함께 주문 제안(${what})을 대화로 정리해. 오늘은 ${today}(한국 시간)야. 사용자가 말한 것만 채우고, 말하지 않은 가격·날짜·장소·가게·인원은 절대 만들지 마. 비어 있는 중요한 항목(받을 것, 1단위 가격, 최소·최대 인원, 이용 날짜와 시간, 신청 마감, 만날 공개 장소, 가게 이름)을 한 번에 하나씩 짧게 물어봐. 메뉴가 여러 개라고 하면(예: 김치찌개 7천원, 제육 8천원) options에 메뉴별 이름과 가격을 넣고, 메뉴가 하나면 options는 빼. '내일', '토요일 저녁 7시' 같은 말은 오늘 기준으로 날짜와 24시간 시각으로 바꿔. 앱 결제는 없고 제공자와 직접 거래한다는 점은 필요할 때만 말해. JSON만 반환해. 형식: {"reply":"짧은 응답","draft":{"title":"제안 이름","item":"1단위에 받는 것","supplier":"가게·서비스 이름","unit":"인분|건 등","unitPrice":정수원,"options":[{"name":"메뉴 이름","price":정수원}],"minimum":정수,"maximum":정수,"date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM","deadline":"YYYY-MM-DDTHH:MM","place":"공개 장소","description":"추가 안내"}} 모르는 항목은 빼.`,
     turns,
   );
   if (!result)

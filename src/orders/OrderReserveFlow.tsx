@@ -9,7 +9,7 @@ import {
 import SavedIdentity from "../characters/SavedIdentity";
 import DisabledHint from "../ui/DisabledHint";
 import { CharacterPrompt, SheetSteps } from "../ui/GuidedSheet";
-import { money } from "./shared-orders";
+import { money, hasMenu, itemsTotal, itemsText } from "./shared-orders";
 export default function OrderReserveFlow({
   event,
   user,
@@ -23,6 +23,7 @@ export default function OrderReserveFlow({
     quantity: number,
     persona: ParticipationPersona,
     note: string,
+    items: number[],
   ) => Promise<boolean>;
 }) {
   const o = event.order!,
@@ -54,6 +55,15 @@ export default function OrderReserveFlow({
     [agreed, setAgreed] = useState(false),
     [note, setNote] = useState(o.myNote || ""),
     [step, setStep] = useState(1);
+  // With menus, quantity is the sum of the per-menu counts.
+  const menu = hasMenu(o);
+  const [items, setItems] = useState<number[]>(() =>
+    menu ? o.options!.map((_, i) => o.myItems?.[i] || 0) : [],
+  );
+  const picked = menu ? items.reduce((a, b) => a + b, 0) : quantity;
+  const total = menu ? itemsTotal(o, items) : quantity * o.unitPrice;
+  const bump = (i: number, d: number) =>
+    setItems((list) => list.map((n, j) => (j === i ? Math.max(0, n + d) : n)));
   const body = useRef<HTMLDivElement>(null),
     prompt = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -78,11 +88,11 @@ export default function OrderReserveFlow({
       busy ||
       !agreed ||
       !persona.name.trim() ||
-      quantity < 1 ||
-      quantity > maximum
+      picked < 1 ||
+      picked > maximum
     )
       return;
-    if (await onSubmit(quantity, persona, note.trim()))
+    if (await onSubmit(picked, persona, note.trim(), menu ? items : []))
       try {
         sessionStorage.removeItem(key);
       } catch {}
@@ -95,7 +105,7 @@ export default function OrderReserveFlow({
           {step === 1 ? "필요한 수량 선택" : "신청 내용 확인"}
         </h3>
         <CharacterPrompt
-          text={step === 1 ? "얼마나 필요해요?" : "이렇게 같이 만나요."}
+          text={step === 1 ? (menu ? "뭐 먹을래요?" : "얼마나 필요해요?") : "이렇게 같이 만나요."}
         />
         {step === 1 ? (
           <section className="guided-card">
@@ -109,7 +119,38 @@ export default function OrderReserveFlow({
                 남은 수량이 없어요. 주문 내용을 다시 확인해 주세요.
               </p>
             )}
-            <div className="guided-quantity">
+            {menu ? (
+              <ul className="menu-picks" aria-label="메뉴 고르기">
+                {o.options!.map((option, i) => (
+                  <li key={option.name}>
+                    <span>
+                      <strong>{option.name}</strong>
+                      <small>{money(option.price)}</small>
+                    </span>
+                    <div className="menu-stepper">
+                      <button
+                        type="button"
+                        aria-label={`${option.name} 줄이기`}
+                        disabled={!items[i] || busy}
+                        onClick={() => bump(i, -1)}
+                      >
+                        <Minus size={16} />
+                      </button>
+                      <output aria-live="polite">{items[i] || 0}</output>
+                      <button
+                        type="button"
+                        aria-label={`${option.name} 늘리기`}
+                        disabled={picked >= maximum || busy}
+                        onClick={() => bump(i, 1)}
+                      >
+                        <Plus size={16} />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="guided-quantity">
               <button
                 type="button"
                 aria-label="수량 줄이기"
@@ -131,9 +172,10 @@ export default function OrderReserveFlow({
                 <Plus size={20} />
               </button>
             </div>
+            )}
             <div className="guided-total">
-              <span>예상 금액</span>
-              <strong>{money(quantity * o.unitPrice)}</strong>
+              <span>{menu ? `${picked}${o.unit} · 예상 금액` : "예상 금액"}</span>
+              <strong>{money(total)}</strong>
             </div>
           </section>
         ) : (
@@ -142,10 +184,9 @@ export default function OrderReserveFlow({
               <p>{event.title}</p>
               <div className="guided-total">
                 <strong>
-                  {quantity}
-                  {o.unit}
+                  {itemsText(o, items) || `${picked}${o.unit}`}
                 </strong>
-                <strong>{money(quantity * o.unitPrice)}</strong>
+                <strong>{money(total)}</strong>
               </div>
             </section>
             <label className="order-note">
@@ -177,7 +218,7 @@ export default function OrderReserveFlow({
           </>
         )}
         <p className="order-payment-note">
-          지금은 수량만 신청해요. 앱에서 결제하지 않아요.
+          앱에서 결제하지 않아요. 제공자와 직접 정산해요.
         </p>
       </div>
       <footer className="guided-actions">
@@ -194,8 +235,8 @@ export default function OrderReserveFlow({
           className="btn primary full"
           disabled={
             busy ||
-            quantity < 1 ||
-            quantity > maximum ||
+            picked < 1 ||
+            picked > maximum ||
             (step === 2 && (!agreed || !persona.name.trim()))
           }
         >

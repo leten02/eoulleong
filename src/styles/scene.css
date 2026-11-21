@@ -600,3 +600,4 @@
 .order-schedule-fields>label:first-child{grid-column:1/-1}
 .order-schedule-fields>i{font-style:normal;color:#6b7480}
 .order-schedule-fields input{font-variant-numeric:tabular-nums}
+.mobile-dock-tabs>.dock-tab{flex:1 1 0;min-width:0}

@@ -189,14 +189,17 @@ export default function CommunityApp({config}:{config:KakaoConfig}){
  <div className="mobile-dock-area">
   <nav className="mobile-dock" aria-label="모바일 주 메뉴">
    <div className="mobile-dock-tabs">
-    {menu.map(({id,mobile,icon:Icon})=>{
-     const active=page===id||page==='map'&&id==='today'||page==='room'&&id==='evening';
+    {menu.filter(({id})=>id!=='evening').map(({id,mobile,icon:Icon})=>{
+     const active=page===id||page==='map'&&id==='today';
      return <button type="button" key={id} aria-current={active?'page':undefined} className={`dock-tab dock-${id}${active?' active':''}`} onClick={()=>go(id)}>
-      {id==='evening'&&me?.lastPersona?<span className="dock-face" aria-hidden="true"><FriendAvatar tone={me.lastPersona.avatar} accessory={me.lastPersona.accessory}/></span>:<Icon size={23} aria-hidden="true"/>}<span>{mobile}</span>
+      <Icon size={23} aria-hidden="true"/><span>{mobile}</span>
      </button>;
     })}
    </div>
-
+   {/* 내 어울렁 lives behind my own character, the round button at the end of the dock. */}
+   <button type="button" aria-label="내 어울렁" aria-current={page==='evening'||page==='room'?'page':undefined} className={`dock-profile${page==='evening'||page==='room'?' active':''}`} onClick={()=>go('evening')}>
+    <FriendAvatar tone={roomData?.me.persona.avatar||me?.lastPersona?.avatar} accessory={roomData?.me.persona.accessory||me?.lastPersona?.accessory}/>
+   </button>
   </nav>
  </div>
  {modal==='recap'&&me&&recapEvent&&<PostEditor key={recapEvent.id} user={me} category="story" initial={null} recap={recapEvent} onClose={()=>setModal(null)} onSaved={id=>{

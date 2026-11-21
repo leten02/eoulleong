@@ -19,6 +19,7 @@ import {
   errorText,
   when,
   fullDate,
+  PostMedia,
   PolicyInfo,
   PostActions,
   Manage,
@@ -191,6 +192,7 @@ export default function BoardThreadView({
               </span>
               {post!.title && <h2>{post!.title}</h2>}
               <p className="board-body">{post!.body}</p>
+              <PostMedia post={post!} />
               {post!.policy && (
                 <>
                   <PolicyInfo policy={post!.policy} />

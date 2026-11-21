@@ -85,5 +85,20 @@ test('shared order transactions on an isolated PostgreSQL database',{skip:!url},
   await request('qa:q:curious','question.delete',{questionId:qid});
   assert.equal((await request(null,'question.list',{gatheringId:gid})).questions.length,0);
  });
+ await t.test('posts can carry a photo and a review link to a meeting I joined that has started',async()=>{
+  const png=Buffer.alloc(300,7).toString('base64');
+  const {id:imageId}=await request('qa:r:writer','image.upload',{mime:'image/png',data:png,width:1,height:1});
+  const day=new Date(Date.now()-3600000);
+  const ev={clientId:crypto.randomUUID(),persona:persona('후기러'),plan:{mode:'self'},event:{title:'지난 산책',description:'',activity:'동네 한 바퀴',startsAt:new Date(Date.now()+3600000).toISOString(),endsAt:new Date(Date.now()+7200000).toISOString(),meetingPoint:'옥천역',capacity:4,cost:'무료',rideTimes:['23:00']}};
+  const {id:gid}=await request('qa:r:writer','event.create',ev);
+  const post=p=>request('qa:r:writer','board.create',{clientId:crypto.randomUUID(),category:'story',title:'',body:'즐거웠어요',persona:persona('후기러'),...p});
+  await assert.rejects(()=>post({recapOf:gid}),/참여한 모임만/);
+  await pool.query("UPDATE eoulleong.gatherings SET starts_at=now()-interval '2 hours',ends_at=now()-interval '1 hour' WHERE id=$1",[gid]);
+  await assert.rejects(()=>request('qa:r:other','board.create',{clientId:crypto.randomUUID(),category:'story',title:'',body:'남의 사진',persona:persona('남'),imageId}),/사진을 다시/);
+  const {id:pid}=await post({imageId,recapOf:gid});
+  const feed=await request(null,'board.feed',{});
+  const item=(feed.items||feed.posts||[]).find(p=>p.id===pid);
+  assert.equal(item.recap.title,'지난 산책');assert.equal(item.image.url,'/api/image?id='+imageId);
+ });
  }finally{await pool.end()}
 });

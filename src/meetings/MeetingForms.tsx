@@ -1,11 +1,12 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import DisabledHint from '../ui/DisabledHint';
-import {ArrowRight} from 'lucide-react';
+import {ArrowRight,Clock,MapPin,Wallet} from 'lucide-react';
+import {CharacterPrompt} from '../ui/GuidedSheet';
 import SavedIdentity from '../characters/SavedIdentity';
 import SelectField from '../ui/SelectField';
 import {emptyPersona,parseParticipationDraft,participationDraftKey,type ParticipationPersona} from '../characters/persona';
 import type {CommunityEvent,CommunityUser,ReturnPlan} from '../api/community-types';
-import {dateText,type Gathering} from './planning';
+import {dateText,gatheringImage,type Gathering} from './planning';
 
 const returnAreas=['대전 동구','대전 중구','대전 서구','대전 유성구','대전 대덕구','옥천읍'];
 
@@ -24,12 +25,21 @@ export function LiveParticipation({event,user,onSubmit,busy}:{event:Gathering;us
   if(busy||!persona.name.trim()||!await onSubmit(persona))return;
   try{sessionStorage.removeItem(key)}catch{}
  }
- return <form className="profile-form live-join-form" onSubmit={submit}>
- <p className="live-join-meeting"><strong>{event.title}</strong><span>{dateText(event.date)} · {event.start} · {event.meetingPoint}</span></p>
-  <SavedIdentity value={persona} onChange={setPersona} previous={user.lastPersona||undefined} nameLabel="모임에서 쓸 별명"/>
-  {event.cost&&<p>{event.cost}</p>}
-  <DisabledHint reason={!busy&&!persona.name.trim()&&'모임에서 쓸 별명을 적어 주세요.'}/>
-  <button type="submit" disabled={busy||!persona.name.trim()} className="btn primary full">{busy?'참여 중…':'참여하고 대기실로'}<ArrowRight size={17}/></button>
+ // Same guided sheet as the details: Podongi asks, white cards, one button at the bottom.
+ return <form className="guided-flow live-join-flow" onSubmit={submit}>
+  <div className="guided-body">
+   <CharacterPrompt text={user.lastPersona?.name?'이대로 갈까요?':'어떤 나로 갈까요?'}/>
+   <section className="guided-card join-meeting">
+    <img src={gatheringImage(event)} alt=""/>
+    <div><strong>{event.title}</strong><span><Clock size={14}/>{dateText(event.date)} {event.start}</span><span><MapPin size={14}/>{event.meetingPoint}</span></div>
+   </section>
+   <section className="guided-card join-identity"><SavedIdentity value={persona} onChange={setPersona} previous={user.lastPersona||undefined} nameLabel="모임에서 쓸 별명"/></section>
+   {event.cost&&<p className="join-cost"><Wallet size={16}/>{event.cost}</p>}
+  </div>
+  <footer className="guided-actions">
+   <DisabledHint reason={!busy&&!persona.name.trim()&&'모임에서 쓸 별명을 적어 주세요.'}/>
+   <button type="submit" disabled={busy||!persona.name.trim()} className="btn primary full">{busy?'참여 중…':'참여하고 대기실로'}<ArrowRight size={17}/></button>
+  </footer>
  </form>;
 }
 export function EditReturnPlan({event,initial,busy,onSave,knownGender=''}:{event:CommunityEvent;initial:ReturnPlan;busy:boolean;onSave:(p:ReturnPlan)=>Promise<boolean>;knownGender?:string}){

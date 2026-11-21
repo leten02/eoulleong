@@ -685,3 +685,22 @@
 .modal :is(.q-form,.a-form):focus-within{border-color:#7b3694;box-shadow:0 0 0 3px #7b36941a}
 .place-book+.program-detail-note,.program-detail .place-book+p{margin-top:14px}
 @media(min-width:1024px){.discover-kinds{gap:4px;justify-content:space-between}.discover-kinds button{width:60px}.kind-face{width:54px;height:54px}}
+
+/* ---- Meeting details, guided-sheet style ---- */
+.meeting-detail .guided-card{margin:14px 0}
+.meeting-hero{padding:0;overflow:hidden}
+.meeting-hero>img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#f6f1ea}
+.meeting-hero-copy{padding:18px 20px 20px}
+.meeting-kind{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--primary)}
+.meeting-kind b{padding:2px 8px;border-radius:999px;background:#fdecea;color:#c4553f;font-size:12px}
+.meeting-hero h3{margin:6px 0 6px}
+.meeting-hero-copy>p{margin:0 0 4px}
+.meeting-chips{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.meeting-chips li{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;background:#f6f4f8;font-size:14px;color:#33393f;max-width:100%}
+.meeting-chips li svg{flex:none;color:var(--primary)}
+.meeting-detail .detail-faces,.meeting-detail .detail-questions{margin-top:0}
+.meeting-place .meeting-map{margin:0}
+.meeting-detail .detail-similar{margin:8px 2px 4px}
+.meeting-detail .detail-own{background:#fff}
+.meeting-detail .meeting-map-heading a{color:var(--primary-strong)}
+.meeting-hero>img{max-height:220px}

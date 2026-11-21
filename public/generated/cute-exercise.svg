@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" width="1536" height="1024">
+  <!-- 같이 운동하기: 포동이 친구들이 배드민턴을 쳐요. 다른 cute-* 그림과 같은 평면 그림체. -->
+  <rect width="1536" height="1024" fill="#fbf1e4"/>
+  <circle cx="1270" cy="200" r="92" fill="#f6b48a" opacity=".85"/>
+  <path d="M0 850 C 300 790 560 820 800 838 C 1060 856 1300 800 1536 820 L1536 1024 L0 1024 Z" fill="#a9c49a"/>
+  <path d="M0 900 C 360 860 700 900 1000 912 C 1240 920 1400 890 1536 900 L1536 1024 L0 1024 Z" fill="#94b585"/>
+  <!-- net -->
+  <rect x="756" y="560" width="12" height="300" rx="6" fill="#b98a5e"/>
+  <rect x="756" y="560" width="12" height="16" rx="6" fill="#8f6643"/>
+  <path d="M762 580 L762 700" stroke="#fff" stroke-width="0"/>
+  <g stroke="#ffffff" stroke-width="5" opacity=".9">
+    <path d="M700 590 L824 590"/><path d="M700 620 L824 620"/><path d="M700 650 L824 650"/><path d="M700 680 L824 680"/>
+    <path d="M712 584 L712 690"/><path d="M736 584 L736 690"/><path d="M788 584 L788 690"/><path d="M812 584 L812 690"/>
+  </g>
+  <rect x="696" y="580" width="132" height="12" rx="6" fill="#f4e3cd"/>
+  <!-- shuttlecock -->
+  <g transform="translate(700 250) rotate(-28)">
+    <path d="M0 0 L-34 -70 L34 -70 Z" fill="#ffffff" stroke="#e7d6c2" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M-12 -70 L-4 0 M12 -70 L4 0" stroke="#e7d6c2" stroke-width="3"/>
+    <circle cx="0" cy="8" r="16" fill="#e99a5b"/>
+  </g>
+  <path d="M520 360 C 580 260 640 236 676 236" fill="none" stroke="#e8c9a6" stroke-width="5" stroke-dasharray="4 18" stroke-linecap="round"/>
+  <!-- purple friend, jumping with racket up -->
+  <g>
+    <ellipse cx="420" cy="860" rx="150" ry="20" fill="#7f9e72" opacity=".35"/>
+    <path d="M318 820 C 300 860 330 880 360 862" fill="#8d3f92"/>
+    <path d="M488 820 C 520 852 500 884 466 868" fill="#8d3f92"/>
+    <path d="M410 430 C 560 430 610 560 600 680 C 590 800 520 850 410 850 C 290 850 230 790 228 680 C 226 560 280 430 410 430 Z" fill="#94449a"/>
+    <path d="M586 560 C 640 520 660 470 650 430" fill="none" stroke="#94449a" stroke-width="46" stroke-linecap="round"/>
+    <path d="M250 620 C 210 650 196 690 214 720" fill="none" stroke="#94449a" stroke-width="44" stroke-linecap="round"/>
+    <!-- racket -->
+    <path d="M652 430 L700 330" stroke="#5b3a2a" stroke-width="12" stroke-linecap="round"/>
+    <ellipse cx="722" cy="282" rx="46" ry="60" transform="rotate(24 722 282)" fill="#fff8ee" stroke="#f0a45c" stroke-width="10"/>
+    <g stroke="#f0c79d" stroke-width="3" transform="rotate(24 722 282)"><path d="M700 236 L700 328"/><path d="M722 224 L722 340"/><path d="M744 236 L744 328"/><path d="M682 262 L762 262"/><path d="M680 290 L764 290"/><path d="M686 316 L758 316"/></g>
+    <path d="M360 590 q14 -14 28 0 M452 590 q14 -14 28 0" stroke="#3f1f3d" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M396 632 q24 22 48 0" stroke="#3f1f3d" stroke-width="7" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- orange friend, ready to hit back -->
+  <g>
+    <ellipse cx="1070" cy="868" rx="120" ry="16" fill="#7f9e72" opacity=".35"/>
+    <path d="M1010 830 C 996 872 1030 888 1054 870" fill="#e88f4d"/>
+    <path d="M1130 830 C 1150 868 1122 890 1100 874" fill="#e88f4d"/>
+    <path d="M1072 560 C 1180 560 1220 650 1214 730 C 1208 820 1150 860 1072 860 C 984 860 938 812 936 730 C 934 650 972 560 1072 560 Z" fill="#f2a065"/>
+    <path d="M946 690 C 900 660 884 616 896 580" fill="none" stroke="#f2a065" stroke-width="38" stroke-linecap="round"/>
+    <path d="M1206 700 C 1240 720 1250 750 1240 778" fill="none" stroke="#f2a065" stroke-width="36" stroke-linecap="round"/>
+    <path d="M896 580 L870 490" stroke="#5b3a2a" stroke-width="11" stroke-linecap="round"/>
+    <ellipse cx="858" cy="444" rx="40" ry="52" transform="rotate(-14 858 444)" fill="#fff8ee" stroke="#94449a" stroke-width="9"/>
+    <g stroke="#d7b6dc" stroke-width="3" transform="rotate(-14 858 444)"><path d="M840 404 L840 484"/><path d="M858 394 L858 494"/><path d="M876 404 L876 484"/><path d="M824 428 L892 428"/><path d="M822 452 L894 452"/><path d="M828 474 L888 474"/></g>
+    <path d="M1036 690 q12 -12 24 0 M1094 690 q12 -12 24 0" stroke="#5a2e1d" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M1060 724 q16 14 32 0" stroke="#5a2e1d" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- small green friend cheering -->
+  <g>
+    <path d="M1330 760 C 1394 760 1420 810 1416 852 C 1412 900 1378 918 1330 918 C 1280 918 1250 896 1248 852 C 1246 808 1268 760 1330 760 Z" fill="#9dbb8d"/>
+    <path d="M1262 820 C 1236 796 1232 770 1240 750" fill="none" stroke="#9dbb8d" stroke-width="22" stroke-linecap="round"/>
+    <path d="M1404 820 C 1430 796 1434 770 1426 750" fill="none" stroke="#9dbb8d" stroke-width="22" stroke-linecap="round"/>
+    <path d="M1304 832 q8 -8 16 0 M1342 832 q8 -8 16 0" stroke="#33502d" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M1318 856 q12 12 24 0" stroke="#33502d" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M1236 730 l10 -22 M1220 744 l-20 -10 M1430 730 l-10 -22 M1446 744 l20 -10" stroke="#f0a45c" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>

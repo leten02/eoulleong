@@ -1,5 +1,5 @@
 const areas=['대전 동구','대전 중구','대전 서구','대전 유성구','대전 대덕구','옥천읍'];
-const activities=['같이 저녁 먹기','보드게임 한 판','동네 한 바퀴','커피와 수다'];
+const activities=['같이 저녁 먹기','보드게임 한 판','동네 한 바퀴','커피와 수다','같이 운동하기'];
 const moods=['','편하게 이야기할래요','조용히 듣고 싶어요','새로운 걸 해볼래요'];
 export class InputError extends Error{}
 const fail=message=>{throw new InputError(message)};

@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-export type KakaoConfig={loginEnabled:boolean;mapsKey:string;previewIdentity?:boolean;identityPending?:boolean;identityUnavailable?:boolean};
+export type KakaoConfig={loginEnabled:boolean;mapsKey:string;pushKey?:string;previewIdentity?:boolean;identityPending?:boolean;identityUnavailable?:boolean};
 export function KakaoAccount({config,user,onBeforeLogin}:{config:KakaoConfig;user:{id:string}|null;onBeforeLogin?:()=>void}){
  const [error,setError]=useState('');
  function retry(){onBeforeLogin?.();const url=new URL(location.href);url.searchParams.set('auth','retry');location.assign(url.pathname+url.search+url.hash)}

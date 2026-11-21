@@ -51,6 +51,10 @@ test("sending a ride proposal counts as the proposer's own confirmation", { skip
     assert.deepEqual(pin, { lat: 36.31, lng: 127.57, kind: "home" });
     assert.ok(!JSON.stringify(await room("qa:ride:driver")).includes("중앙로"));
     assert.equal((await room("qa:ride:passenger")).proposals[0].peerDrop, null);
+    // Without an arrival confirmation the pin still disappears 8 hours after the gathering ends.
+    await db.query("UPDATE eoulleong.gatherings SET ends_at=now()-interval '9 hours', starts_at=now()-interval '11 hours' WHERE id=$1", [gatheringId]);
+    assert.equal((await room("qa:ride:driver")).proposals[0].peerDrop, undefined);
+    await db.query("UPDATE eoulleong.gatherings SET starts_at=now()-interval '2 hours', ends_at=now()-interval '10 minutes' WHERE id=$1", [gatheringId]);
     await call("qa:ride:driver", "ride.depart", { gatheringId, proposalId: sent.id });
     await assert.rejects(call("qa:ride:driver", "ride.arrive", { gatheringId, proposalId: sent.id }), /함께 탄 사람/);
     await assert.rejects(call("qa:ride:passenger", "ride.arrive", { gatheringId, proposalId: sent.id }), /조금 뒤에/);
@@ -67,6 +71,42 @@ test("sending a ride proposal counts as the proposer's own confirmation", { skip
     assert.equal(done.peerDrop, null);
     await call("qa:ride:passenger", "drop.clear", {});
     assert.equal((await call("qa:ride:passenger", "bootstrap", {})).me.dropPoint, null);
+    // Safety: report and block. The blocked neighbour's messages disappear for me and rides between us are refused.
+    await call("qa:ride:driver", "message.send", { gatheringId, body: "곧 출발해요", clientId: crypto.randomUUID() });
+    const driverMember = (await room("qa:ride:passenger")).members.find((m) => m.isHost);
+    await assert.rejects(call("qa:ride:driver", "report.create", { kind: "member", targetId: driverMember.id, reason: "other" }), /신고할 수 없어요/);
+    await call("qa:ride:passenger", "report.create", { kind: "member", targetId: driverMember.id, reason: "unsafe", detail: "과속했어요" });
+    await call("qa:ride:passenger", "report.create", { kind: "member", targetId: driverMember.id, reason: "unsafe", detail: "다시 신고" });
+    const admin = async (op, data) => (await db.query("SELECT eoulleong.request('qa:ride:admin',true,true,$1,$2::jsonb) AS data", [op, JSON.stringify(validateOperation(op, data))])).rows[0].data;
+    await assert.rejects(call("qa:ride:passenger", "admin.reports", {}), /운영자만/);
+    const reports = (await admin("admin.reports", {})).reports;
+    assert.equal(reports.length, 1);
+    assert.equal(reports[0].detail, "다시 신고");
+    assert.equal(reports[0].targetName, "운전친구");
+    assert.equal((await room("qa:ride:passenger")).messages.length, 1);
+    await call("qa:ride:passenger", "block.add", { participationId: driverMember.id });
+    assert.equal((await room("qa:ride:passenger")).messages.length, 0);
+    assert.equal((await room("qa:ride:driver")).messages.length, 1);
+    await assert.rejects(call("qa:ride:passenger", "proposal.create", { gatheringId, peerId: driverMember.id }), /함께 귀가할 수 없어요/);
+    const blocks = (await call("qa:ride:passenger", "block.list", {})).blocks;
+    assert.equal(blocks[0].name, "운전친구");
+    await call("qa:ride:passenger", "block.remove", { userId: blocks[0].userId });
+    assert.equal((await room("qa:ride:passenger")).messages.length, 1);
+    await admin("admin.report.resolve", { reportId: reports[0].id, note: "운전자와 통화로 확인" });
+    assert.equal((await admin("admin.reports", {})).reports.length, 0);
+    // Notifications: the passenger joined and proposed a ride, so the driver (host) has both; accepted rides notify both sides.
+    const inbox = (await call("qa:ride:driver", "notify.list", {})).items;
+    assert.ok(inbox.some((n) => n.kind === "join" && n.title.includes("동승친구")));
+    assert.ok(inbox.some((n) => n.kind === "ride"));
+    assert.ok((await call("qa:ride:passenger", "notify.list", {})).items.some((n) => n.kind === "ride-ok"));
+    const before = (await call("qa:ride:driver", "bootstrap", {})).me.unread;
+    assert.ok(before >= 2);
+    await call("qa:ride:driver", "notify.read", {});
+    assert.equal((await call("qa:ride:driver", "bootstrap", {})).me.unread, 0);
+    await call("qa:ride:passenger", "push.subscribe", { endpoint: "https://push.example.test/abc123456789", p256dh: "B".repeat(87), auth: "a".repeat(22) });
+    await assert.rejects(call("qa:ride:passenger", "push.subscribe", { endpoint: "http://insecure.example/abcdefghijkl", p256dh: "B".repeat(87), auth: "a".repeat(22) }), /알림 주소/);
+    await call("qa:ride:passenger", "push.unsubscribe", { endpoint: "https://push.example.test/abc123456789" });
+    assert.equal((await db.query("SELECT count(*)::int AS n FROM eoulleong.push_subscriptions")).rows[0].n, 0);
   } finally {
     await db.end();
   }

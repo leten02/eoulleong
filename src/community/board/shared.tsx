@@ -1,3 +1,4 @@
+import { gatheringImage } from "../../meetings/planning";
 import { Heart, MessageCircle, MoreHorizontal, Share2 } from "lucide-react";
 import type { BoardPost, YouthPolicy } from "../../api/community-types";
 export const labels = {
@@ -14,16 +15,20 @@ export const emptyPolicy: YouthPolicy = {
 };
 export const errorText = (e: unknown) =>
   e instanceof Error ? e.message : "다시 시도해 주세요.";
-export function when(value: string) {
+// Recent posts read as "방금 · 5분 전 · 3시간 전 · 어제"; older ones show the date (with the year only if it differs).
+export function when(value: string, now = Date.now()) {
+  const t = Date.parse(value), diff = Math.max(0, now - t), minute = 60000;
+  if (diff < minute) return "방금";
+  if (diff < 60 * minute) return `${Math.floor(diff / minute)}분 전`;
+  if (diff < 24 * 60 * minute) return `${Math.floor(diff / (60 * minute))}시간 전`;
+  if (diff < 48 * 60 * minute) return "어제";
+  const sameYear = new Date(t).getFullYear() === new Date(now).getFullYear();
   return new Intl.DateTimeFormat("ko-KR", {
-    year: "numeric",
-    month: "numeric",
+    ...(sameYear ? {} : { year: "numeric" }),
+    month: "long",
     day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
     timeZone: "Asia/Seoul",
-  }).format(new Date(value));
+  }).format(new Date(t));
 }
 function expired(policy: YouthPolicy) {
   return (
@@ -162,13 +167,16 @@ export function Manage({
   canDelete,
   onEdit,
   onDelete,
+  onReport,
 }: {
   canEdit: boolean;
   canDelete: boolean;
   onEdit: () => void;
   onDelete: () => void;
+  onReport?: () => void;
 }) {
-  return canEdit || canDelete ? (
+  const report = !canEdit && onReport;
+  return canEdit || canDelete || report ? (
     <details className="board-manage">
       <summary aria-label="글 관리">
         <MoreHorizontal size={20} />
@@ -176,6 +184,7 @@ export function Manage({
       <div>
         {canEdit && <button onClick={onEdit}>수정</button>}
         {canDelete && <button onClick={onDelete}>삭제</button>}
+        {report && <button onClick={(e) => { (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open"); onReport!(); }}>신고</button>}
       </div>
     </details>
   ) : null;
@@ -206,4 +215,40 @@ export async function copyPost(
   } catch {
     onFallback(link);
   }
+}
+
+// Policy dates always show the full date with the year.
+export function fullDate(value: string) {
+  return new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(value));
+}
+
+// A post's photo and the meeting it reviews, shown under the text.
+export function PostMedia({ post }: { post: BoardPost }) {
+  if (!post.image && !post.recap) return null;
+  return (
+    <div className="post-media">
+      {post.image && (
+        <img
+          className="post-photo"
+          src={post.image.url}
+          alt=""
+          loading="lazy"
+          width={post.image.width || undefined}
+          height={post.image.height || undefined}
+        />
+      )}
+      {post.recap && (
+        <span className="post-recap">
+          <img src={gatheringImage({ activity: post.recap.activity } as Parameters<typeof gatheringImage>[0])} alt="" />
+          <span>
+            <small>함께한 모임 · {post.recap.count}명</small>
+            <strong>{post.recap.title}</strong>
+            <em>
+              {post.recap.date.slice(5).replace("-", "월 ")}일 · {post.recap.place}
+            </em>
+          </span>
+        </span>
+      )}
+    </div>
+  );
 }

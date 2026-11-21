@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Clock, MapPin, Check } from "lucide-react";
 import type { CommunityEvent } from "../api/community-types";
-import { orderState, orderLabels, money, orderTime } from "./shared-orders";
+import { orderState, orderLabels, money, orderTime, hasMenu, priceLabel, itemsTotal, itemsText } from "./shared-orders";
 import { CharacterPrompt, SheetSteps } from "../ui/GuidedSheet";
 type Props = {
   event: CommunityEvent;
@@ -48,10 +48,20 @@ export default function OrderGuidedDetails({
           </span>
           <h3>{event.title}</h3>
           <p>{o.item}</p>
+          {hasMenu(o) && (
+            <ul className="menu-list">
+              {o.options!.map((m) => (
+                <li key={m.name}>
+                  <span>{m.name}</span>
+                  <b>{money(m.price)}</b>
+                </li>
+              ))}
+            </ul>
+          )}
           <dl className="order-facts">
             <div>
-              <dt>1{o.unit}당</dt>
-              <dd>{money(o.unitPrice)}</dd>
+              <dt>{hasMenu(o) ? `메뉴 ${o.options!.length}가지` : `1${o.unit}당`}</dt>
+              <dd>{priceLabel(o)}</dd>
             </div>
             <div>
               <dt>함께 모은 수량</dt>
@@ -67,7 +77,9 @@ export default function OrderGuidedDetails({
           <div className="order-logistics">
             <p>
               <Clock size={17} />
-              {orderTime(o.deadline)} 신청 마감
+              {o.scheduleTbd
+                ? `선착 ${o.maximum}${o.unit} · ${Math.max(0, o.maximum - o.quantity)}${o.unit} 남음 · 날짜는 모이면 정해요`
+                : `${orderTime(o.deadline)} 신청 마감`}
             </p>
             <p>
               <MapPin size={17} />
@@ -109,8 +121,8 @@ export default function OrderGuidedDetails({
         </p>
         {o.mine > 0 && (
           <p className="guided-order-state">
-            내 신청 {o.mine}
-            {o.unit} · 예상 {money(o.mine * o.unitPrice)}
+            내 신청 {itemsText(o, o.myItems) || `${o.mine}${o.unit}`} · 예상{" "}
+            {money(hasMenu(o) ? itemsTotal(o, o.myItems || []) : o.mine * o.unitPrice)}
           </p>
         )}
         {closed && (
@@ -190,7 +202,7 @@ export default function OrderGuidedDetails({
             disabled={busy || !enabled}
             onClick={onReserve}
           >
-            {o.mine ? "신청 수량 바꾸기" : "필요한 수량 고르기"}
+            {hasMenu(o) ? (o.mine ? "메뉴 바꾸기" : "메뉴 고르기") : o.mine ? "신청 수량 바꾸기" : "필요한 수량 고르기"}
             <ArrowRight size={17} />
           </button>
         )}

@@ -41,5 +41,64 @@ test('shared order transactions on an isolated PostgreSQL database',{skip:!url},
  await t.test('test data is hidden from the real-user scope',async()=>{const result=(await pool.query("SELECT eoulleong.request(NULL,false,false,'bootstrap','{}') AS result")).rows[0].result;assert.equal(result.events.some(e=>e.id===id),false)});
  await t.test('expired orders reject both reservations and confirmation',async()=>{await pool.query("UPDATE eoulleong.shared_orders SET confirmed_at=NULL,deadline=now()-interval '1 second' WHERE gathering_id=$1",[id]);await assert.rejects(()=>reserve(winner,1),/기한/);await assert.rejects(()=>request('qa:order:host','order.confirm',{gatheringId:id,supplierAgreed:true}),/기한/)});
  await t.test('cancellation clears reservations',async()=>{await request('qa:order:host','event.cancel',{gatheringId:id});const count=await pool.query('SELECT count(*)::int AS n FROM eoulleong.shared_order_reservations WHERE gathering_id=$1',[id]);assert.equal(count.rows[0].n,0);await assert.rejects(()=>reserve(winner,1),/취소/);});
+ await t.test('host sets the real date of a date-later order; others cannot',async()=>{
+  const day=new Date(Date.now()+9*3600000+60*86400000).toISOString().slice(0,10);
+  const tbd={...data,clientId:crypto.randomUUID(),event:{...data.event,title:'날짜 미정 주문',startsAt:day+'T19:00:00+09:00',endsAt:day+'T20:00:00+09:00',rideTimes:['20:00']},order:{...data.order,scheduleTbd:true,deadline:new Date(Date.now()+59*86400000).toISOString()}};
+  const order=await request('qa:order:host','order.create',tbd);
+  const real=new Date(Date.now()+9*3600000+3*86400000).toISOString().slice(0,10);
+  const when={gatheringId:order.id,startsAt:real+'T18:00:00+09:00',endsAt:real+'T19:00:00+09:00'};
+  await assert.rejects(()=>request('qa:order:alice','order.schedule',when),/제안한 사람만/);
+  await assert.rejects(()=>request('qa:order:host','order.schedule',{...when,startsAt:new Date(Date.now()-3600000).toISOString()}),/다시 확인/);
+  await request('qa:order:host','order.schedule',when);
+  const ev=(await request(null,'bootstrap')).events.find(e=>e.id===order.id);
+  assert.equal(ev.order.scheduleTbd,false);assert.equal(ev.date,real);assert.equal(ev.start,'18:00');
+  assert.ok(Date.parse(ev.order.deadline)<=Date.parse(when.startsAt)-3600000);
+ });
+ await t.test('menu options: per-menu counts must add up, and only members see who picked what',async()=>{
+  const menu={...data,clientId:crypto.randomUUID(),event:{...data.event,title:'메뉴 고르는 주문'},order:{...data.order,options:[{name:'김치찌개',price:7000},{name:'제육볶음',price:8000}]}};
+  const order=await request('qa:order:host','order.create',menu);
+  const pick=(who,quantity,items)=>request(who,'order.reserve',{gatheringId:order.id,quantity,items,persona:persona('이웃'),plan:{mode:'self'}});
+  await assert.rejects(()=>pick('qa:order:menu1',2,[1,0]),/메뉴별/);
+  await assert.rejects(()=>pick('qa:order:menu1',1,[1]),/메뉴별/);
+  await pick('qa:order:menu1',3,[1,2]);
+  const room=await request('qa:order:host','snapshot',{gatheringId:order.id});
+  assert.deepEqual(room.event.order.options.map(o=>o.name),['김치찌개','제육볶음']);
+  assert.deepEqual(room.event.order.notes[0].items,[1,2]);
+  assert.deepEqual((await request('qa:order:menu1','snapshot',{gatheringId:order.id})).event.order.myItems,[1,2]);
+  assert.equal((await request(null,'bootstrap')).events.find(e=>e.id===order.id).order.notes,null);
+ });
+ await t.test('meeting details: participant faces with host first, and a public question thread only the host answers',async()=>{
+  const day=new Date(Date.now()+9*3600000+2*86400000).toISOString().slice(0,10);
+  const ev={clientId:crypto.randomUUID(),persona:persona('주최자'),plan:{mode:'self'},event:{title:'질문 받는 모임',description:'',activity:'같이 운동하기',startsAt:day+'T19:00:00+09:00',endsAt:day+'T20:00:00+09:00',meetingPoint:'테스트 체육관',capacity:4,cost:'무료',rideTimes:['20:30']}};
+  const {id:gid}=await request('qa:q:host','event.create',ev);
+  await request('qa:q:guest','event.join',{gatheringId:gid,persona:persona('손님'),plan:{mode:'self'}});
+  const shown=(await request(null,'bootstrap')).events.find(e=>e.id===gid);
+  assert.deepEqual(shown.faces.map(f=>[f.name,f.isHost]),[['주최자',true],['손님',false]]);
+  const {id:qid}=await request('qa:q:curious','question.ask',{gatheringId:gid,body:'처음인데 라켓 없어도 돼요?',name:'궁금이'});
+  const list=await request(null,'question.list',{gatheringId:gid});
+  assert.equal(list.questions[0].name,'궁금이');assert.equal(list.questions[0].canDelete,false);assert.equal(list.isHost,false);
+  await assert.rejects(()=>request('qa:q:guest','question.answer',{questionId:qid,body:'네'}),/모임지기만/);
+  await request('qa:q:host','question.answer',{questionId:qid,body:'빌려 드려요!'});
+  assert.equal((await request('qa:q:curious','question.list',{gatheringId:gid})).questions[0].answer,'빌려 드려요!');
+  assert.equal((await request(null,'bootstrap')).events.find(e=>e.id===gid).questionCount,1);
+  await assert.rejects(()=>request('qa:q:guest','question.delete',{questionId:qid}),/내 질문만/);
+  await request('qa:q:curious','question.delete',{questionId:qid});
+  assert.equal((await request(null,'question.list',{gatheringId:gid})).questions.length,0);
+ });
+ await t.test('posts can carry a photo and a review link to a meeting I joined that has started',async()=>{
+  const png=Buffer.alloc(300,7).toString('base64');
+  const {id:imageId}=await request('qa:r:writer','image.upload',{mime:'image/png',data:png,width:1,height:1});
+  const day=new Date(Date.now()-3600000);
+  const ev={clientId:crypto.randomUUID(),persona:persona('후기러'),plan:{mode:'self'},event:{title:'지난 산책',description:'',activity:'동네 한 바퀴',startsAt:new Date(Date.now()+3600000).toISOString(),endsAt:new Date(Date.now()+7200000).toISOString(),meetingPoint:'옥천역',capacity:4,cost:'무료',rideTimes:['23:00']}};
+  const {id:gid}=await request('qa:r:writer','event.create',ev);
+  const post=p=>request('qa:r:writer','board.create',{clientId:crypto.randomUUID(),category:'story',title:'',body:'즐거웠어요',persona:persona('후기러'),...p});
+  await assert.rejects(()=>post({recapOf:gid}),/참여한 모임만/);
+  await pool.query("UPDATE eoulleong.gatherings SET starts_at=now()-interval '2 hours',ends_at=now()-interval '1 hour' WHERE id=$1",[gid]);
+  await assert.rejects(()=>request('qa:r:other','board.create',{clientId:crypto.randomUUID(),category:'story',title:'',body:'남의 사진',persona:persona('남'),imageId}),/사진을 다시/);
+  const {id:pid}=await post({imageId,recapOf:gid});
+  const feed=await request(null,'board.feed',{});
+  const item=(feed.items||feed.posts||[]).find(p=>p.id===pid);
+  assert.equal(item.recap.title,'지난 산책');assert.equal(item.image.url,'/api/image?id='+imageId);
+ });
  }finally{await pool.end()}
 });

@@ -1,5 +1,5 @@
 const areas=['대전 동구','대전 중구','대전 서구','대전 유성구','대전 대덕구','옥천읍'];
-const activities=['같이 저녁 먹기','보드게임 한 판','동네 한 바퀴','커피와 수다'];
+const activities=['같이 저녁 먹기','보드게임 한 판','동네 한 바퀴','커피와 수다','같이 운동하기'];
 const moods=['','편하게 이야기할래요','조용히 듣고 싶어요','새로운 걸 해볼래요'];
 export class InputError extends Error{}
 const fail=message=>{throw new InputError(message)};
@@ -8,12 +8,18 @@ const one=(v,choices,label)=>choices.includes(v)?v:fail(`${label}을 골라 주�
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)?v:fail('대상을 다시 선택해 주세요.');
 const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max?v:fail('인원과 빈자리를 확인해 주세요.');
 const boolean=v=>typeof v==='boolean'?v:fail('선택 조건을 확인해 주세요.');
+// Date left for later: a placeholder 60 days out keeps the order open until the maximum fills;
+// screens show '모이면 정해요' instead of these times.
+// Menus a group order offers: 2–8 named choices with their own price (none = one item at unitPrice).
+export function menuOptions(v){if(v===undefined||v===null)return [];if(!Array.isArray(v)||v.length>8)fail('메뉴는 8개까지 정할 수 있어요.');const list=v.map(o=>({name:text(o?.name,1,30,'메뉴 이름'),price:integer(o?.price,0,1000000)}));if(list.length===1)fail('메뉴가 하나면 받을 것과 가격만 적어 주세요.');if(new Set(list.map(o=>o.name)).size!==list.length)fail('메뉴 이름이 겹쳐요.');return list}
+export function menuItems(v){if(v===undefined||v===null)return [];if(!Array.isArray(v)||v.length>8||v.some(n=>!Number.isInteger(n)||n<0||n>5))fail('메뉴별 수량을 다시 골라 주세요.');return v}
+export function tbdSchedule(now=Date.now()){const day=new Date(now+60*86400000).toISOString().slice(0,10);return {startsAt:`${day}T19:00:00+09:00`,endsAt:`${day}T20:00:00+09:00`,rideTimes:['20:00'],deadline:`${new Date(now+59*86400000).toISOString().slice(0,10)}T19:00:00+09:00`}}
 export function persona(v={}){if(!v||typeof v!=='object'||Array.isArray(v))fail('이번 이름과 캐릭터를 확인해 주세요.');return {name:text(v.name,1,12,'이번 이름'),avatar:one(v.avatar,['grape','apricot','sage'],'캐릭터 색'),accessory:one(v.accessory||'wave',['wave','meal','book','walk'],'소품'),nameMode:one(v.nameMode||'nickname',['nickname','name'],'이름 표시 방식'),mood:one(v.mood||'',moods,'오늘의 기분')}}
 export function plan(v={}){if(!v||typeof v!=='object'||Array.isArray(v))fail('귀가 조건을 확인해 주세요.');const mode=one(v.mode,['self','driver','passenger'],'돌아가는 방법');if(mode==='self')return {mode,area:'',time:'',gender:'',sameGender:false,seats:0};const sameGender=boolean(v.sameGender);const gender=one(v.gender||'',['','여성','남성'],'성별');if(sameGender&&!gender)fail('동성 조건에는 성별 선택이 필요해요.');const time=typeof v.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v.time)?v.time:fail('출발 시간을 확인해 주세요.');return {mode,area:one(v.area,areas,'돌아갈 동네'),time,gender,sameGender,seats:mode==='driver'?integer(v.seats,1,3):0}}
 function publicPlace(v){if(v==null)return null;if(!v||typeof v!=='object'||Array.isArray(v)||typeof v.lat!=='number'||!Number.isFinite(v.lat)||Math.abs(v.lat)>90||typeof v.lng!=='number'||!Number.isFinite(v.lng)||Math.abs(v.lng)>180)fail('지도에서 장소를 다시 골라 주세요.');return {id:text(v.id,1,80,'장소 ID'),name:text(v.name,1,160,'장소 이름'),address:text(v.address||'',0,240,'장소 주소'),lat:v.lat,lng:v.lng}}
 function event(v={}){if(!v||typeof v!=='object'||Array.isArray(v))fail('모임 정보를 확인해 주세요.');const start=text(v.startsAt,20,35,'시작 시간'),end=text(v.endsAt,20,35,'종료 시간');const pattern=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?(Z|[+-]\d{2}:\d{2})$/;if(!pattern.test(start)||!pattern.test(end)||!Number.isFinite(Date.parse(start))||!Number.isFinite(Date.parse(end)))fail('모임 날짜와 시간을 확인해 주세요.');if(!Array.isArray(v.rideTimes)||!v.rideTimes.length||v.rideTimes.length>4||v.rideTimes.some(t=>typeof t!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)))fail('귀가 시간을 1~4개 골라 주세요.');return {title:text(v.title,2,80,'모임 이름'),description:text(v.description||'',0,1000,'모임 소개'),activity:one(v.activity,activities,'활동'),startsAt:start,endsAt:end,meetingPoint:text(v.meetingPoint,2,160,'만날 장소'),meetingLocation:publicPlace(v.meetingLocation),capacity:integer(v.capacity,2,30),cost:text(v.cost,1,120,'비용 안내'),rideTimes:[...new Set(v.rideTimes)].sort()}}
-export const publicReadOperations=new Set(['bootstrap','board.feed','board.thread','plan.get']);
-export const readOperations=new Set([...publicReadOperations,'snapshot','admin.queue','greeting.read']);
+export const publicReadOperations=new Set(['bootstrap','board.feed','board.thread','plan.get','question.list']);
+export const readOperations=new Set([...publicReadOperations,'snapshot','admin.queue','greeting.read','block.list','admin.reports','notify.list']);
 function safeUrl(v,required=false){const value=text(v||'',required?1:0,1000,'공식 링크');if(!value)return '';try{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password)throw Error();return u.href}catch{fail('https로 시작하는 공식 링크를 입력해 주세요.')}}
 function postFields(v){const category=one(v.category,['story','wish','policy'],'글 종류');let policy=null;if(category==='policy'){const p=v.policy||{};const deadline=text(p.deadline||'',0,10,'정책 신청 마감');if(deadline&&(!/^\d{4}-\d{2}-\d{2}$/.test(deadline)||!Number.isFinite(Date.parse(deadline))||new Date(deadline).toISOString().slice(0,10)!==deadline))fail('정책 마감일을 확인해 주세요.');policy={...(p.cover==null?{}:{cover:one(p.cover,['youth-center','jobs','rent'],'정책 사진')}),eligibility:text(p.eligibility,1,300,'신청 대상'),sourceUrl:safeUrl(p.sourceUrl,true),applyUrl:safeUrl(p.applyUrl),deadline,contact:text(p.contact||'',0,160,'문의처')};}return {category,title:text(v.title||'',category==='policy'?2:0,100,'제목'),body:text(v.body,1,2000,'글 내용'),policy};}
 function coordinationTime(value){const v=text(value,20,35,'후보 시간');if(!/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d{3})?(Z|[+-]\d{2}:\d{2})$/.test(v)||!Number.isFinite(Date.parse(v))||new Date(v.slice(0,10)).toISOString().slice(0,10)!==v.slice(0,10))fail('후보 날짜와 시간대를 확인해 주세요.');return new Date(v).toISOString()}
@@ -59,7 +65,8 @@ export function validateOperation(op,v={}){
  }
  if(op==='board.feed')return {category:one(v.category||'all',['all','story','wish','policy'],'글 종류'),query:text(v.query||'',0,80,'검색어'),cursor:v.cursor?uuid(v.cursor):null};
  if(op==='board.thread')return {postId:uuid(v.postId),cursor:v.cursor?uuid(v.cursor):null};
- if(op==='board.create')return {...postFields(v),persona:persona(v.persona),clientId:uuid(v.clientId)};
+ if(op==='board.create')return {...postFields(v),persona:persona(v.persona),clientId:uuid(v.clientId),...(v.imageId?{imageId:uuid(v.imageId)}:{}),...(v.recapOf?{recapOf:uuid(v.recapOf)}:{})};
+ if(op==='image.upload'){const data=typeof v.data==='string'&&v.data.length<=960000&&/^[A-Za-z0-9+/]+={0,2}$/.test(v.data)?v.data:fail('사진을 다시 골라 주세요.');return {mime:one(v.mime,['image/jpeg','image/webp','image/png'],'사진 형식'),data,width:integer(v.width,1,4000),height:integer(v.height,1,4000)}}
  if(op==='board.update')return {...postFields(v),postId:uuid(v.postId)};
  if(op==='board.delete')return {postId:uuid(v.postId)};
  if(op==='board.like')return {postId:uuid(v.postId),liked:boolean(v.liked)};
@@ -72,12 +79,25 @@ export function validateOperation(op,v={}){
  if(op==='drop.set'){if(v.consent!==true)fail('내릴 곳을 운전자에게 지도 핀으로 보여주는 데 동의해 주세요.');const p=publicPlace(v.place);if(!p)fail('내릴 곳을 지도에서 골라 주세요.');if(p.lat<33||p.lat>39||p.lng<124||p.lng>132)fail('국내 위치만 저장할 수 있어요.');return {kind:one(v.kind,['public','home'],'내릴 곳 종류'),place:{name:p.name,address:p.address,lat:p.lat,lng:p.lng},consent:true}}
  if(op==='verification.request')return {workplace:text(v.workplace,2,80,'근무처')};
  if(op==='verification.review')return {userId:uuid(v.userId),decision:one(v.decision,['verified','rejected'],'검토 결과'),note:text(v.note,2,300,'확인 방법과 메모')};
- if(op==='order.create'){const e=event(v.event),o=v.order||{};const minimum=integer(o.minimum,2,29),maximum=integer(o.maximum,minimum,29);const deadline=text(o.deadline,20,35,'모집 마감');if(!Number.isFinite(Date.parse(deadline))||Date.parse(deadline)>=Date.parse(e.startsAt))fail('마감은 이용 시작 전으로 정해 주세요.');return {clientId:uuid(v.clientId),event:{...e,capacity:30},persona:persona(v.persona),plan:plan(v.plan),order:{kind:one(o.kind,['split','visit'],'주문 종류'),item:text(o.item,2,160,'받을 것'),unit:text(o.unit,1,12,'수량 단위'),unitPrice:integer(o.unitPrice,0,1000000),minimum,maximum,deadline,supplier:text(o.supplier,2,80,'제공자')}};}
+ if(op==='order.create'){const o=v.order||{};const tbd=o.scheduleTbd===true;const e=event(tbd?{...v.event,...tbdSchedule()}:v.event);const minimum=integer(o.minimum,2,29),maximum=integer(o.maximum,minimum,29);const deadline=tbd?tbdSchedule().deadline:text(o.deadline,20,35,'모집 마감');if(!Number.isFinite(Date.parse(deadline))||Date.parse(deadline)>=Date.parse(e.startsAt))fail('마감은 이용 시작 전으로 정해 주세요.');return {clientId:uuid(v.clientId),event:{...e,capacity:30},persona:persona(v.persona),plan:plan(v.plan),order:{kind:one(o.kind,['split','visit'],'주문 종류'),item:text(o.item,2,160,'받을 것'),unit:text(o.unit,1,12,'수량 단위'),unitPrice:integer(o.unitPrice,0,1000000),minimum,maximum,deadline,supplier:text(o.supplier,2,80,'제공자'),scheduleTbd:tbd,options:menuOptions(o.options)}};}
  if(op==='event.create')return {clientId:uuid(v.clientId),event:event(v.event),persona:persona(v.persona),plan:plan(v.plan)};
+ if(op==='notify.list'||op==='notify.read')return {};
+ if(op==='push.subscribe'){const endpoint=text(v.endpoint,20,600,'알림 주소');if(!/^https:\/\//.test(endpoint))fail('알림 주소를 확인해 주세요.');return {endpoint,p256dh:text(v.p256dh,20,200,'알림 키'),auth:text(v.auth,8,100,'알림 키')}}
+ if(op==='push.unsubscribe')return {endpoint:text(v.endpoint,20,600,'알림 주소')};
+ if(op==='report.create')return {kind:one(v.kind,['member','message','question','post','meeting'],'신고 대상'),targetId:uuid(v.targetId),reason:one(v.reason,['spam','abuse','unsafe','noshow','other'],'신고 이유'),detail:text(v.detail||'',0,300,'자세한 내용')};
+ if(op==='block.add')return {participationId:uuid(v.participationId)};
+ if(op==='block.remove')return {userId:uuid(v.userId)};
+ if(op==='block.list'||op==='admin.reports')return {};
+ if(op==='admin.report.resolve')return {reportId:uuid(v.reportId),note:text(v.note||'',0,300,'처리 메모')};
+ if(op==='question.answer')return {questionId:uuid(v.questionId),body:text(v.body,1,300,'답변')};
+ if(op==='question.delete')return {questionId:uuid(v.questionId)};
  const base={gatheringId:uuid(v.gatheringId)};
- if(op==='order.reserve')return {...base,quantity:integer(v.quantity,1,5),persona:persona(v.persona),plan:plan(v.plan)};
+ if(op==='question.list')return base;
+ if(op==='question.ask')return {...base,body:text(v.body,2,200,'질문'),name:text(v.name||'',0,20,'별명')};
+ if(op==='order.reserve'){const quantity=integer(v.quantity,1,5),items=menuItems(v.items);if(items.length&&items.reduce((a,b)=>a+b,0)!==quantity)fail('메뉴별 수량을 다시 골라 주세요.');return {...base,quantity,items,note:text(v.note||'',0,60,'내 옵션'),persona:persona(v.persona),plan:plan(v.plan)};}
  if(op==='order.withdraw')return base;
  if(op==='order.confirm')return {...base,supplierAgreed:boolean(v.supplierAgreed)};
+ if(op==='order.schedule'){const pattern=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\+09:00$/;const startsAt=text(v.startsAt,25,25,'받는 시간'),endsAt=text(v.endsAt,25,25,'끝나는 시간');if(!pattern.test(startsAt)||!pattern.test(endsAt)||!(Date.parse(endsAt)>Date.parse(startsAt))||Date.parse(endsAt)-Date.parse(startsAt)>12*3600000||Date.parse(startsAt)<Date.now()+3600000)fail('받는 날짜와 시간을 다시 확인해 주세요.');return {...base,startsAt,endsAt}}
  if(op==='reflection.set')return {...base,feeling:v.feeling===null?null:one(v.feeling,['happy','sad'],'그날의 느낌')};
  if(['snapshot','event.cancel','event.leave'].includes(op))return base;
  if(op==='event.join')return {...base,persona:persona(v.persona),plan:plan(v.plan)};

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import DisabledHint from "../../ui/DisabledHint";
-import { ArrowRight, Pencil, Send } from "lucide-react";
+import { ArrowRight, ArrowUp, Pencil } from "lucide-react";
+import { FriendAvatar } from "../../characters/FriendAvatar";
 import Modal from "../../ui/Modal";
-import { CharacterPrompt } from "../../ui/GuidedSheet";
 import { communityApi } from "../../api/community-api";
 import { StartCoordination } from "../coordination/CoordinationForms";
 import { guessActivity } from "../coordination/activities";
@@ -111,25 +111,36 @@ export default function ProposalChat({
       ) : (
         <section className="guided-flow podongi-proposal">
           <div className="guided-body" ref={content}>
-            {!turns.length && !draft && (
-              <>
-                <CharacterPrompt text="어떤 약속을 열어볼까요?" />
-                <p className="greeting-hint">
-                  하고 싶은 활동과 동네를 말해 주세요. 포동이가 제안 초안을
-                  정리해요. 연락처나 집 주소는 쓰지 마세요.
-                </p>
-              </>
-            )}
             <ol className="greeting-log" aria-label="포동이와 나눈 대화">
-              {turns.map((turn, i) => (
-                <li
-                  key={i}
-                  className={turn.role === "user" ? "is-mine" : "is-podongi"}
-                >
-                  <strong>{turn.role === "user" ? "나" : "포동이"}</strong>
-                  <p>{turn.content}</p>
+              <li className="is-podongi has-face">
+                <FriendAvatar tone="grape" />
+                <strong>포동이</strong>
+                <p>어떤 모임을 열어 볼까요? 하고 싶은 것과 동네를 알려 주세요.</p>
+              </li>
+              {turns.map((turn, i) =>
+                turn.role === "user" ? (
+                  <li key={i} className="is-mine">
+                    <p>{turn.content}</p>
+                  </li>
+                ) : (
+                  <li key={i} className="is-podongi has-face">
+                    <FriendAvatar tone="grape" />
+                    <strong>포동이</strong>
+                    <p>{turn.content}</p>
+                  </li>
+                ),
+              )}
+              {busy && !draft && (
+                <li className="is-podongi has-face is-typing">
+                  <FriendAvatar tone="grape" />
+                  <strong>포동이</strong>
+                  <p aria-label="포동이가 답하는 중">
+                    <span />
+                    <span />
+                    <span />
+                  </p>
                 </li>
-              ))}
+              )}
             </ol>
             {draft && (
               <form
@@ -265,20 +276,17 @@ export default function ProposalChat({
                     value={input}
                     maxLength={400}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder="예: 옥천역 근처에서 산책할 사람?"
+                    placeholder="메시지 보내기"
                   />
                   <button
                     type="submit"
-                    className="btn primary"
                     aria-label="보내기"
                     disabled={busy || !input.trim()}
                   >
-                    <Send size={17} />
+                    <ArrowUp size={20} />
                   </button>
                 </form>
-                {busy ? (
-                  <p role="status">포동이가 정리하고 있어요…</p>
-                ) : (
+                {busy ? null : (
                   <button
                     className="text-link"
                     type="button"

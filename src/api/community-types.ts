@@ -1,9 +1,11 @@
-export type SharedOrder={persona?:ParticipationPersona|null;isHost?:boolean;kind:'split'|'visit';item:string;unit:string;unitPrice:number;minimum:number;maximum:number;deadline:string;supplier:string;confirmedAt:string|null;quantity:number;mine:number};
+export type OrderOption={name:string;price:number};
+export type SharedOrder={options?:OrderOption[];myItems?:number[];scheduleTbd?:boolean;myNote?:string;notes?:{name:string;quantity:number;note:string;items?:number[]}[]|null;persona?:ParticipationPersona|null;isHost?:boolean;kind:'split'|'visit';item:string;unit:string;unitPrice:number;minimum:number;maximum:number;deadline:string;supplier:string;confirmedAt:string|null;quantity:number;mine:number};
 import type {Gathering} from '../meetings/planning';
 import type {AvatarTone} from '../characters/characters';
 import type {ParticipationPersona,CharacterAccessory} from '../characters/persona';
-export type CommunityEvent=Gathering&{order?:SharedOrder|null;source:'member';isExample?:boolean;description:string;count:number;hostAlias:string;status:'open'|'cancelled';startsAt:string;endsAt:string};
-export type CommunityUser={id:string;role:'member'|'admin';workplace:string;verification:'none'|'pending'|'verified'|'rejected';verificationNote:string;lastPersona:ParticipationPersona|null;activityInterests:string[];grapes?:number;dropPoint?:DropPoint|null};
+export type MeetingFace={name:string;avatar:string;accessory?:string;isHost:boolean};
+export type CommunityEvent=Gathering&{faces?:MeetingFace[];questionCount?:number;order?:SharedOrder|null;source:'member';isExample?:boolean;description:string;count:number;hostAlias:string;status:'open'|'cancelled';startsAt:string;endsAt:string};
+export type CommunityUser={id:string;role:'member'|'admin';workplace:string;verification:'none'|'pending'|'verified'|'rejected';verificationNote:string;lastPersona:ParticipationPersona|null;activityInterests:string[];grapes?:number;unread?:number;dropPoint?:DropPoint|null;gender?:''|'여성'|'남성'};
 export type ReturnPlan={mode:'self'|'driver'|'passenger';area:string;time:string;gender:string;sameGender:boolean;seats:number};
 export type CommunityMember={id:string;name:string;avatar:AvatarTone;accessory:CharacterAccessory;mood:string;intro:string;interests:string[];isMe:boolean;isHost:boolean;verified:boolean;returnMode:ReturnPlan['mode'];area:string;time:string};
 export type CommunityMessage={id:string;senderId:string;name:string;avatar:AvatarTone;accessory:CharacterAccessory;body:string;createdAt:string;isMine:boolean;canDelete:boolean};
@@ -18,7 +20,7 @@ export type ReviewRequest={id:string;name:string;workplace:string;status:string}
 export type PostCategory='story'|'wish'|'policy';
 export type YouthPolicy={cover?:'youth-center'|'jobs'|'rent';eligibility:string;sourceUrl:string;applyUrl:string;deadline:string;contact:string};
 export type BoardAuthor={name:string;avatar:AvatarTone};
-export type BoardPost={id:string;proposal?:{activity:string;status:'open'|'confirmed'|'cancelled'};category:PostCategory;title:string;body:string;author:BoardAuthor;createdAt:string;updatedAt:string;policy:YouthPolicy|null;canEdit:boolean;canDelete:boolean;likes:number;liked:boolean;commentCount:number};
+export type BoardPost={image?:{url:string;width:number|null;height:number|null}|null;recap?:{id:string;title:string;activity:string;date:string;place:string;count:number}|null;id:string;proposal?:{activity:string;status:'open'|'confirmed'|'cancelled'};category:PostCategory;title:string;body:string;author:BoardAuthor;createdAt:string;updatedAt:string;policy:YouthPolicy|null;canEdit:boolean;canDelete:boolean;likes:number;liked:boolean;commentCount:number};
 export type BoardComment={id:string;body:string;author:BoardAuthor;createdAt:string;updatedAt:string;canEdit:boolean;canDelete:boolean};
 export type BoardFeed={posts:BoardPost[];nextCursor:string|null};
 export type BoardThread={post:BoardPost;comments:BoardComment[];nextCursor:string|null};

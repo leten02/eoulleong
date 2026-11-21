@@ -98,7 +98,7 @@
 .mobile-dock-area{display:none}
 @media(max-width:1023px){
  .mobile-dock{display:flex;align-items:center;gap:8px;margin-inline:auto;width:calc(100% - 32px);max-width:464px}
- .mobile-dock-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1;min-width:0;padding:5px;background:#fff;border-radius:36px;box-shadow:0 5px 24px rgb(29 38 48 / 10%)}
+ .mobile-dock-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1;min-width:0;padding:5px;background:#fff;border-radius:36px;box-shadow:0 5px 24px rgb(29 38 48 / 10%)}
  .dock-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;min-width:0;gap:4px;padding:5px 1px;border-radius:30px;color:#46515e;font-weight:550;line-height:1.3;font-size:13px;white-space:nowrap;transition:background .18s,color .18s}
  .dock-tab>svg{width:23px;height:26px;stroke-width:1.9}
  .dock-profile{display:grid;place-items:center;flex:none;width:60px;height:60px;border-radius:50%;background:#fff;box-shadow:0 5px 24px rgb(29 38 48 / 10%)}

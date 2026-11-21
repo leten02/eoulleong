@@ -1,8 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
-import {ArrowRight,Check,Send} from 'lucide-react';
+import {ArrowRight,ArrowUp,Check} from 'lucide-react';
 import {CharacterPrompt} from '../ui/GuidedSheet';
 import SavedIdentity from '../characters/SavedIdentity';
 import DisabledHint from '../ui/DisabledHint';
+import {FriendAvatar} from '../characters/FriendAvatar';
 import {emptyPersona,type ParticipationPersona} from '../characters/persona';
 import {communityApi} from '../api/community-api';
 import {orderTemplate,type OrderTemplateId} from './shared-orders';
@@ -11,24 +12,22 @@ import type {CommunityUser} from '../api/community-types';
 import '../community/greetings/greetings.css';
 
 type Turn={role:'user'|'assistant';content:string};
-const filledLabels:[keyof OrderDraft,string][]=[['item','받을 것'],['unitPrice','1단위 금액'],['minimum','최소 인원'],['maximum','최대 인원'],['date','이용 날짜'],['start','시간'],['deadline','신청 마감'],['place','만날 장소'],['supplier','가게·서비스']];
-const needed:(keyof OrderDraft)[]=['item','unitPrice','minimum','date','start','deadline','place'];
+const filledLabels:[keyof OrderDraft,string][]=[['item','받을 것'],['options','메뉴'],['unitPrice','가격'],['minimum','최소'],['maximum','최대'],['date','날짜'],['start','시간'],['deadline','마감'],['place','장소'],['supplier','가게']];
+const ready=(d:OrderDraft)=>d.item!==undefined&&(d.unitPrice!==undefined||(d.options?.length||0)>=2)&&d.minimum!==undefined;
 
-// Group-order proposal in three steps: who I am → tell Podongi what to order → review the filled form.
+// Group-order proposal as a messenger chat: Podongi opens, I answer, the filled form comes last.
 export default function OrderProposalChat({kind,user,busy,mapsKey,onSubmit}:{kind:OrderTemplateId;user:CommunityUser;busy:boolean;mapsKey:string;onSubmit:(data:Record<string,unknown>)=>Promise<boolean>}){
- const [step,setStep]=useState<'who'|'chat'|'form'>('who');
  const [persona,setPersona]=useState<ParticipationPersona>(user.lastPersona||emptyPersona());
+ const [step,setStep]=useState<'who'|'chat'|'form'>(user.lastPersona?.name?'chat':'who');
  const [turns,setTurns]=useState<Turn[]>([]),[input,setInput]=useState(''),[draft,setDraft]=useState<OrderDraft>({}),[thinking,setThinking]=useState(false),[error,setError]=useState('');
  const log=useRef<HTMLDivElement>(null);
  useEffect(()=>{const el=log.current;if(el)el.scrollTop=el.scrollHeight},[turns,thinking]);
- const template=orderTemplate(kind);
- const missing=needed.filter(k=>draft[k]===undefined);
-
+ const opening=kind==='split'?'어떤 반쪽 주문을 열까요? 메뉴랑 1인분 가격부터 알려 주세요.':'어떤 서비스를 함께 받을까요? 서비스랑 1건 가격부터 알려 주세요.';
  async function send(){
   const text=input.trim();if(!text||thinking)return;
   const next:Turn[]=[...turns,{role:'user',content:text}];setTurns(next);setInput('');setThinking(true);setError('');
   try{
-   const reply=await communityApi<{reply:string;draft:OrderDraft}>('order.draft',{kind,turns:next.slice(-12)});
+   const reply=await communityApi<{reply:string;draft:OrderDraft}>('order.draft',{kind,turns:[{role:'assistant',content:opening},...next].slice(-12)});
    setDraft(d=>({...d,...reply.draft}));
    setTurns([...next,{role:'assistant',content:reply.reply}]);
   }catch(e){setError(e instanceof Error?e.message:'포동이와 연결하지 못했어요.')}
@@ -44,31 +43,28 @@ export default function OrderProposalChat({kind,user,busy,mapsKey,onSubmit}:{kin
   </div>
   <footer className="guided-actions">
    <DisabledHint reason={!persona.name.trim()&&'대기실에서 쓸 별명을 적어 주세요.'}/>
-   <button className="btn primary full" disabled={!persona.name.trim()} onClick={()=>setStep('chat')}>포동이와 제안 채우기<ArrowRight size={17}/></button>
-   <button type="button" className="text-link" disabled={!persona.name.trim()} onClick={()=>setStep('form')}>직접 입력할게요</button>
+   <button className="btn primary full" disabled={!persona.name.trim()} onClick={()=>setStep('chat')}>다음<ArrowRight size={17}/></button>
   </footer>
  </section>;
 
+ const filled=filledLabels.filter(([key])=>draft[key]!==undefined);
+ const podongi=(content:string,key:string|number,extra?:React.ReactNode)=><li key={key} className="is-podongi has-face"><FriendAvatar tone="grape"/><strong>포동이</strong><p>{content}</p>{extra}</li>;
  return <section className="guided-flow order-chat">
   <div className="guided-body" ref={log}>
-   <CharacterPrompt text={`어떤 ${template.label}을 열까요?`}/>
-   <p className="greeting-hint">{kind==='split'?'메뉴, 1인분 가격, 몇 명이 모이면 좋을지, 언제 어디서 받을지 편하게 말해 주세요.':'어떤 서비스를, 1건에 얼마에, 몇 명이 모이면 좋을지, 언제 어디서 받을지 말해 주세요.'} 연락처나 집 주소는 쓰지 마세요.</p>
-   <ol className="greeting-log" aria-label="포동이와 나눈 대화">
-    {turns.map((turn,i)=><li key={i} className={turn.role==='user'?'is-mine':'is-podongi'}><strong>{turn.role==='user'?'나':'포동이'}</strong><p>{turn.content}</p></li>)}
-    {thinking&&<li className="is-podongi"><strong>포동이</strong><p>정리하고 있어요…</p></li>}
+   <div className="chat-top"><button type="button" className="text-link" onClick={()=>setStep('form')}>직접 입력</button></div>
+   <ol className="greeting-log" aria-label={`포동이와 ${orderTemplate(kind).label} 이야기`}>
+    {podongi(opening,'opening')}
+    {turns.map((turn,i)=>turn.role==='user'?<li key={i} className="is-mine"><p>{turn.content}</p></li>:podongi(turn.content,i,i===turns.length-1&&ready(draft)?<button type="button" className="btn primary chat-action" onClick={()=>setStep('form')}>이대로 확인하기<ArrowRight size={16}/></button>:undefined))}
+    {thinking&&<li className="is-podongi has-face is-typing"><FriendAvatar tone="grape"/><strong>포동이</strong><p aria-label="포동이가 답하는 중"><span/><span/><span/></p></li>}
    </ol>
-   {Object.keys(draft).length>0&&<div className="order-chat-filled" aria-label="채워진 항목">
-    {filledLabels.map(([key,label])=>draft[key]!==undefined&&<span key={key}><Check size={14}/>{label} · {key==='unitPrice'?`${Number(draft.unitPrice).toLocaleString('ko-KR')}원`:key==='deadline'?String(draft.deadline).replace('T',' '):String(draft[key])}</span>)}
-   </div>}
    {error&&<p className="form-error" role="alert">{error}</p>}
   </div>
   <footer className="guided-actions">
+   {filled.length>0&&<div className="chat-chips" aria-label="채운 항목">{filled.map(([key,label])=><span key={key}><Check size={12}/>{label}</span>)}</div>}
    <form className="greeting-composer" onSubmit={e=>{e.preventDefault();void send()}}>
-    <input aria-label="포동이에게 주문 이야기하기" value={input} maxLength={400} onChange={e=>setInput(e.target.value)} placeholder={kind==='split'?'예: 토요일 저녁 7시 치킨 반반, 1인분 9천원':'예: 다음 주 화분 분갈이, 1건 1만2천원'}/>
-    <button type="submit" className="btn primary" aria-label="보내기" disabled={thinking||!input.trim()}><Send size={17}/></button>
+    <input aria-label="포동이에게 보내기" value={input} maxLength={400} onChange={e=>setInput(e.target.value)} placeholder="메시지 보내기"/>
+    <button type="submit" aria-label="보내기" disabled={thinking||!input.trim()}><ArrowUp size={20}/></button>
    </form>
-   <button className="btn primary full" disabled={thinking||!turns.length} onClick={()=>setStep('form')}>{missing.length?`채운 내용 확인하기 · ${missing.length}개 남음`:'채운 내용 확인하기'}<ArrowRight size={17}/></button>
-   <button type="button" className="text-link" onClick={()=>setStep('form')}>직접 입력할게요</button>
   </footer>
  </section>;
 }

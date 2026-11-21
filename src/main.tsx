@@ -13,4 +13,7 @@ if(shared)history.replaceState(null,'','/#community/'+shared[1]);
 const legal=/^\/(privacy|terms)\/?$/.exec(location.pathname);
 if(legal)history.replaceState(null,'','/#'+legal[1]);
 
+// Re-register the push-only worker so subscriptions stay alive across deploys.
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.getRegistration().then(reg=>{if(reg)void navigator.serviceWorker.register('/sw.js')}).catch(()=>undefined);
+
 createRoot(document.getElementById('root')!).render(<IdentityApp>{(key,config)=><CommunityApp key={key} config={config}/>}</IdentityApp>);

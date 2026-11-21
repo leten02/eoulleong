@@ -1,6 +1,7 @@
 import {draftWithPodongi,answerAsPodongi,draftOrderWithPodongi} from './podongi-ai.mjs';
 import {coordinate} from './coordination-ai.mjs';
 import {unseal} from './kakao.mjs';
+import {deliverPending} from './push.mjs';
 import {readOperations,publicReadOperations,validateOperation,InputError} from './community-validation.mjs';
 import {dispatchDatabase} from './community-db.mjs';
 function send(res,status,data){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify(data))}
@@ -44,6 +45,8 @@ export function createCommunityHandler(env=process.env,dispatch=dispatchDatabase
    const ticket=await dispatch(env,subject,isAdmin,test,'greeting.prepare',data);
    result=ticket.run?await dispatch(env,subject,isAdmin,test,'greeting.finish',{postId,clientId,body:await answerAsPodongi(env,ticket.activity,data.body)}):{ok:!ticket.pending};
   }else result=await dispatch(env,subject,isAdmin,test,op,data);
+  // Writes may have created notifications for other people: push them now (never blocks or fails the request).
+  if(req.method==='POST'&&!test&&env.VAPID_PRIVATE_KEY)await Promise.race([deliverPending(env).catch(()=>0),new Promise(r=>setTimeout(r,2500))]);
   if(op==='bootstrap'&&result?.me)result={...result,me:{...result.me,gender:sessionGender}};
   return send(res,200,{data:result});
  }catch(error){

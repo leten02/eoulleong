@@ -19,7 +19,7 @@ export function createHandler(env=process.env,fetcher=fetch){return async functi
   res.setHeader('Set-Cookie',cookie('eoulleong_session','',0));return json(200,{ok:true});
  }
  if(req.method!=='GET')return json(405,{error:'method'});
- if(path==='/api/kakao-config')return json(200,{loginEnabled:ready,mapsKey:env.KAKAO_JAVASCRIPT_KEY||''});
+ if(path==='/api/kakao-config')return json(200,{loginEnabled:ready,mapsKey:env.KAKAO_JAVASCRIPT_KEY||'',pushKey:env.VAPID_PUBLIC_KEY||''});
  if(path==='/api/session'){const user=secret?unseal(cookies.eoulleong_session||'',secret):null;return json(200,{user:user?{id:user.id}:null})}
  if(path==='/api/kakao-login'){
   if(!ready)return json(503,{error:'카카오 앱 연결을 준비하고 있어요.'});

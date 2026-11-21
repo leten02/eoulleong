@@ -747,3 +747,22 @@
 .report-reasons button[aria-checked=true] .report-icon{background:#fff}
 .modal .member-actions>button.is-danger{color:#b5442f;background:#fdf0ed}
 .admin-reports h2 b{font-family:var(--font-body);font-weight:700;vertical-align:middle}
+
+/* ---- Notifications: bell, inbox, push switch ---- */
+.notify-bell{position:relative;display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:19px;background:#fff;color:#33393f}
+.notify-bell b,.sidebar-bell b{position:absolute;top:6px;right:6px;display:grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#e5533d;color:#fff;font-size:11px;font-weight:700;border:2px solid #fff}
+.my-bell{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:20px;z-index:5;box-shadow:0 2px 10px rgb(30 40 50 / 8%)}
+.main[data-page=evening]{position:relative}
+.sidebar-notify{display:flex;align-items:center;gap:12px}
+.sidebar-bell{position:relative;display:grid;place-items:center}.sidebar-bell b{top:-8px;right:-10px}
+.notify-list{list-style:none;margin:0;padding:0;display:grid}
+.notify-list li+li{border-top:1px solid #f1f2f4}
+.notify-list button{display:flex;gap:12px;width:100%;padding:14px 4px;text-align:left;color:#20262e}
+.notify-list li.is-new button{background:linear-gradient(90deg,var(--primary-soft),transparent 70%);border-radius:14px}
+.notify-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#f6f4f8;color:var(--primary)}
+.notify-text{display:grid;gap:2px;min-width:0}.notify-text strong{font-size:15px}.notify-text small{font-size:14px;color:#46515e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.notify-text time{font-size:12px;color:#9aa1aa}
+.notify-empty{display:grid;justify-items:center;gap:10px;padding:28px 8px;text-align:center;color:#6b7480}.notify-empty svg{color:var(--primary)}.notify-empty p{margin:0;line-height:1.6}
+.switch{position:relative;flex:none;width:44px;height:26px;border-radius:999px;background:#d9dce1;transition:background .2s}
+.switch:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / 20%);transition:transform .2s}
+.switch.is-on{background:var(--primary)}.switch.is-on:after{transform:translateX(18px)}
+@media(max-width:600px){.notify-bell{width:50px;height:50px;border-radius:17px}}

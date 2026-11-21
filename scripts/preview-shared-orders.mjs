@@ -31,7 +31,7 @@ const json=(res,data)=>{res.setHeader('Content-Type','application/json');res.set
 createServer(async(req,res)=>{try{
  const url=new URL(req.url,origin);
  if(url.pathname==='/api/community')return await handler(req,res);
- if(url.pathname==='/api/kakao-config')return json(res,{loginEnabled:true,mapsKey:process.env.PREVIEW_MAPS_KEY||'',previewIdentity:true});
+ if(url.pathname==='/api/kakao-config')return json(res,{loginEnabled:true,mapsKey:process.env.PREVIEW_MAPS_KEY||'',pushKey:process.env.VAPID_PUBLIC_KEY||'',previewIdentity:true});
  if(url.pathname==='/api/route')return await routeHandler(req,res);
  if(url.pathname==='/api/session'){const cookie=(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('eoulleong_session='));const session=unseal(cookie?.slice(18)||'',secret);return json(res,{user:session?{id:session.id}:null});}
  if(url.pathname==='/api/kakao-login'||url.pathname==='/__test/login'){

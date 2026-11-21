@@ -94,6 +94,19 @@ test("sending a ride proposal counts as the proposer's own confirmation", { skip
     assert.equal((await room("qa:ride:passenger")).messages.length, 1);
     await admin("admin.report.resolve", { reportId: reports[0].id, note: "운전자와 통화로 확인" });
     assert.equal((await admin("admin.reports", {})).reports.length, 0);
+    // Notifications: the passenger joined and proposed a ride, so the driver (host) has both; accepted rides notify both sides.
+    const inbox = (await call("qa:ride:driver", "notify.list", {})).items;
+    assert.ok(inbox.some((n) => n.kind === "join" && n.title.includes("동승친구")));
+    assert.ok(inbox.some((n) => n.kind === "ride"));
+    assert.ok((await call("qa:ride:passenger", "notify.list", {})).items.some((n) => n.kind === "ride-ok"));
+    const before = (await call("qa:ride:driver", "bootstrap", {})).me.unread;
+    assert.ok(before >= 2);
+    await call("qa:ride:driver", "notify.read", {});
+    assert.equal((await call("qa:ride:driver", "bootstrap", {})).me.unread, 0);
+    await call("qa:ride:passenger", "push.subscribe", { endpoint: "https://push.example.test/abc123456789", p256dh: "B".repeat(87), auth: "a".repeat(22) });
+    await assert.rejects(call("qa:ride:passenger", "push.subscribe", { endpoint: "http://insecure.example/abcdefghijkl", p256dh: "B".repeat(87), auth: "a".repeat(22) }), /알림 주소/);
+    await call("qa:ride:passenger", "push.unsubscribe", { endpoint: "https://push.example.test/abc123456789" });
+    assert.equal((await db.query("SELECT count(*)::int AS n FROM eoulleong.push_subscriptions")).rows[0].n, 0);
   } finally {
     await db.end();
   }

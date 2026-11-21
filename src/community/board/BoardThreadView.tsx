@@ -18,6 +18,7 @@ import {
   labels,
   errorText,
   when,
+  fullDate,
   PolicyInfo,
   PostActions,
   Manage,
@@ -194,7 +195,7 @@ export default function BoardThreadView({
                 <>
                   <PolicyInfo policy={post!.policy} />
                   <p className="board-editor-note">
-                    운영자가 정리한 정책 · 최종 수정 {when(post!.updatedAt)}
+                    운영자가 정리한 정책 · 최종 수정 {fullDate(post!.updatedAt)}
                   </p>
                 </>
               )}

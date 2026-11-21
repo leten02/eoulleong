@@ -620,3 +620,30 @@
 .menu-row input{min-width:0}
 .order-menu-totals{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:10px 14px;border-radius:14px;background:var(--primary-soft);font-size:14px;color:#46515e}
 .order-menu-totals b{color:var(--primary-strong);margin-right:4px}
+
+/* ---- Room: my settings for this meeting as one grouped list ---- */
+.room-info{list-style:none;margin:20px 0 4px;padding:4px 0;border-radius:20px;background:#fff;border:1px solid #eef0f2}
+.room-info li+li{border-top:1px solid #f1f2f4}
+.room-info button{display:flex;align-items:center;gap:8px;width:100%;min-height:54px;padding:0 16px;font-size:15px;color:#20262e;text-align:left}
+.room-info span{flex:1}.room-info em{font-style:normal;color:#6b7480;font-size:14px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.room-info svg{color:#9aa1aa;flex:none}
+.live-room .meeting-map,.live-member-panel .meeting-map{margin-top:16px}
+.live-leave{display:block;margin:20px auto 0;color:#9a4a3c}
+
+/* ---- 내 어울렁: my meetings as compact rows (picture left, details right) ---- */
+.live-event-grid.is-compact{display:grid;grid-template-columns:1fr;gap:0}
+.live-event-grid.is-compact .live-event-card{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:start;padding:16px 0;border:0;border-radius:0;background:none;box-shadow:none}
+.live-event-grid.is-compact .live-event-card+.live-event-card{border-top:1px solid #eef0f2}
+.live-event-grid.is-compact .live-event-picture{width:84px;height:84px;aspect-ratio:auto;border-radius:18px;overflow:hidden}
+.live-event-grid.is-compact .live-event-picture img{width:100%;height:100%;object-fit:cover}
+.live-event-grid.is-compact .live-event-picture span{display:none}
+.live-event-grid.is-compact .live-event-copy{padding:0;display:grid;gap:4px}
+.live-event-grid.is-compact .program-date{margin:0;font-size:13px;font-weight:700;color:var(--primary)}
+.live-event-grid.is-compact h2{margin:0;font-size:17px;line-height:1.35}
+.live-event-grid.is-compact .live-event-copy>p{margin:0;font-size:13px;color:#6b7480}
+.live-event-grid.is-compact .live-event-foot{margin:0;font-size:13px;color:#6b7480}
+.live-event-grid.is-compact .live-event-copy>.btn.primary{justify-self:start;min-height:40px;margin-top:6px;padding:0 16px;font-size:14px}
+.live-event-grid.is-compact .live-event-copy>.btn.primary{background:var(--primary-soft);color:var(--primary-strong);box-shadow:none}
+.live-event-grid.is-compact .live-event-copy>.btn.primary:hover{background:#e8d9f0}
+.meeting-map-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.live-event-grid.is-compact .live-event-copy>.btn.primary{width:auto}

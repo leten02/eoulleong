@@ -31,8 +31,10 @@ export default function RideTripMap({mapsKey,meetingPoint,place,route,stops,endL
  const ref=useRef<HTMLDivElement>(null),fitRef=useRef<()=>void>(()=>{}),[failed,setFailed]=useState(false);
  useEffect(()=>{
   if(!mapsKey||!place||!ref.current)return;let live=true,observer:ResizeObserver|undefined;const drawn:any[]=[];setFailed(false);
+  // A blocked or unauthorised map key never answers: fall back to the drawn route after 8 seconds.
+  const giveUp=setTimeout(()=>{if(live)setFailed(true)},8000);
   loadSdk(mapsKey).then(()=>{
-   if(!live||!ref.current)return;const k=window.kakao.maps;
+   clearTimeout(giveUp);if(!live||!ref.current)return;const k=window.kakao.maps;
    const start=new k.LatLng(place.lat,place.lng);
    const map=new k.Map(ref.current,{center:start,level:5,scrollwheel:false});
    const label=(p:Point,html:string,yAnchor=2.1)=>drawn.push(new k.CustomOverlay({map,position:new k.LatLng(p.lat,p.lng),yAnchor,content:html}));
@@ -46,7 +48,7 @@ export default function RideTripMap({mapsKey,meetingPoint,place,route,stops,endL
    const fit=()=>{map.relayout();if(path.length<2){map.setCenter(start);map.setLevel(5);return}const b=new k.LatLngBounds();path.forEach((p:any)=>b.extend(p));map.setBounds(b,70,40,40,40)};
    fitRef.current=fit;fit();observer=new ResizeObserver(fit);observer.observe(ref.current);
   }).catch(()=>{if(live)setFailed(true)});
-  return()=>{live=false;observer?.disconnect();drawn.forEach(d=>d.setMap(null))};
+  return()=>{live=false;clearTimeout(giveUp);observer?.disconnect();drawn.forEach(d=>d.setMap(null))};
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[mapsKey,place?.lat,place?.lng,route,endLabel,stops.length]);
  return <div className="trip-map">

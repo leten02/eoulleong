@@ -1,5 +1,6 @@
 import {useEffect,useState,type FormEvent} from 'react';
-import {ArrowUp,CalendarCheck,ChevronRight,Trash2} from 'lucide-react';
+import {ArrowUp,CalendarCheck,ChevronRight,Flag,Trash2} from 'lucide-react';
+import {askReport} from '../safety/Safety';
 import {FriendAvatar} from '../characters/FriendAvatar';
 import type {AvatarTone} from '../characters/characters';
 import type {CharacterAccessory} from '../characters/persona';
@@ -38,7 +39,7 @@ export function MeetingQuestions({event,user,onNeedLogin}:{event:CommunityEvent;
   <h3>궁금한 점 {!!list?.length&&<b>{list.length}</b>}</h3>
   {list===null?<p className="detail-muted">불러오는 중…</p>:!list.length?<p className="detail-muted">처음이라 망설여지면 먼저 물어봐요.</p>:
   <ul>{list.map(q=><li key={q.id}>
-   <p className="q-line"><strong>{q.name}</strong>{q.body}{q.canDelete&&<button type="button" className="icon-btn" aria-label="질문 지우기" disabled={busy} onClick={()=>void run('question.delete',{questionId:q.id})}><Trash2 size={15}/></button>}</p>
+   <p className="q-line"><strong>{q.name}</strong>{q.body}{q.canDelete?<button type="button" className="icon-btn" aria-label="질문 지우기" disabled={busy} onClick={()=>void run('question.delete',{questionId:q.id})}><Trash2 size={15}/></button>:user&&<button type="button" className="icon-btn" aria-label="질문 신고" onClick={()=>askReport({kind:'question',targetId:q.id,name:`${q.name}: ${q.body.slice(0,40)}`})}><Flag size={14}/></button>}</p>
    {q.answer?<p className="a-line"><em>주최</em>{q.answer}</p>:isHost?<form className="a-form" onSubmit={e=>{e.preventDefault();const body=(answers[q.id]||'').trim();if(body)void run('question.answer',{questionId:q.id,body})}}><input aria-label="답하기" maxLength={300} placeholder="답하기" value={answers[q.id]||''} onChange={e=>setAnswers(a=>({...a,[q.id]:e.target.value}))}/><button type="submit" aria-label="답 보내기" disabled={busy||!(answers[q.id]||'').trim()}><ArrowUp size={18}/></button></form>:<p className="a-wait">주최자가 곧 답해요</p>}
   </li>)}</ul>}
   {error&&<p className="form-error" role="alert">{error}</p>}

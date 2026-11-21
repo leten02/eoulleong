@@ -71,6 +71,29 @@ test("sending a ride proposal counts as the proposer's own confirmation", { skip
     assert.equal(done.peerDrop, null);
     await call("qa:ride:passenger", "drop.clear", {});
     assert.equal((await call("qa:ride:passenger", "bootstrap", {})).me.dropPoint, null);
+    // Safety: report and block. The blocked neighbour's messages disappear for me and rides between us are refused.
+    await call("qa:ride:driver", "message.send", { gatheringId, body: "곧 출발해요", clientId: crypto.randomUUID() });
+    const driverMember = (await room("qa:ride:passenger")).members.find((m) => m.isHost);
+    await assert.rejects(call("qa:ride:driver", "report.create", { kind: "member", targetId: driverMember.id, reason: "other" }), /신고할 수 없어요/);
+    await call("qa:ride:passenger", "report.create", { kind: "member", targetId: driverMember.id, reason: "unsafe", detail: "과속했어요" });
+    await call("qa:ride:passenger", "report.create", { kind: "member", targetId: driverMember.id, reason: "unsafe", detail: "다시 신고" });
+    const admin = async (op, data) => (await db.query("SELECT eoulleong.request('qa:ride:admin',true,true,$1,$2::jsonb) AS data", [op, JSON.stringify(validateOperation(op, data))])).rows[0].data;
+    await assert.rejects(call("qa:ride:passenger", "admin.reports", {}), /운영자만/);
+    const reports = (await admin("admin.reports", {})).reports;
+    assert.equal(reports.length, 1);
+    assert.equal(reports[0].detail, "다시 신고");
+    assert.equal(reports[0].targetName, "운전친구");
+    assert.equal((await room("qa:ride:passenger")).messages.length, 1);
+    await call("qa:ride:passenger", "block.add", { participationId: driverMember.id });
+    assert.equal((await room("qa:ride:passenger")).messages.length, 0);
+    assert.equal((await room("qa:ride:driver")).messages.length, 1);
+    await assert.rejects(call("qa:ride:passenger", "proposal.create", { gatheringId, peerId: driverMember.id }), /함께 귀가할 수 없어요/);
+    const blocks = (await call("qa:ride:passenger", "block.list", {})).blocks;
+    assert.equal(blocks[0].name, "운전친구");
+    await call("qa:ride:passenger", "block.remove", { userId: blocks[0].userId });
+    assert.equal((await room("qa:ride:passenger")).messages.length, 1);
+    await admin("admin.report.resolve", { reportId: reports[0].id, note: "운전자와 통화로 확인" });
+    assert.equal((await admin("admin.reports", {})).reports.length, 0);
   } finally {
     await db.end();
   }

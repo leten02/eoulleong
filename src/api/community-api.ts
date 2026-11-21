@@ -1,6 +1,6 @@
 export class CommunityError extends Error{constructor(message:string,public status:number){super(message)}}
 export async function communityApi<T>(op:string,data:Record<string,unknown>={},signal?:AbortSignal):Promise<T>{
- const read=['bootstrap','snapshot','admin.queue','board.feed','board.thread','plan.get','greeting.read','question.list'].includes(op);
+ const read=['bootstrap','snapshot','admin.queue','board.feed','board.thread','plan.get','greeting.read','question.list','block.list','admin.reports'].includes(op);
  const params=new URLSearchParams({op,...Object.fromEntries(Object.entries(data).map(([k,v])=>[k,String(v)]))});
  const controller=new AbortController(),abort=()=>controller.abort();
  if(signal?.aborted)controller.abort();else signal?.addEventListener('abort',abort,{once:true});

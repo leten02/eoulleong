@@ -704,3 +704,46 @@
 .meeting-detail .detail-own{background:#fff}
 .meeting-detail .meeting-map-heading a{color:var(--primary-strong)}
 .meeting-hero>img{max-height:220px}
+/* On phones the weather picture's sun landed behind the room title links. */
+@media(max-width:600px){.live-app .app-body:has(.main[data-page=room]):before{background-position:0% bottom}}
+
+/* ---- Safety: report sheet, member actions, blocked list, admin reports ---- */
+.report-target{margin:4px 0 12px;padding:10px 14px;border-radius:14px;background:#fff;font-size:14px;color:#46515e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.report-reasons{display:grid;gap:8px}
+.report-reasons button{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-radius:16px;background:#fff;border:1.5px solid transparent;font-size:16px;color:#20262e;text-align:left}
+.report-reasons button span{font-size:22px}
+.report-reasons button[aria-checked=true]{border-color:var(--primary);background:var(--primary-soft)}
+.report-detail{display:grid;gap:6px;margin-top:14px;font-size:14px;color:#46515e}
+.report-detail textarea{width:100%;padding:12px 14px;border-radius:var(--radius-control);border:1px solid var(--control-line);background:#fff;font:15px/1.5 var(--font-body);resize:vertical}
+.report-note{display:flex;align-items:center;gap:6px;margin:12px 0 0;font-size:13px;color:#6b7480}
+.member-actions{display:grid;justify-items:center;gap:10px;padding-bottom:6px}
+.member-actions>.friend-avatar{width:72px;height:76px;margin-bottom:4px}
+.member-actions>button:not(.btn):not(.text-link){display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;background:#f6f4f8;font-size:16px;color:#20262e}
+.member-actions>button.is-danger{color:#b5442f;background:#fdf0ed}
+.member-actions>p{margin:0;font-size:15px;line-height:1.6;color:#46515e;text-align:center;word-break:keep-all}
+.member-tap{display:grid;justify-items:center;background:none;color:inherit;font:inherit;padding:0;border-radius:18px}
+.member-tap:focus-visible{outline:2px solid var(--primary);outline-offset:4px}
+.live-member-scene>.member-tap{text-align:center}
+.message-report{opacity:.55}.message-report:hover{opacity:1}
+.detail-report{display:block;margin:14px auto 4px;font-size:13px;color:#9aa1aa}
+.meeting-kind-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.meeting-share{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border-radius:999px;background:#f6f4f8;font-size:13px;font-weight:600;color:var(--primary-strong)}
+.blocked-list{list-style:none;margin:0;padding:0;display:grid}
+.blocked-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.blocked-list li+li{border-top:1px solid #eef0f2}
+.blocked-list .btn{min-height:40px;padding:0 14px;font-size:14px}
+.admin-reports{margin-bottom:20px}
+.admin-reports h2 b{margin-left:6px;padding:1px 8px;border-radius:999px;background:#fdecea;color:#c4553f;font-size:13px}
+.report-card{padding:14px 0;border-top:1px solid #eef0f2}
+.report-card header{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.report-card header small{width:100%;font-size:13px;color:#6b7480}
+.report-reason{padding:2px 8px;border-radius:999px;background:#f1f2f4;font-size:12px;font-weight:700}
+.report-reason.reason-unsafe,.report-reason.reason-abuse{background:#fdecea;color:#c4553f}
+.report-card blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid #e0d3e8;background:#faf8fb;font-size:14px;color:#33393f}
+.report-card>p{margin:6px 0;font-size:14px}
+.report-resolve{display:flex;gap:8px;margin-top:8px}
+.report-resolve input{flex:1;min-width:0;min-height:44px;padding:0 12px;border-radius:var(--radius-control);border:1px solid var(--control-line)}
+.report-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f6f4f8;color:var(--primary)}
+.report-reasons button[aria-checked=true] .report-icon{background:#fff}
+.modal .member-actions>button.is-danger{color:#b5442f;background:#fdf0ed}
+.admin-reports h2 b{font-family:var(--font-body);font-weight:700;vertical-align:middle}

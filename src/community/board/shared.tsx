@@ -166,13 +166,16 @@ export function Manage({
   canDelete,
   onEdit,
   onDelete,
+  onReport,
 }: {
   canEdit: boolean;
   canDelete: boolean;
   onEdit: () => void;
   onDelete: () => void;
+  onReport?: () => void;
 }) {
-  return canEdit || canDelete ? (
+  const report = !canEdit && onReport;
+  return canEdit || canDelete || report ? (
     <details className="board-manage">
       <summary aria-label="글 관리">
         <MoreHorizontal size={20} />
@@ -180,6 +183,7 @@ export function Manage({
       <div>
         {canEdit && <button onClick={onEdit}>수정</button>}
         {canDelete && <button onClick={onDelete}>삭제</button>}
+        {report && <button onClick={(e) => { (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open"); onReport!(); }}>신고</button>}
       </div>
     </details>
   ) : null;

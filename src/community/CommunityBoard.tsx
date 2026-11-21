@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, MessageCircle, Plus, X } from "lucide-react";
 import { FriendAvatar } from "../characters/FriendAvatar";
 import { GrapeArt, BasketArt } from "../ui/Illustrations";
+import { askReport } from "../safety/Safety";
 import Modal from "../ui/Modal";
 import { communityApi } from "../api/community-api";
 import type {
@@ -333,6 +334,7 @@ export default function CommunityBoard({
                   canDelete={post.canDelete}
                   onEdit={() => setEditing(post)}
                   onDelete={() => setDeleting(post)}
+                  onReport={user ? () => askReport({ kind: "post", targetId: post.id, name: `${post.author.name}: ${post.body.slice(0, 40)}` }) : undefined}
                 />
               </header>
               <span className={"board-category category-" + post.category}>

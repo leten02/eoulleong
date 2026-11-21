@@ -67,5 +67,23 @@ test('shared order transactions on an isolated PostgreSQL database',{skip:!url},
   assert.deepEqual((await request('qa:order:menu1','snapshot',{gatheringId:order.id})).event.order.myItems,[1,2]);
   assert.equal((await request(null,'bootstrap')).events.find(e=>e.id===order.id).order.notes,null);
  });
+ await t.test('meeting details: participant faces with host first, and a public question thread only the host answers',async()=>{
+  const day=new Date(Date.now()+9*3600000+2*86400000).toISOString().slice(0,10);
+  const ev={clientId:crypto.randomUUID(),persona:persona('주최자'),plan:{mode:'self'},event:{title:'질문 받는 모임',description:'',activity:'같이 운동하기',startsAt:day+'T19:00:00+09:00',endsAt:day+'T20:00:00+09:00',meetingPoint:'테스트 체육관',capacity:4,cost:'무료',rideTimes:['20:30']}};
+  const {id:gid}=await request('qa:q:host','event.create',ev);
+  await request('qa:q:guest','event.join',{gatheringId:gid,persona:persona('손님'),plan:{mode:'self'}});
+  const shown=(await request(null,'bootstrap')).events.find(e=>e.id===gid);
+  assert.deepEqual(shown.faces.map(f=>[f.name,f.isHost]),[['주최자',true],['손님',false]]);
+  const {id:qid}=await request('qa:q:curious','question.ask',{gatheringId:gid,body:'처음인데 라켓 없어도 돼요?',name:'궁금이'});
+  const list=await request(null,'question.list',{gatheringId:gid});
+  assert.equal(list.questions[0].name,'궁금이');assert.equal(list.questions[0].canDelete,false);assert.equal(list.isHost,false);
+  await assert.rejects(()=>request('qa:q:guest','question.answer',{questionId:qid,body:'네'}),/모임지기만/);
+  await request('qa:q:host','question.answer',{questionId:qid,body:'빌려 드려요!'});
+  assert.equal((await request('qa:q:curious','question.list',{gatheringId:gid})).questions[0].answer,'빌려 드려요!');
+  assert.equal((await request(null,'bootstrap')).events.find(e=>e.id===gid).questionCount,1);
+  await assert.rejects(()=>request('qa:q:guest','question.delete',{questionId:qid}),/내 질문만/);
+  await request('qa:q:curious','question.delete',{questionId:qid});
+  assert.equal((await request(null,'question.list',{gatheringId:gid})).questions.length,0);
+ });
  }finally{await pool.end()}
 });

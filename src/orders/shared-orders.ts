@@ -19,3 +19,9 @@ export function orderTemplate(id?:string|null){return orderTemplates.find(t=>t.i
 
 // '선착 N상자 · N자리 남음' for orders that close when the maximum fills.
 export function seatsLeft(order:{maximum:number;quantity:number}){return Math.max(0,order.maximum-order.quantity)}
+
+// Menus: an order with 2+ options is priced per menu; otherwise one item at unitPrice.
+export const hasMenu=(order:SharedOrder)=>(order.options?.length||0)>=2;
+export function itemsTotal(order:SharedOrder,items:number[]){return hasMenu(order)?order.options!.reduce((sum,o,i)=>sum+o.price*(items[i]||0),0):0}
+export function itemsText(order:SharedOrder,items?:number[]){return hasMenu(order)&&items?.length?order.options!.map((o,i)=>items[i]?`${o.name} ${items[i]}`:'').filter(Boolean).join(' · '):''}
+export function priceLabel(order:SharedOrder){if(!hasMenu(order))return money(order.unitPrice);const prices=order.options!.map(o=>o.price);return `${money(Math.min(...prices))}~`}

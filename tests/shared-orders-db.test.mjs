@@ -54,5 +54,18 @@ test('shared order transactions on an isolated PostgreSQL database',{skip:!url},
   assert.equal(ev.order.scheduleTbd,false);assert.equal(ev.date,real);assert.equal(ev.start,'18:00');
   assert.ok(Date.parse(ev.order.deadline)<=Date.parse(when.startsAt)-3600000);
  });
+ await t.test('menu options: per-menu counts must add up, and only members see who picked what',async()=>{
+  const menu={...data,clientId:crypto.randomUUID(),event:{...data.event,title:'메뉴 고르는 주문'},order:{...data.order,options:[{name:'김치찌개',price:7000},{name:'제육볶음',price:8000}]}};
+  const order=await request('qa:order:host','order.create',menu);
+  const pick=(who,quantity,items)=>request(who,'order.reserve',{gatheringId:order.id,quantity,items,persona:persona('이웃'),plan:{mode:'self'}});
+  await assert.rejects(()=>pick('qa:order:menu1',2,[1,0]),/메뉴별/);
+  await assert.rejects(()=>pick('qa:order:menu1',1,[1]),/메뉴별/);
+  await pick('qa:order:menu1',3,[1,2]);
+  const room=await request('qa:order:host','snapshot',{gatheringId:order.id});
+  assert.deepEqual(room.event.order.options.map(o=>o.name),['김치찌개','제육볶음']);
+  assert.deepEqual(room.event.order.notes[0].items,[1,2]);
+  assert.deepEqual((await request('qa:order:menu1','snapshot',{gatheringId:order.id})).event.order.myItems,[1,2]);
+  assert.equal((await request(null,'bootstrap')).events.find(e=>e.id===order.id).order.notes,null);
+ });
  }finally{await pool.end()}
 });

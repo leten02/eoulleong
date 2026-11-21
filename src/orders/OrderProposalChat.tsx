@@ -12,8 +12,8 @@ import type {CommunityUser} from '../api/community-types';
 import '../community/greetings/greetings.css';
 
 type Turn={role:'user'|'assistant';content:string};
-const filledLabels:[keyof OrderDraft,string][]=[['item','받을 것'],['unitPrice','가격'],['minimum','최소'],['maximum','최대'],['date','날짜'],['start','시간'],['deadline','마감'],['place','장소'],['supplier','가게']];
-const ready=(d:OrderDraft)=>d.item!==undefined&&d.unitPrice!==undefined&&d.minimum!==undefined;
+const filledLabels:[keyof OrderDraft,string][]=[['item','받을 것'],['options','메뉴'],['unitPrice','가격'],['minimum','최소'],['maximum','최대'],['date','날짜'],['start','시간'],['deadline','마감'],['place','장소'],['supplier','가게']];
+const ready=(d:OrderDraft)=>d.item!==undefined&&(d.unitPrice!==undefined||(d.options?.length||0)>=2)&&d.minimum!==undefined;
 
 // Group-order proposal as a messenger chat: Podongi opens, I answer, the filled form comes last.
 export default function OrderProposalChat({kind,user,busy,mapsKey,onSubmit}:{kind:OrderTemplateId;user:CommunityUser;busy:boolean;mapsKey:string;onSubmit:(data:Record<string,unknown>)=>Promise<boolean>}){

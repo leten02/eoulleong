@@ -1,5 +1,7 @@
-import {ArrowRight,Car,Clock,MapPin,Users,Wallet} from 'lucide-react';
+import {useState} from 'react';
+import {ArrowRight,Car,Clock,MapPin,Share2,Users,Wallet} from 'lucide-react';
 import {CharacterPrompt} from '../ui/GuidedSheet';
+import {askReport} from '../safety/Safety';
 import MeetingMap from '../map/MeetingMap';
 import {parsePublicPlace} from '../map/places';
 import {gatheringImage,dateText} from './planning';
@@ -10,14 +12,16 @@ const prompts:Record<string,string>={'같이 저녁 먹기':'같이 밥 먹을�
 
 // Meeting details in the guided-sheet style: Podongi asks, white cards group what you need to decide, one button at the bottom.
 export default function MeetingGuidedDetails({event,mapsKey,entry,onJoin,user,onNeedLogin,events,onOpen,onCreate}:{event:CommunityEvent;mapsKey:string;entry:{label:string;disabled:boolean};onJoin:()=>void;user:CommunityUser|null;onNeedLogin:()=>void;events:CommunityEvent[];onOpen:(e:CommunityEvent)=>void;onCreate:()=>void}){
- const left=Math.max(0,event.capacity-event.count);
+ const left=Math.max(0,event.capacity-event.count),[copied,setCopied]=useState(false);
+ // A meeting link opens these details directly (#meet/<id>); phones get the share sheet, computers copy.
+ async function share(){const url=`${location.origin}/#meet/${event.id}`;if(navigator.share&&matchMedia('(pointer: coarse)').matches){try{await navigator.share({title:event.title,text:`${event.title} · 같이 어울렁 해요`,url});return}catch(e){if(e instanceof DOMException&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(url);setCopied(true);setTimeout(()=>setCopied(false),2000)}catch{window.prompt('링크를 복사해 주세요',url)}}
  return <section className="guided-flow meeting-detail">
   <div className="guided-body">
    <CharacterPrompt text={prompts[event.activity]||'같이 어울렁 할래요?'}/>
    <article className="guided-card meeting-hero">
     <img src={gatheringImage(event)} alt={event.activity+' 그림'}/>
     <div className="meeting-hero-copy">
-     <span className="meeting-kind">{event.activity}{left>0&&left<=3&&<b>{left}자리 남음</b>}</span>
+     <div className="meeting-kind-row"><span className="meeting-kind">{event.activity}{left>0&&left<=3&&<b>{left}자리 남음</b>}</span>{!event.isExample&&<button type="button" className="meeting-share" onClick={()=>void share()}><Share2 size={16}/>{copied?'링크 복사됨':'공유'}</button>}</div>
      <h3>{event.title}</h3>
      {event.description&&<p>{event.description}</p>}
      <ul className="meeting-chips">
@@ -36,6 +40,7 @@ export default function MeetingGuidedDetails({event,mapsKey,entry,onJoin,user,on
    </article>
    {!event.isExample&&<article className="guided-card"><MeetingQuestions event={event} user={user} onNeedLogin={onNeedLogin}/></article>}
    <SimilarMeetings event={event} events={events} onOpen={onOpen} onCreate={onCreate}/>
+   {user&&!event.isExample&&<button type="button" className="text-link detail-report" onClick={()=>askReport({kind:'meeting',targetId:event.id,name:event.title})}>이 모임 신고하기</button>}
   </div>
   <footer className="guided-actions"><button className="btn primary full" disabled={entry.disabled} onClick={onJoin}>{entry.label}<ArrowRight size={17}/></button></footer>
  </section>;

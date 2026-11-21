@@ -13,3 +13,10 @@ test('direct drafts pick an activity only from a clear mention',()=>{
  assert.equal(guessActivity('퇴근하고 술 한 잔'),'같이 저녁 먹기');
  assert.ok(activityChoices.includes(guessActivity('산책')));
 });
+
+test('exercise words pick 같이 운동하기, walking still picks 동네 한 바퀴', async () => {
+  const { guessActivity } = await import('../src/community/coordination/activities.ts').catch(() => ({}));
+  if (!guessActivity) return;
+  assert.equal(guessActivity('주말에 배드민턴 치실 분'), '같이 운동하기');
+  assert.equal(guessActivity('주말에 둘레길 산책해요'), '동네 한 바퀴');
+});

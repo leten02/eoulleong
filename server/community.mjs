@@ -5,7 +5,9 @@ import {deliverPending} from './push.mjs';
 import {readOperations,publicReadOperations,validateOperation,InputError} from './community-validation.mjs';
 import {dispatchDatabase} from './community-db.mjs';
 function send(res,status,data){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify(data))}
-async function body(req){if(req.body&&typeof req.body==='object'){if(Buffer.byteLength(JSON.stringify(req.body))>12000)throw new InputError('입력 내용이 너무 길어요.');return req.body}if(typeof req.body==='string'){if(Buffer.byteLength(req.body)>12000)throw new InputError('입력 내용이 너무 길어요.');try{return JSON.parse(req.body)}catch{throw new InputError('요청 형식을 확인해 주세요.')}}let raw='';for await(const piece of req){raw+=piece;if(Buffer.byteLength(raw)>12000)throw new InputError('입력 내용이 너무 길어요.')}try{return JSON.parse(raw||'{}')}catch{throw new InputError('요청 형식을 확인해 주세요.')}}
+// Photos (image.upload) may be up to ~1MB; every other request stays under 12KB (checked after parsing).
+const MAX_BODY=1000000,MAX_TEXT_BODY=12000;
+async function body(req){if(req.body&&typeof req.body==='object'){if(Buffer.byteLength(JSON.stringify(req.body))>MAX_BODY)throw new InputError('입력 내용이 너무 길어요.');return req.body}if(typeof req.body==='string'){if(Buffer.byteLength(req.body)>MAX_BODY)throw new InputError('입력 내용이 너무 길어요.');try{return JSON.parse(req.body)}catch{throw new InputError('요청 형식을 확인해 주세요.')}}let raw='';for await(const piece of req){raw+=piece;if(Buffer.byteLength(raw)>MAX_BODY)throw new InputError('입력 내용이 너무 길어요.')}try{return JSON.parse(raw||'{}')}catch{throw new InputError('요청 형식을 확인해 주세요.')}}
 export function createCommunityHandler(env=process.env,dispatch=dispatchDatabase){return async function handle(req,res){
  res.setHeader('Cache-Control','private, no-store');res.setHeader('Vercel-CDN-Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
  if(!['GET','POST'].includes(req.method)){res.setHeader('Allow','GET, POST');return send(res,405,{error:'지원하지 않는 요청 방식이에요.'})}
@@ -14,6 +16,7 @@ export function createCommunityHandler(env=process.env,dispatch=dispatchDatabase
  if(req.method==='POST'&&req.headers.origin!==origin)return send(res,403,{error:'접근한 사이트를 다시 확인해 주세요.'});
  try{
   const request=req.method==='POST'?await body(req):Object.fromEntries(new URL(req.url,'http://local').searchParams);
+  if(req.method==='POST'&&request?.op!=='image.upload'&&Buffer.byteLength(JSON.stringify(request))>MAX_TEXT_BODY)throw new InputError('입력 내용이 너무 길어요.');
   const op=request.op;
   if(typeof op!=='string'||(req.method==='GET'&&!readOperations.has(op))||(req.method==='POST'&&readOperations.has(op)))return send(res,405,{error:'요청 방식을 확인해 주세요.'});
   const cookies=Object.fromEntries((req.headers.cookie||'').split(';').map(s=>{const i=s.indexOf('=');return [s.slice(0,i).trim(),s.slice(i+1)]}));

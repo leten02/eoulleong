@@ -3,9 +3,11 @@ import { ArrowRight, MessageCircle, Plus, X } from "lucide-react";
 import { FriendAvatar } from "../characters/FriendAvatar";
 import { GrapeArt, BasketArt } from "../ui/Illustrations";
 import { askReport } from "../safety/Safety";
+import ThreadComposer from "./ThreadComposer";
 import Modal from "../ui/Modal";
 import { communityApi } from "../api/community-api";
 import type {
+  CommunityEvent,
   CoordinationAccess,
   BoardFeed,
   BoardPost,
@@ -22,6 +24,7 @@ import {
   PostActions,
   Manage,
   copyPost,
+  PostMedia,
 } from "./board/shared";
 import "./community-board.css";
 type BoardProps = {
@@ -32,6 +35,7 @@ type BoardProps = {
   onLogin: () => void;
   onProposal: () => void;
   onOpen: (id: string | null) => void;
+  meetings?: CommunityEvent[];
 };
 export default function CommunityBoard({
   coordination,
@@ -41,7 +45,9 @@ export default function CommunityBoard({
   onLogin,
   onProposal,
   onOpen,
+  meetings = [],
 }: BoardProps) {
+  const [recapFor, setRecapFor] = useState<string | null>(null);
   const [filter, setFilter] = useState<
       "all" | "proposal" | "story" | "wish" | "policy"
     >("all"),
@@ -159,9 +165,12 @@ export default function CommunityBoard({
     if ((filter === "proposal" || filter === "story") && visible.length < 5 && feed.nextCursor && !loading)
       void load(true);
   }, [filter, visible.length, feed.nextCursor, loading, load]);
-  // "+ 만들기 → 이야기 쓰기" opens the composer here.
+  // 내 어울렁 "후기 남기기" lands here with that meeting already attached to the composer.
   useEffect(() => {
-    const open = (e: Event) => begin(((e as CustomEvent).detail as PostCategory) || "story");
+    const open = (e: Event) => {
+      const detail = (e as CustomEvent).detail as { recap?: string } | undefined;
+      if (detail?.recap) setRecapFor(detail.recap);
+    };
     window.addEventListener("eoulleong:compose", open);
     return () => window.removeEventListener("eoulleong:compose", open);
   });
@@ -237,6 +246,21 @@ export default function CommunityBoard({
           ))}
         </div>
       </div>
+      {!policyOnly && (
+        <ThreadComposer
+          user={user}
+          enabled={enabled}
+          meetings={meetings}
+          initialRecap={recapFor}
+          onLogin={onLogin}
+          onNeedProfile={(c) => begin(c)}
+          onPosted={() => {
+            setRecapFor(null);
+            setNotice("올렸어요.");
+            void load();
+          }}
+        />
+      )}
       {policyOnly && user?.role === "admin" && (
         <button className="btn outlined board-policy-add" disabled={!enabled} onClick={() => begin("policy")}>
           <Plus size={17} />
@@ -339,7 +363,7 @@ export default function CommunityBoard({
               </header>
               <span className={"board-category category-" + post.category}>
                 {post.proposal ? <GrapeArt size={16} /> : post.category === "wish" ? <BasketArt size={16} /> : null}
-                {post.proposal ? "모임 제안" : labels[post.category]}
+                {post.proposal ? "모임 제안" : post.recap ? "모임 후기" : labels[post.category]}
               </span>
               <button
                 className="board-post-content"
@@ -348,6 +372,7 @@ export default function CommunityBoard({
               >
                 {post.title && <h3>{post.title}</h3>}
                 <p className="board-body is-preview">{post.body}</p>
+                <PostMedia post={post} />
                 {post.proposal && (
                   <span className="board-proposal-status">
                     {post.proposal.activity} ·{" "}

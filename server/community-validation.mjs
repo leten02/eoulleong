@@ -65,7 +65,8 @@ export function validateOperation(op,v={}){
  }
  if(op==='board.feed')return {category:one(v.category||'all',['all','story','wish','policy'],'글 종류'),query:text(v.query||'',0,80,'검색어'),cursor:v.cursor?uuid(v.cursor):null};
  if(op==='board.thread')return {postId:uuid(v.postId),cursor:v.cursor?uuid(v.cursor):null};
- if(op==='board.create')return {...postFields(v),persona:persona(v.persona),clientId:uuid(v.clientId)};
+ if(op==='board.create')return {...postFields(v),persona:persona(v.persona),clientId:uuid(v.clientId),...(v.imageId?{imageId:uuid(v.imageId)}:{}),...(v.recapOf?{recapOf:uuid(v.recapOf)}:{})};
+ if(op==='image.upload'){const data=typeof v.data==='string'&&v.data.length<=960000&&/^[A-Za-z0-9+/]+={0,2}$/.test(v.data)?v.data:fail('사진을 다시 골라 주세요.');return {mime:one(v.mime,['image/jpeg','image/webp','image/png'],'사진 형식'),data,width:integer(v.width,1,4000),height:integer(v.height,1,4000)}}
  if(op==='board.update')return {...postFields(v),postId:uuid(v.postId)};
  if(op==='board.delete')return {postId:uuid(v.postId)};
  if(op==='board.like')return {postId:uuid(v.postId),liked:boolean(v.liked)};

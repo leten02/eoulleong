@@ -48,3 +48,30 @@
 .board-pinned span{display:grid;gap:2px;min-width:0}.board-pinned small{font-size:12px;color:#315e7d;font-weight:600}
 .board-pinned strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .board-category{display:inline-flex;align-items:center;gap:4px}
+
+/* ---- Threads-style composer ---- */
+.thread-composer{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:16px 0 14px;border-bottom:1px solid #eef0f2;margin-bottom:6px}
+.thread-composer>.friend-avatar{width:40px;height:42px}
+.thread-main{display:grid;gap:8px;min-width:0}
+.thread-main>strong{font-size:15px}
+.thread-main textarea{width:100%;min-height:26px;padding:0;border:0;background:transparent;resize:none;font:16px/1.6 var(--font-body);color:#20262e;outline:none}
+.thread-main textarea::placeholder{color:#9aa1aa}
+.thread-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.thread-tools>button:first-child{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#6b7480;background:#f6f4f8}
+.thread-tools select{min-height:36px;max-width:180px;padding:0 10px;border-radius:999px;border:1px solid #e3e6ea;background:#fff;font-size:13px;color:#46515e}
+.thread-chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #e3e6ea;background:#fff;font-size:13px;color:#46515e}
+.thread-chip.is-on{border-color:#c96a54;background:#fdf1ec;color:#a4492f}
+.thread-post{margin-left:auto;min-height:38px!important;padding:0 18px!important;font-size:14px!important}
+.thread-photo{position:relative;justify-self:start}
+.thread-photo img{display:block;max-width:100%;max-height:260px;border-radius:16px}
+.thread-photo button,.thread-recap>button{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgb(32 38 46 / 70%);color:#fff}
+.thread-recap{position:relative;display:flex;align-items:center;gap:10px;padding:10px 44px 10px 10px;border-radius:16px;border:1px solid #eee7f1;background:#faf7fb}
+.thread-recap img{width:48px;height:48px;border-radius:12px;object-fit:cover}
+.thread-recap span{display:grid;gap:1px;min-width:0}.thread-recap small{font-size:12px;color:var(--primary);font-weight:700}.thread-recap strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thread-recap>button{top:50%;transform:translateY(-50%)}
+/* ---- Photo and meeting card on posts ---- */
+.post-media{display:grid;gap:8px;margin-top:10px}
+.post-photo{display:block;width:auto;max-width:100%;height:auto;max-height:420px;border-radius:16px;border:1px solid #eef0f2;object-fit:cover}
+.post-recap{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;border:1px solid #eee7f1;background:#faf7fb;text-align:left}
+.post-recap img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none}
+.post-recap>span{display:grid;gap:2px;min-width:0}.post-recap small{font-size:12px;font-weight:700;color:var(--primary)}.post-recap strong{font-size:15px;color:#20262e}.post-recap em{font-style:normal;font-size:13px;color:#6b7480;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -1,3 +1,4 @@
+import { gatheringImage } from "../../meetings/planning";
 import { Heart, MessageCircle, MoreHorizontal, Share2 } from "lucide-react";
 import type { BoardPost, YouthPolicy } from "../../api/community-types";
 export const labels = {
@@ -219,4 +220,35 @@ export async function copyPost(
 // Policy dates always show the full date with the year.
 export function fullDate(value: string) {
   return new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(value));
+}
+
+// A post's photo and the meeting it reviews, shown under the text.
+export function PostMedia({ post }: { post: BoardPost }) {
+  if (!post.image && !post.recap) return null;
+  return (
+    <div className="post-media">
+      {post.image && (
+        <img
+          className="post-photo"
+          src={post.image.url}
+          alt=""
+          loading="lazy"
+          width={post.image.width || undefined}
+          height={post.image.height || undefined}
+        />
+      )}
+      {post.recap && (
+        <span className="post-recap">
+          <img src={gatheringImage({ activity: post.recap.activity } as Parameters<typeof gatheringImage>[0])} alt="" />
+          <span>
+            <small>함께한 모임 · {post.recap.count}명</small>
+            <strong>{post.recap.title}</strong>
+            <em>
+              {post.recap.date.slice(5).replace("-", "월 ")}일 · {post.recap.place}
+            </em>
+          </span>
+        </span>
+      )}
+    </div>
+  );
 }

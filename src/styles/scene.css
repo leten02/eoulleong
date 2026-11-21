@@ -647,3 +647,41 @@
 .live-event-grid.is-compact .live-event-copy>.btn.primary:hover{background:#e8d9f0}
 .meeting-map-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .live-event-grid.is-compact .live-event-copy>.btn.primary{width:auto}
+
+/* ---- Meeting details: faces, place booking, questions, similar ---- */
+.detail-faces,.detail-questions,.detail-similar{margin-top:22px}
+.detail-faces h3,.detail-questions h3,.detail-similar h3{margin:0 0 10px;font-size:16px;font-weight:700;color:#20262e}
+.detail-faces h3 b,.detail-questions h3 b{color:var(--primary)}
+.detail-faces ul{list-style:none;margin:0;padding:0;display:flex;gap:12px;overflow-x:auto;scrollbar-width:none}
+.detail-faces li{flex:none;display:grid;justify-items:center;gap:4px;width:56px}
+.detail-faces li>.friend-avatar{width:48px;height:50px}
+.detail-faces li>span{max-width:56px;font-size:12px;color:#46515e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.detail-faces li>em{margin-top:-2px;padding:1px 7px;border-radius:999px;background:var(--primary);color:#fff;font-size:11px;font-style:normal;font-weight:700}
+.detail-more{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#f1f2f4;color:#46515e;font-weight:700}
+.place-book{display:flex;align-items:center;gap:12px;margin-top:10px;padding:14px 16px;border-radius:18px;background:var(--primary-soft);color:var(--primary-strong);text-decoration:none}
+.place-book>span{flex:1;display:grid;gap:2px}.place-book strong{font-size:15px}.place-book small{font-size:13px;color:#6b5a74}
+.detail-muted{margin:0;font-size:14px;color:#6b7480}
+.detail-questions ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:12px}
+.q-line{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:15px;line-height:1.5}
+.q-line strong{flex:none;font-size:13px;color:#46515e;padding-top:2px}
+.q-line .icon-btn{margin-left:auto;width:32px;height:32px;min-height:0;color:#9aa1aa}
+.a-line{display:flex;gap:8px;margin:6px 0 0 14px;padding:10px 12px;border-radius:14px;background:#f6f4f8;font-size:15px;line-height:1.5}
+.a-line em{flex:none;padding:1px 7px;border-radius:999px;background:var(--primary);color:#fff;font-size:11px;font-style:normal;font-weight:700;height:fit-content;margin-top:2px}
+.a-wait{margin:4px 0 0 14px;font-size:13px;color:#9aa1aa}
+.q-form,.a-form{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 16px;border-radius:999px;border:1px solid var(--control-line);background:#fff}
+.a-form{margin:6px 0 0 14px}
+.q-form input,.a-form input{flex:1;min-width:0;border:0;background:none;min-height:44px;font-size:15px;outline:none}
+.q-form button,.a-form button{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--primary);color:#fff}
+.q-form button:disabled,.a-form button:disabled{background:#d9dce1}
+.detail-similar ul{list-style:none;margin:0;padding:0;display:grid}
+.detail-similar li+li{border-top:1px solid #eef0f2}
+.detail-similar li button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;text-align:left;color:#20262e}
+.detail-similar img{width:56px;height:56px;border-radius:14px;object-fit:cover;flex:none}
+.detail-similar li span{flex:1;display:grid;gap:2px;min-width:0}.detail-similar strong{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.detail-similar small{font-size:13px;color:#6b7480}
+.detail-own{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:14px 16px;border-radius:16px;background:#f6f4f8;font-size:14px;color:#46515e}
+.detail-cta{position:sticky;bottom:-1px;margin:20px -4px 0;padding:12px 4px calc(4px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgb(255 255 255 / 0),#fff 30%)}
+/* The pill is the field: no inner box inside the question/answer composers. */
+.modal :is(.q-form,.a-form) input:is(input),.live-app :is(.q-form,.a-form) input:is(input){border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;padding:0;min-height:44px}
+.modal :is(.q-form,.a-form):focus-within{border-color:#7b3694;box-shadow:0 0 0 3px #7b36941a}
+.place-book+.program-detail-note,.program-detail .place-book+p{margin-top:14px}
+@media(min-width:1024px){.discover-kinds{gap:4px;justify-content:space-between}.discover-kinds button{width:60px}.kind-face{width:54px;height:54px}}

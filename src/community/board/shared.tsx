@@ -14,16 +14,20 @@ export const emptyPolicy: YouthPolicy = {
 };
 export const errorText = (e: unknown) =>
   e instanceof Error ? e.message : "다시 시도해 주세요.";
-export function when(value: string) {
+// Recent posts read as "방금 · 5분 전 · 3시간 전 · 어제"; older ones show the date (with the year only if it differs).
+export function when(value: string, now = Date.now()) {
+  const t = Date.parse(value), diff = Math.max(0, now - t), minute = 60000;
+  if (diff < minute) return "방금";
+  if (diff < 60 * minute) return `${Math.floor(diff / minute)}분 전`;
+  if (diff < 24 * 60 * minute) return `${Math.floor(diff / (60 * minute))}시간 전`;
+  if (diff < 48 * 60 * minute) return "어제";
+  const sameYear = new Date(t).getFullYear() === new Date(now).getFullYear();
   return new Intl.DateTimeFormat("ko-KR", {
-    year: "numeric",
-    month: "numeric",
+    ...(sameYear ? {} : { year: "numeric" }),
+    month: "long",
     day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
     timeZone: "Asia/Seoul",
-  }).format(new Date(value));
+  }).format(new Date(t));
 }
 function expired(policy: YouthPolicy) {
   return (
@@ -206,4 +210,9 @@ export async function copyPost(
   } catch {
     onFallback(link);
   }
+}
+
+// Policy dates always show the full date with the year.
+export function fullDate(value: string) {
+  return new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(value));
 }

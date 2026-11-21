@@ -21,3 +21,11 @@ test('order draft requests are bounded',()=>{
  assert.throws(()=>validateOperation('order.draft',{kind:'split',turns:[]}));
  assert.equal(validateOperation('order.draft',{kind:'visit',turns:[{role:'user',content:'안녕'}]}).kind,'visit');
 });
+
+test('order draft keeps 2–8 named menus with prices and drops a single menu', async () => {
+  const { cleanOrderDraft } = await import('../server/podongi-ai.mjs');
+  assert.deepEqual(cleanOrderDraft({ options: [{ name: '김치찌개', price: 7000 }, { name: '제육볶음', price: 8000 }] }).options, [{ name: '김치찌개', price: 7000 }, { name: '제육볶음', price: 8000 }]);
+  assert.equal(cleanOrderDraft({ options: [{ name: '김치찌개', price: 7000 }] }).options, undefined);
+  assert.equal(cleanOrderDraft({ options: [{ name: 'a', price: 1 }, { name: 'a', price: 2 }] }).options, undefined);
+  assert.equal(cleanOrderDraft({ options: [{ name: 'a', price: -1 }, { name: 'b', price: 2 }] }).options, undefined);
+});

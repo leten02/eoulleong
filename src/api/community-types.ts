@@ -1,4 +1,5 @@
-export type SharedOrder={scheduleTbd?:boolean;myNote?:string;notes?:{name:string;quantity:number;note:string}[]|null;persona?:ParticipationPersona|null;isHost?:boolean;kind:'split'|'visit';item:string;unit:string;unitPrice:number;minimum:number;maximum:number;deadline:string;supplier:string;confirmedAt:string|null;quantity:number;mine:number};
+export type OrderOption={name:string;price:number};
+export type SharedOrder={options?:OrderOption[];myItems?:number[];scheduleTbd?:boolean;myNote?:string;notes?:{name:string;quantity:number;note:string;items?:number[]}[]|null;persona?:ParticipationPersona|null;isHost?:boolean;kind:'split'|'visit';item:string;unit:string;unitPrice:number;minimum:number;maximum:number;deadline:string;supplier:string;confirmedAt:string|null;quantity:number;mine:number};
 import type {Gathering} from '../meetings/planning';
 import type {AvatarTone} from '../characters/characters';
 import type {ParticipationPersona,CharacterAccessory} from '../characters/persona';

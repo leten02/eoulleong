@@ -148,7 +148,11 @@ export default function PodongiCloset({
                   type="button"
                   role="tab"
                   aria-selected={tab === t.id}
-                  onClick={() => setTab(t.id)}
+                  onClick={(e) => {
+                    setTab(t.id);
+                    // Bring a chip that sits past the edge (손, 신발) fully into view.
+                    e.currentTarget.scrollIntoView({ inline: "nearest", block: "nearest" });
+                  }}
                   className={`h-10 flex-none rounded-full px-4 text-[15px] font-semibold ${
                     tab === t.id ? "bg-ink text-white" : "bg-white text-[#5b5f68]"
                   }`}

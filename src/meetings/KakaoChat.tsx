@@ -6,7 +6,7 @@ import { askReport } from "../safety/Safety";
 import Modal from "../ui/Modal";
 import TeongEmpty from "../ui/TeongEmpty";
 import type { CommunityMessage } from "../api/community-types";
-import "./kakao-chat.css";
+import "./chat-page.css";
 import { clockTime, dayKey, dayLabel } from "../lib/time";
 
 const minuteKey = (iso: string) => iso.slice(0, 16);
@@ -126,14 +126,22 @@ export default function KakaoChat({
   }
   const rows = chatRows(messages, openedReadAt);
   return (
-    <section className="kchat" aria-label="대화방">
-      <div className="kchat-log" role="log" aria-live="polite" aria-label="같은 모임의 대화">
+    <section
+      className="kchat relative -mx-5 flex min-h-[calc(100dvh-260px)] flex-col rounded-t-[24px] bg-[#f3f1f7] px-4 pt-3 lg:mx-0 lg:min-h-[calc(100dvh-300px)] lg:rounded-[24px] lg:px-6 lg:pt-4"
+      aria-label="대화방"
+    >
+      <div
+        className="kchat-log flex flex-1 flex-col pb-3"
+        role="log"
+        aria-live="polite"
+        aria-label="같은 모임의 대화"
+      >
         {!messages.length ? (
-          <div className="kchat-empty">
+          <div className="kchat-empty flex flex-col items-center gap-2 py-6">
             <TeongEmpty compact word="조용" line="첫 인사를 남겨 주세요" />
             <button
               type="button"
-              className="kchat-topic"
+              className="kchat-topic inline-flex min-h-11 items-center gap-1.5 rounded-full border-0 bg-white px-4 py-2.5 text-sm leading-normal font-semibold text-[#4a3357] shadow-[0_1px_2px_rgb(30_20_40/8%)]"
               onClick={() => {
                 setDraft(questions[topic % questions.length]);
                 setTopic((t) => t + 1);
@@ -146,37 +154,66 @@ export default function KakaoChat({
           </div>
         ) : (
           rows.map(({ m, day, first: start, last, unreadMark }) => (
-            <div key={m.id} className="kchat-item">
+            <div key={m.id} className="kchat-item contents">
               {day && (
-                <p className="kchat-day">
-                  <span>{day}</span>
+                <p className="kchat-day mt-4 mb-2.5 flex justify-center">
+                  <span className="rounded-full bg-[rgb(255_255_255/75%)] px-3 py-1 text-xs leading-normal font-semibold text-[#6b6f78]">
+                    {day}
+                  </span>
                 </p>
               )}
               {unreadMark && (
-                <p className="kchat-unread-line">
-                  <span>여기까지 읽었어요</span>
+                <p className="kchat-unread-line mt-4 mb-2.5 flex items-center justify-center gap-2.5 before:h-px before:flex-1 before:bg-[#d9cfe2] before:content-[''] after:h-px after:flex-1 after:bg-[#d9cfe2] after:content-['']">
+                  <span className="text-xs leading-normal font-semibold text-[var(--primary,#7b3694)]">
+                    여기까지 읽었어요
+                  </span>
                 </p>
               )}
               <div
-                className={`kchat-row ${m.isMine ? "is-mine" : "is-other"}${start ? " is-start" : ""}`}
+                className={`kchat-row flex items-start gap-2 ${m.isMine ? "is-mine justify-end" : "is-other"} ${start ? "is-start mt-3" : "mt-[3px]"}`}
               >
                 {!m.isMine && (
-                  <span className="kchat-face">
+                  <span className="kchat-face size-[38px] flex-[0_0_38px] [&_.friend-avatar]:size-[38px] [&_img]:size-[38px] [&_svg]:size-[38px]">
                     {start && <FriendAvatar tone={m.avatar} accessory={m.accessory} />}
                   </span>
                 )}
-                <div className="kchat-col">
-                  {!m.isMine && start && <strong className="kchat-name">{m.name}</strong>}
-                  <div className="kchat-line">
+                <div
+                  className={`kchat-col flex max-w-[78%] min-w-0 flex-col ${m.isMine ? "items-end" : ""}`}
+                >
+                  {!m.isMine && start && (
+                    <strong className="kchat-name mt-0 mr-0 mb-1 ml-0.5 text-[13px] font-semibold text-[#4a4f58]">
+                      {m.name}
+                    </strong>
+                  )}
+                  <div
+                    className={`kchat-line flex min-w-0 items-end gap-1.5 ${m.isMine ? "flex-row-reverse" : ""}`}
+                  >
                     <button
                       type="button"
-                      className="kchat-bubble"
+                      className={`kchat-bubble m-0 box-border max-w-full cursor-pointer appearance-none border-0 px-[13px] py-[9px] text-left font-[inherit] text-[15px] leading-normal whitespace-pre-wrap shadow-[0_1px_1px_rgb(30_20_40/6%)] [overflow-wrap:anywhere] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#b98ccc] ${
+                        m.isMine
+                          ? "bg-[var(--primary,#7b3694)] text-white"
+                          : "bg-white text-[#1a1a1f]"
+                      } ${
+                        !start
+                          ? "rounded-[18px]"
+                          : m.isMine
+                            ? "rounded-[18px_4px_18px_18px]"
+                            : "rounded-[4px_18px_18px_18px]"
+                      }`}
                       onClick={() => setPicked(m)}
                       aria-label={`${m.isMine ? "내" : m.name} 메시지: ${m.body}`}
                     >
                       {m.body}
                     </button>
-                    {last && <time dateTime={m.createdAt}>{clockTime(m.createdAt)}</time>}
+                    {last && (
+                      <time
+                        className="flex-none pb-0.5 text-[11px] whitespace-nowrap text-[#8a8e96]"
+                        dateTime={m.createdAt}
+                      >
+                        {clockTime(m.createdAt)}
+                      </time>
+                    )}
                   </div>
                 </div>
               </div>
@@ -188,7 +225,7 @@ export default function KakaoChat({
       {jump && (
         <button
           type="button"
-          className="kchat-jump"
+          className="kchat-jump sticky bottom-[84px] z-[3] inline-flex min-h-9 items-center gap-1 self-center rounded-full border-0 bg-[#2f2a36] px-3.5 py-2 text-[13px] font-semibold text-white shadow-[0_4px_12px_rgb(0_0_0/18%)] lg:bottom-[90px]"
           onClick={() => {
             end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
             setJump(false);
@@ -198,12 +235,16 @@ export default function KakaoChat({
           <ArrowDown size={15} />
         </button>
       )}
-      <form className="kchat-input" onSubmit={send}>
+      <form
+        className="kchat-input sticky bottom-0 z-[4] -mx-4 flex items-end gap-2 border-t border-[#ecebef] bg-white px-3 pt-2.5 pb-[max(12px,var(--app-safe-bottom,0px))] lg:-mx-6 lg:rounded-b-[24px]"
+        onSubmit={send}
+      >
         <label className="sr-only" htmlFor="kchat-text">
           메시지
         </label>
         <textarea
           id="kchat-text"
+          className="max-h-[120px] min-h-11 flex-1 resize-none rounded-[22px] border-0 bg-[#f3f1f7] px-4 py-[11px] font-[inherit] text-[15px] leading-[1.45] [font-weight:inherit] focus:outline-2 focus:outline-[#d6c2e2]"
           ref={input}
           rows={1}
           maxLength={500}
@@ -218,7 +259,7 @@ export default function KakaoChat({
         />
         <button
           type="submit"
-          className="kchat-send"
+          className="kchat-send grid size-11 flex-none place-items-center rounded-full border-0 bg-[var(--primary,#7b3694)] text-white disabled:bg-[#d9d4dc]"
           aria-label="보내기"
           disabled={busy || !draft.trim()}
         >
@@ -226,7 +267,7 @@ export default function KakaoChat({
         </button>
       </form>
       {error && (
-        <p className="form-error kchat-error" role="alert">
+        <p className="form-error kchat-error my-2" role="alert">
           {error}
         </p>
       )}
@@ -235,8 +276,10 @@ export default function KakaoChat({
           title={picked.isMine ? "내 메시지" : `${picked.name}의 메시지`}
           onClose={() => setPicked(null)}
         >
-          <p className="kchat-picked">{picked.body}</p>
-          <div className="kchat-actions">
+          <p className="kchat-picked mt-0 mb-4 rounded-[14px] bg-[#f3f1f7] px-3.5 py-3 whitespace-pre-wrap [overflow-wrap:anywhere]">
+            {picked.body}
+          </p>
+          <div className="kchat-actions flex flex-wrap gap-2 [&_.btn]:min-w-[120px] [&_.btn]:flex-1">
             {picked.canDelete && (
               <button
                 type="button"

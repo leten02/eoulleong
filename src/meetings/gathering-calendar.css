@@ -13,3 +13,5 @@
 .calendar-week .is-selected .calendar-token>.calendar-day-number{color:#20262e}
 .calendar-week .is-today .calendar-token>.calendar-day-number{text-decoration:none;box-shadow:0 0 0 2px var(--primary)}
 @media(max-width:360px){.calendar-token{width:36px;height:36px}.calendar-token>.calendar-emoji{font-size:29px}.calendar-token>:is(.feeling-character,svg,.friend-avatar){width:34px;height:34px}.calendar-token>.calendar-day-number{font-size:12px;min-width:20px;padding:0 4px}.calendar-token>.calendar-more{right:-6px}}
+.calendar-token>.calendar-art{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#f4eef7;box-shadow:0 0 0 2px #fff}
+@media(max-width:360px){.calendar-token>.calendar-art{width:34px;height:34px}}

@@ -101,11 +101,11 @@ export function FriendAvatar({
   className?: string;
 }) {
   return (
-    <span className={`friend-avatar ${tone} look-${accessory} ${className}`}>
+    <span className={`friend-avatar ${look?.tone || tone} look-${accessory} ${className}`}>
       {look && !isPlainLook(look) ? (
-        <PodongiFigure tone={tone} look={look} />
+        <PodongiFigure tone={look.tone || tone} look={look} />
       ) : (
-        <img src={characterImage(tone)} alt="" />
+        <img src={characterImage(look?.tone || tone)} alt="" />
       )}
       <CharacterProp accessory={accessory} />
     </span>

@@ -35,8 +35,16 @@ test("profile.look accepts only listed items and a known color", () => {
   const look = { ...plainLook, hat: "straw" };
   assert.deepEqual(validateOperation("profile.look", { avatar: "grape", look }), {
     avatar: "grape",
+    accessory: "wave",
     look,
   });
+  assert.equal(
+    validateOperation("profile.look", { avatar: "grape", accessory: "book", look }).accessory,
+    "book",
+  );
+  assert.throws(() =>
+    validateOperation("profile.look", { avatar: "grape", accessory: "staff", look }),
+  );
   assert.throws(() =>
     validateOperation("profile.look", { avatar: "grape", look: { ...look, hat: "tiara" } }),
   );

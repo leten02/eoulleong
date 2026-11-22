@@ -400,7 +400,13 @@
   min-height: 32px;
   margin-top: 4px;
 }
-/* Skip sits centered under the dots; on the last slide it keeps its space so the button doesn't jump. */
+/* Skip sits under the main button; on the last slide it keeps its space so nothing jumps. */
+.splash-skip.text-link {
+  position: relative;
+  z-index: 5;
+  align-self: center;
+  margin-top: 6px;
+}
 .splash-skip[hidden] {
   display: inline-flex;
   visibility: hidden;

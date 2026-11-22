@@ -25,6 +25,7 @@ export function MeetingFaces({ event }: { event: CommunityEvent }) {
             <FriendAvatar
               tone={f.avatar as AvatarTone}
               accessory={f.accessory as CharacterAccessory}
+              look={f.look}
             />
             <span>{f.name}</span>
             {f.isHost && <em>주최</em>}

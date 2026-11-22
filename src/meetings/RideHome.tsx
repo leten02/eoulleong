@@ -130,7 +130,7 @@ export default function CommunityReturns({
         <div className="trip-head">
           <span className={"trip-badge" + (peer ? " has-peer" : "")} aria-hidden="true">
             {peer ? (
-              <FriendAvatar tone={peer.avatar} accessory={peer.accessory} />
+              <FriendAvatar tone={peer.avatar} accessory={peer.accessory} look={peer.look} />
             ) : (
               <Car size={26} />
             )}
@@ -232,7 +232,11 @@ export default function CommunityReturns({
             {pending.map((proposal) => (
               <article className={`live-proposal ${proposal.status}`} key={proposal.id}>
                 <div className="live-proposal-person">
-                  <FriendAvatar tone={proposal.peer.avatar} accessory={proposal.peer.accessory} />
+                  <FriendAvatar
+                    tone={proposal.peer.avatar}
+                    accessory={proposal.peer.accessory}
+                    look={proposal.peer.look}
+                  />
                   <div>
                     <span>함께 귀가 제안</span>
                     <h3>{proposal.peer.name}</h3>
@@ -276,7 +280,7 @@ export default function CommunityReturns({
               (neighbors.length ? (
                 neighbors.map((peer) => (
                   <div className="live-neighbor" key={peer.id}>
-                    <FriendAvatar tone={peer.avatar} accessory={peer.accessory} />
+                    <FriendAvatar tone={peer.avatar} accessory={peer.accessory} look={peer.look} />
                     <div>
                       <strong>{peer.name}</strong>
                       <small>

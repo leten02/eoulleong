@@ -16,6 +16,10 @@ import { FriendAvatar } from "../../characters/FriendAvatar";
 import MeetHello from "../../meetings/MeetHello";
 import KakaoChat from "../../meetings/KakaoChat";
 import CommunityReturns from "../../meetings/RideHome";
+import RideTripMap from "../../map/RideTripMap";
+
+// 옥천읍 between the station and the county office, for the map behind an empty 함께 귀가.
+const OKCHEON_CENTER = { id: "okcheon", name: "옥천읍", address: "", lat: 36.3035, lng: 127.5705 };
 import RideLanding from "../../meetings/RideLanding";
 import OrderSchedule from "../../orders/OrderSchedule";
 import { PlaceActions, MeetingQuestions } from "../../meetings/MeetingDetailExtras";
@@ -126,13 +130,28 @@ export default function RoomArea() {
                   </button>
                 </>
               ) : (
-                <TeongEmpty
-                  line="같이 돌아갈 모임이 없어요"
-                  prop={<CarArt size={46} />}
-                  primary
-                  action="모임 둘러보기"
-                  onAction={() => go("today")}
-                />
+                // Nothing to ride home from yet: the town map still sets the scene, the sheet says why.
+                <section className="ride-trip" aria-label="함께 귀가">
+                  <RideTripMap
+                    quiet
+                    mapsKey={config.mapsKey}
+                    meetingPoint="옥천읍"
+                    place={OKCHEON_CENTER}
+                    route={null}
+                    stops={[]}
+                    endLabel=""
+                  />
+                  <div className="ride-sheet">
+                    <TeongEmpty
+                      compact
+                      line="같이 돌아갈 모임이 없어요"
+                      prop={<CarArt size={40} />}
+                      primary
+                      action="모임 둘러보기"
+                      onAction={() => go("today")}
+                    />
+                  </div>
+                </section>
               )
             ) : (
               <button type="button" className="ride-map-entry" onClick={() => go("map")}>
@@ -358,6 +377,7 @@ export default function RoomArea() {
                     persona={roomData.me.persona}
                     nickname={roomData.me.persona.name}
                     event={roomData.event}
+                    look={me?.look}
                   />
                   <ul className="room-info" aria-label="이번 모임의 나">
                     <li>

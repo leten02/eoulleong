@@ -2571,6 +2571,12 @@ button:disabled {
   max-width: calc(100vw - 40px);
   border-radius: 26px;
 }
+/* Wide screens have room: a wider, roomier intro instead of a phone-sized card. */
+@media (min-width: 1024px) {
+  .intro-modal.modal {
+    width: 720px;
+  }
+}
 .intro-modal .modal-scroll {
   padding: 0;
   display: flex;

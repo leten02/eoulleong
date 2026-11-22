@@ -19,6 +19,7 @@ import type {
 import type { ParticipationPersona } from "../characters/persona";
 import { Screen, Intent, intentKey, route, savedIntent } from "./routing";
 import { createContext, useContext } from "react";
+import type { PodongiLook } from "../characters/look";
 export default function useAppState(config: KakaoConfig) {
   const ambient = useAmbientWeather();
   useMobileChrome(ambient.scene);
@@ -685,4 +686,10 @@ export function useApp() {
   const app = useContext(AppContext);
   if (!app) throw Error("useApp must be used inside AppContext");
   return app;
+}
+
+// My saved 포동이 꾸미기 look without its color, for pickers where the color is chosen per meeting.
+export function useMyLook(): PodongiLook | null {
+  const look = useContext(AppContext)?.me?.look;
+  return look ? { ...look, tone: undefined } : null;
 }

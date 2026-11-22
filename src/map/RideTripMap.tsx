@@ -60,7 +60,10 @@ export default function RideTripMap({
   stops,
   endLabel,
   onSetHome,
+  quiet = false,
 }: {
+  /** Just the town map: no 타는 곳 pin or labels (함께 귀가 with nothing to show yet). */
+  quiet?: boolean;
   mapsKey: string;
   meetingPoint: string;
   place?: PublicPlace | null;
@@ -120,11 +123,13 @@ export default function RideTripMap({
               strokeStyle: "shortdash",
             }),
           );
-        label(place, '<span class="trip-pin trip-pin-start" aria-hidden="true"></span>', 1);
-        label(
-          place,
-          `<a class="trip-label" href="${kakaoPlaceLink(meetingPoint, place, true)}" target="_blank" rel="noopener noreferrer">타는 곳 <b>›</b></a>`,
-        );
+        if (!quiet) {
+          label(place, '<span class="trip-pin trip-pin-start" aria-hidden="true"></span>', 1);
+          label(
+            place,
+            `<a class="trip-label" href="${kakaoPlaceLink(meetingPoint, place, true)}" target="_blank" rel="noopener noreferrer">타는 곳 <b>›</b></a>`,
+          );
+        }
         stops.forEach((s, i) =>
           label(s, `<span class="trip-via" aria-hidden="true">${i + 1}</span>`, 0.5),
         );
@@ -158,7 +163,7 @@ export default function RideTripMap({
       drawn.forEach((d) => d.setMap(null));
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mapsKey, place?.lat, place?.lng, route, endLabel, stops.length]);
+  }, [mapsKey, place?.lat, place?.lng, route, endLabel, stops.length, quiet]);
   return (
     <div className="trip-map">
       {mapsKey && place && !failed ? (

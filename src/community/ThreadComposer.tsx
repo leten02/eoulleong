@@ -137,7 +137,20 @@ export default function ThreadComposer({
     <section className={`thread-composer${open ? " is-open" : ""}`} aria-label="글쓰기">
       <FriendAvatar tone={persona?.avatar || "grape"} accessory={persona?.accessory} />
       <div className="thread-main">
-        <strong>{persona?.name || "어울렁 이웃"}</strong>
+        {/* My own nickname; before there is one, a direct way to set it. */}
+        {!user ? (
+          <strong className="text-[#6b6f78]">로그인하고 이야기를 나눠요</strong>
+        ) : persona?.name ? (
+          <strong>{persona.name}</strong>
+        ) : (
+          <button
+            type="button"
+            className="text-link self-start p-0 font-bold"
+            onClick={() => onNeedProfile(wish ? "wish" : "story")}
+          >
+            별명 정하고 쓰기
+          </button>
+        )}
         <textarea
           ref={area}
           rows={1}

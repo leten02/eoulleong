@@ -37,6 +37,8 @@ async function complete(env, system, messages) {
 function clean(value, max) {
   return typeof value === "string"
     ? value
+        // Control characters from the model become spaces.
+        // eslint-disable-next-line no-control-regex
         .replace(/[\u0000-\u001f\u007f]/g, " ")
         .trim()
         .slice(0, max)

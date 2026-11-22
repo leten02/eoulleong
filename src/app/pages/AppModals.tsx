@@ -20,11 +20,9 @@ import { useApp } from "../useAppState";
 import { EditPersona } from "../AppParts";
 export default function AppModals() {
   const {
-    initial,
     selected,
     boot,
     setBoot,
-    room,
     error,
     busy,
     setNotice,

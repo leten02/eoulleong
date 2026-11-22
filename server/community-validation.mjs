@@ -14,6 +14,8 @@ const fail = (message) => {
 const text = (v, min, max, label) => {
   if (typeof v !== "string") fail(`${label}을 확인해 주세요.`);
   const s = v.trim().normalize("NFC");
+  // Reject invisible control characters (tabs and line breaks are allowed).
+  // eslint-disable-next-line no-control-regex
   if (s.length < min || s.length > max || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(s))
     fail(`${label}은 ${min}~${max}자로 입력해 주세요.`);
   return s;

@@ -10,11 +10,9 @@ import { dateText } from "../../lib/time";
 export default function EveningPage() {
   const {
     page,
-    selected,
     boot,
     setError,
     setNotice,
-    detail,
     setReflectionEvent,
     calendarDate,
     setCalendarDate,

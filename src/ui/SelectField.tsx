@@ -63,9 +63,8 @@ export default function SelectField({
         0,
         options.findIndex((o) => o.value === value),
       );
-      root.current
-        ?.querySelectorAll<HTMLButtonElement>("[role=option]")
-        [index]?.focus({ preventScroll: true });
+      const items = root.current?.querySelectorAll<HTMLButtonElement>("[role=option]");
+      items?.[index]?.focus({ preventScroll: true });
     }
   }, [open]);
   function choose(option: Option) {

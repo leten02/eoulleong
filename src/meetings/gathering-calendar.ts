@@ -1,6 +1,3 @@
-export function koreanToday(now = Date.now()) {
-  return new Date(now + 9 * 3600000).toISOString().slice(0, 10);
-}
 export function calendarMonth(year: number, month: number) {
   if (
     !Number.isInteger(year) ||

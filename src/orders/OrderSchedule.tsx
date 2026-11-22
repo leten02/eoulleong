@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { CalendarDays } from "lucide-react";
-
-const kstDay = (offset: number) =>
-  new Date(Date.now() + 9 * 3600000 + offset * 86400000).toISOString().slice(0, 10);
+import { kstDay } from "../lib/time";
 
 // Host-only card in a "date later" order room: once people have gathered, set the real pick-up time.
 export default function OrderSchedule({

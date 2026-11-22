@@ -7,15 +7,9 @@ import { CheckCircle2, Circle, ArrowRight, Car } from "lucide-react";
 import { FriendAvatar } from "../characters/FriendAvatar";
 import { CarArt, HouseArt } from "../ui/Illustrations";
 import type { CommunityRoom, CommunityUser } from "../api/community-types";
+import { clockTime } from "../lib/time";
 
 type Proposal = CommunityRoom["proposals"][number];
-
-const clock = (ms: number) =>
-  new Intl.DateTimeFormat("ko-KR", {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "Asia/Seoul",
-  }).format(new Date(ms));
 
 // 함께 귀가 in a ride-app layout: full-width map with the route on top, a sheet below with the status,
 // the 출발 → 하차 → 도착 timeline with estimated times, then the ride actions and matching.
@@ -158,7 +152,7 @@ export default function CommunityReturns({
         </div>
         <Timeline
           route={route}
-          startTime={Number.isFinite(base) ? clock(base) : plannedTime}
+          startTime={Number.isFinite(base) ? clockTime(base) : plannedTime}
           meetingPoint={room.event.meetingPoint}
           stops={stops}
           destination={destination}
@@ -348,7 +342,7 @@ export function Timeline({
 }) {
   const at = (leg: number) => {
     const t = eta(leg);
-    return t ? `약 ${clock(t)}` : "";
+    return t ? `약 ${clockTime(t)}` : "";
   };
   return (
     <ol className="trip-timeline" aria-label="귀가 일정">

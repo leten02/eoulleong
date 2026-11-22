@@ -7,21 +7,8 @@ import Modal from "../ui/Modal";
 import TeongEmpty from "../ui/TeongEmpty";
 import type { CommunityMessage } from "../api/community-types";
 import "./kakao-chat.css";
+import { clockTime, dayKey, dayLabel } from "../lib/time";
 
-const KST = "Asia/Seoul";
-const dayKey = (iso: string) =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: KST }).format(new Date(iso));
-const dayLabel = (iso: string) =>
-  new Intl.DateTimeFormat("ko-KR", {
-    timeZone: KST,
-    month: "long",
-    day: "numeric",
-    weekday: "long",
-  }).format(new Date(iso));
-const clock = (iso: string) =>
-  new Intl.DateTimeFormat("ko-KR", { timeZone: KST, hour: "numeric", minute: "2-digit" }).format(
-    new Date(iso),
-  );
 const minuteKey = (iso: string) => iso.slice(0, 16);
 
 // One row per message, grouped like a messenger: name and face once per run, time on the run's last bubble.
@@ -189,7 +176,7 @@ export default function KakaoChat({
                     >
                       {m.body}
                     </button>
-                    {last && <time dateTime={m.createdAt}>{clock(m.createdAt)}</time>}
+                    {last && <time dateTime={m.createdAt}>{clockTime(m.createdAt)}</time>}
                   </div>
                 </div>
               </div>

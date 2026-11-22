@@ -6,17 +6,14 @@ import { gatheringImage } from "../meetings/planning";
 import { orderTemplate } from "../orders/shared-orders";
 import type { CommunityEvent } from "../api/community-types";
 import TeongEmpty from "../ui/TeongEmpty";
+import { weekdayShort } from "../lib/time";
 
-const weekday = (date: string) =>
-  new Intl.DateTimeFormat("ko-KR", { weekday: "short", timeZone: "Asia/Seoul" }).format(
-    new Date(date + "T12:00:00+09:00"),
-  );
 const seatsLeft = (e: CommunityEvent) =>
   e.order ? Math.max(0, e.order.maximum - e.order.quantity) : Math.max(0, e.capacity - e.count);
 const fill = (e: CommunityEvent) =>
   e.order ? e.order.quantity / Math.max(1, e.order.maximum) : e.count / Math.max(1, e.capacity);
-const when = (e: CommunityEvent) =>
-  e.order?.scheduleTbd ? "날짜 미정" : `${weekday(e.date)} ${e.start}`;
+const eventWhen = (e: CommunityEvent) =>
+  e.order?.scheduleTbd ? "날짜 미정" : `${weekdayShort(e.date)} ${e.start}`;
 const image = (e: CommunityEvent) =>
   e.order ? orderTemplate(e.order.kind).image : gatheringImage(e);
 const ORDER = "함께 주문";
@@ -142,7 +139,7 @@ export default function HomeDiscover({
                             <MapPin size={13} />
                             {e.meetingPoint}
                             <span aria-hidden="true">·</span>
-                            {when(e)}
+                            {eventWhen(e)}
                           </span>
                           <span className="schedule-count">
                             <Users size={13} />

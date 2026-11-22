@@ -19,7 +19,6 @@ import BoardThreadView from "./board/BoardThreadView";
 import {
   labels,
   errorText,
-  when,
   PolicyInfo,
   PostActions,
   Manage,
@@ -28,6 +27,7 @@ import {
 } from "./board/shared";
 import TeongEmpty from "../ui/TeongEmpty";
 import "./community-board.css";
+import { relativeTime } from "../lib/time";
 type BoardProps = {
   coordination: CoordinationAccess;
   user: CommunityUser | null;
@@ -353,7 +353,7 @@ export default function CommunityBoard({
             <div className="board-post-main">
               <header>
                 <strong>{post.author.name}</strong>
-                <time dateTime={post.createdAt}>{when(post.createdAt)}</time>
+                <time dateTime={post.createdAt}>{relativeTime(post.createdAt)}</time>
                 <Manage
                   canEdit={post.canEdit}
                   canDelete={post.canDelete}

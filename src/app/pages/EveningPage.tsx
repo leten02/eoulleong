@@ -4,9 +4,9 @@ import { MyEoulleongHeader } from "../PageIdentity";
 import GatheringCalendar from "../../meetings/GatheringCalendar";
 import { FriendAvatar } from "../../characters/FriendAvatar";
 import { NotificationBell, PushToggle } from "../../notifications/Notifications";
-import { dateText } from "../../meetings/planning";
 import { useApp } from "../useAppState";
 import { EventCard } from "../AppParts";
+import { dateText } from "../../lib/time";
 export default function EveningPage() {
   const {
     page,

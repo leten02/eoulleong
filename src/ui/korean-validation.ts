@@ -72,7 +72,3 @@ export function installKoreanValidation(doc: Document = document) {
     true,
   );
 }
-
-// "YYYY-MM-DDTHH:MM" for right now on this device, for min= on date/time inputs so past times can't be picked.
-export const nowForInput = (now = Date.now()) =>
-  new Date(now - new Date(now).getTimezoneOffset() * 60000).toISOString().slice(0, 16);

@@ -2,9 +2,10 @@ import { useState } from "react";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import Modal from "../ui/Modal";
 import { FriendAvatar } from "../characters/FriendAvatar";
-import { dateText, type Gathering } from "./planning";
+import { type Gathering } from "./planning";
 import type { ParticipationPersona } from "../characters/persona";
 import type { AvatarTone } from "../characters/characters";
+import { dateText } from "../lib/time";
 
 export default function MeetHello({
   persona,

@@ -5,7 +5,7 @@ import MascotMotion, { type MascotAction } from "../characters/MascotMotion";
 import BrandWordmark from "./BrandWordmark";
 import { FeelingCharacter, feelingLabels } from "../meetings/MeetingReflection";
 import PersonaPicker from "../characters/ParticipationPersona";
-import { dateText, gatheringImage } from "../meetings/planning";
+import { gatheringImage } from "../meetings/planning";
 import type {
   CommunityEvent,
   CommunityRoom,
@@ -13,6 +13,7 @@ import type {
   ParticipationRecord,
 } from "../api/community-types";
 import type { ParticipationPersona } from "../characters/persona";
+import { dateText } from "../lib/time";
 export function Brand() {
   return (
     <>

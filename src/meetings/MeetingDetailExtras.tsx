@@ -6,8 +6,9 @@ import type { AvatarTone } from "../characters/characters";
 import type { CharacterAccessory } from "../characters/persona";
 import { communityApi } from "../api/community-api";
 import type { PublicPlace } from "../map/places";
-import { gatheringImage, dateText } from "./planning";
+import { gatheringImage } from "./planning";
 import type { CommunityEvent, CommunityUser } from "../api/community-types";
+import { dateText } from "../lib/time";
 
 // Who is coming: host first, up to six faces, the rest as "+N".
 export function MeetingFaces({ event }: { event: CommunityEvent }) {

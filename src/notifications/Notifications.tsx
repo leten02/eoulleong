@@ -13,7 +13,7 @@ import {
 import Modal from "../ui/Modal";
 import TeongEmpty from "../ui/TeongEmpty";
 import { communityApi } from "../api/community-api";
-import { when } from "../community/board/shared";
+import { relativeTime } from "../lib/time";
 
 type Item = {
   id: string;
@@ -101,7 +101,7 @@ export function NotificationInbox({
                   <span className="notify-text">
                     <strong>{item.title}</strong>
                     {item.body && <small>{item.body}</small>}
-                    <time dateTime={item.createdAt}>{when(item.createdAt)}</time>
+                    <time dateTime={item.createdAt}>{relativeTime(item.createdAt)}</time>
                   </span>
                 </button>
               </li>

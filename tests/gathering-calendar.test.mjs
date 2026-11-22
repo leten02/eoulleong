@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calendarMonth, koreanToday, activityArt } from "../src/meetings/gathering-calendar.ts";
+import { calendarMonth, activityArt } from "../src/meetings/gathering-calendar.ts";
+import { koreanToday } from "../src/lib/time.ts";
 test("calendar aligns real days to weekday columns without inventing records", () => {
   const month = calendarMonth(2026, 10);
   assert.equal(month[0].date, "2026-11-01");

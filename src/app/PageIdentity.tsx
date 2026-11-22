@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { Car, ChevronRight, House, MapPin } from "lucide-react";
 import { GrapeArt } from "../ui/Illustrations";
 import MascotMotion from "../characters/MascotMotion";
-import { dateText } from "../meetings/planning";
 import type { CommunityEvent } from "../api/community-types";
 import "./page-identity.css";
+import { dateText } from "../lib/time";
 
 // 함께 귀가: the scene is the way home itself, from the meeting point to the neighbourhood.
 export function RideRoute({

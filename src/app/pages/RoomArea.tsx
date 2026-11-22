@@ -1,4 +1,4 @@
-import { OrderSummary } from "../../orders/SharedOrders";
+import { OrderSummary } from "../../orders/OrderSummary";
 import MeetingMap from "../../map/MeetingMap";
 import {
   CalendarClock,
@@ -22,10 +22,10 @@ import { PlaceActions, MeetingQuestions } from "../../meetings/MeetingDetailExtr
 import { hasMenu, itemsText } from "../../orders/shared-orders";
 import { GrapeArt, CarArt } from "../../ui/Illustrations";
 import { parsePublicPlace } from "../../map/places";
-import { dateText } from "../../meetings/planning";
 import { useApp } from "../useAppState";
 import { menu } from "../routing";
 import { EventCard } from "../AppParts";
+import { dateText } from "../../lib/time";
 export default function RoomArea() {
   const {
     page,

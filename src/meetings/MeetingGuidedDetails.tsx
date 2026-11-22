@@ -4,7 +4,7 @@ import { CharacterPrompt } from "../ui/GuidedSheet";
 import { askReport } from "../safety/Safety";
 import MeetingMap from "../map/MeetingMap";
 import { parsePublicPlace } from "../map/places";
-import { gatheringImage, dateText } from "./planning";
+import { gatheringImage } from "./planning";
 import {
   MeetingFaces,
   PlaceActions,
@@ -12,6 +12,7 @@ import {
   SimilarMeetings,
 } from "./MeetingDetailExtras";
 import type { CommunityEvent, CommunityUser } from "../api/community-types";
+import { dateText } from "../lib/time";
 
 const prompts: Record<string, string> = {
   "같이 저녁 먹기": "같이 밥 먹을래요?",

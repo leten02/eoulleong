@@ -4,9 +4,9 @@ import { useLayoutEffect, useRef } from "react";
 import MascotMotion from "../characters/MascotMotion";
 import { FriendAvatar } from "../characters/FriendAvatar";
 import { GrapeArt, BasketArt } from "../ui/Illustrations";
-import { dateText } from "../meetings/planning";
 import type { CommunityEvent, ParticipationRecord } from "../api/community-types";
 import "./home-hero.css";
+import { dateText } from "../lib/time";
 export default function HomeHero({
   ready,
   count,

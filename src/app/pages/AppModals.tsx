@@ -1,5 +1,6 @@
 import PostEditor from "../../community/board/PostEditor";
-import { OrderDetails, ReserveOrderForm } from "../../orders/SharedOrders";
+import OrderDetails from "../../orders/OrderGuidedDetails";
+import ReserveOrderForm from "../../orders/OrderReserveFlow";
 import OrderProposalChat from "../../orders/OrderProposalChat";
 import { type FormEvent } from "react";
 import { ShieldCheck } from "lucide-react";

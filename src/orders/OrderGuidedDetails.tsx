@@ -5,13 +5,13 @@ import {
   orderState,
   orderLabels,
   money,
-  orderTime,
   hasMenu,
   priceLabel,
   itemsTotal,
   itemsText,
 } from "./shared-orders";
 import { CharacterPrompt, SheetSteps } from "../ui/GuidedSheet";
+import { orderTime } from "../lib/time";
 type Props = {
   event: CommunityEvent;
   busy: boolean;

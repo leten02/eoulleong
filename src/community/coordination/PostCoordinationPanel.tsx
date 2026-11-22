@@ -16,9 +16,9 @@ import {
   ConfirmCoordination,
   StartCoordination,
   ExtraTimeForm,
-  timeLabel,
 } from "./CoordinationForms";
 import "./coordination.css";
+import { timeLabel } from "../../lib/time";
 type Props = {
   post: BoardPost;
   user: CommunityUser | null;

@@ -1,4 +1,3 @@
-import { nowForInput } from "../../ui/korean-validation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Plus, X } from "lucide-react";
 import { CharacterPrompt, SheetSteps } from "../../ui/GuidedSheet";
@@ -6,16 +5,7 @@ import { MeetingPlacePicker } from "../../map/MeetingMap";
 import type { BoardPost, PostCoordination, CoordinationSlot } from "../../api/community-types";
 import type { PublicPlace } from "../../map/places";
 import { activityChoices } from "./activities";
-export const timeLabel = (value: string) =>
-  new Intl.DateTimeFormat("ko-KR", {
-    month: "long",
-    day: "numeric",
-    weekday: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: "Asia/Seoul",
-  }).format(new Date(value));
+import { nowForInput, timeLabel } from "../../lib/time";
 function nextEvening(days: number) {
   const date = new Date(Date.now() + days * 86400000 + 9 * 3600000).toISOString().slice(0, 10);
   return date + "T18:30";

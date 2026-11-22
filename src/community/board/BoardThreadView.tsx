@@ -14,17 +14,8 @@ import type {
 import PostEditor from "./PostEditor";
 import ReplyComposer from "./ReplyComposer";
 import EditComment from "./EditComment";
-import {
-  labels,
-  errorText,
-  when,
-  fullDate,
-  PostMedia,
-  PolicyInfo,
-  PostActions,
-  Manage,
-  copyPost,
-} from "./shared";
+import { labels, errorText, PostMedia, PolicyInfo, PostActions, Manage, copyPost } from "./shared";
+import { fullDate, relativeTime } from "../../lib/time";
 export default function BoardThreadView({
   coordination,
   postId,
@@ -181,7 +172,7 @@ export default function BoardThreadView({
             <div className="board-post-main">
               <header>
                 <strong>{post!.author.name}</strong>
-                <time dateTime={post!.createdAt}>{when(post!.createdAt)}</time>
+                <time dateTime={post!.createdAt}>{relativeTime(post!.createdAt)}</time>
                 <Manage
                   canEdit={post!.canEdit}
                   canDelete={post!.canDelete}
@@ -252,7 +243,7 @@ export default function BoardThreadView({
                 <div className="board-post-main">
                   <header>
                     <strong>{comment.author.name}</strong>
-                    <time dateTime={comment.createdAt}>{when(comment.createdAt)}</time>
+                    <time dateTime={comment.createdAt}>{relativeTime(comment.createdAt)}</time>
                     <Manage
                       canEdit={comment.canEdit}
                       canDelete={comment.canDelete}

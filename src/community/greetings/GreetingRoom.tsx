@@ -4,8 +4,8 @@ import Modal from "../../ui/Modal";
 import { communityApi, CommunityError } from "../../api/community-api";
 import type { CommunityUser, PostCoordination } from "../../api/community-types";
 import { emptyPersona } from "../../characters/persona";
-import { timeLabel } from "../coordination/CoordinationForms";
 import "./greetings.css";
+import { timeLabel } from "../../lib/time";
 
 type Message = {
   id: string;

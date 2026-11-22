@@ -1,3 +1,4 @@
+import { nowForInput } from "../../ui/korean-validation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Plus, X } from "lucide-react";
 import { CharacterPrompt, SheetSteps } from "../../ui/GuidedSheet";
@@ -174,7 +175,7 @@ export function StartCoordination({
                       required
                       type="datetime-local"
                       value={slot}
-                      min={nextEvening(0).slice(0, 10) + "T00:00"}
+                      min={nowForInput()}
                       onChange={(e) =>
                         setSlots(
                           slots.map((s, n) => (n === i ? e.target.value : s)),
@@ -506,6 +507,7 @@ export function ExtraTimeForm({ busy, error, onSubmit }: FormProps) {
         <input
           type="datetime-local"
           required
+          min={nowForInput()}
           value={startsAt}
           onChange={(e) => setStartsAt(e.target.value)}
         />

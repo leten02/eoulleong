@@ -13,7 +13,7 @@ export type CommunityNeighbor={id:string;name:string;avatar:AvatarTone;accessory
 export type CommunityProposal={id:string;status:'pending'|'accepted';myRole:'driver'|'passenger';myAccepted:boolean;peerAccepted:boolean;peer:{id:string;name:string;avatar:AvatarTone;accessory:CharacterAccessory};area:string;time:string;createdAt:string;peerDrop?:{lat:number;lng:number;kind:'public'|'home'}|null;departedAt?:string|null;arrivedAt?:string|null;grapes?:number|null};
 export type MeetingFeeling='happy'|'sad';
 export type ParticipationRecord={gatheringId:string;avatar:AvatarTone;name:string;feeling:MeetingFeeling|null;recordedAt:string|null};
-export type CommunityBoot={greetingEnabled?:boolean;coordinationEnabled?:boolean;boardEnabled?:boolean;ordersEnabled?:boolean;me:CommunityUser|null;events:CommunityEvent[];mine:CommunityEvent[];participationRecords:ParticipationRecord[]};
+export type CommunityBoot={greetingEnabled?:boolean;coordinationEnabled?:boolean;boardEnabled?:boolean;ordersEnabled?:boolean;me:CommunityUser|null;events:CommunityEvent[];mine:CommunityEvent[];cancelledMine?:CommunityEvent[];participationRecords:ParticipationRecord[]};
 export type CommunityRoom={event:CommunityEvent;isHost:boolean;me:{id:string;persona:ParticipationPersona;card:{intro:string;interests:string[];visible:boolean};plan:ReturnPlan};members:CommunityMember[];messages:CommunityMessage[];neighbors:CommunityNeighbor[];proposals:CommunityProposal[]};
 export type ReviewRequest={id:string;name:string;workplace:string;status:string};
 

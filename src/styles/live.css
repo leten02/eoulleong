@@ -232,3 +232,5 @@
   75%{transform:rotate(6deg)}
  }
 }
+.live-event-picture span.is-cancelled{background:#6b7280;color:#fff}.live-cancelled-note{margin:4px 0 0;padding:12px;border-radius:14px;background:var(--surface-muted,#f3f4f6);color:#6b7280;text-align:center;font-weight:600}
+.live-event-card:has(.live-cancelled-note) img{filter:grayscale(1);opacity:.7}

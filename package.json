@@ -10,7 +10,8 @@
     "test": "node --test tests/*.test.mjs",
     "db:migrate": "node --env-file=.env.local scripts/migrate-community.mjs",
     "test:integration": "node --env-file=.env.local scripts/verify-community.mjs",
-    "build:vercel": "pnpm build && node scripts/prepare-vercel.mjs"
+    "build:vercel": "pnpm build && node scripts/prepare-vercel.mjs",
+    "e2e": "node scripts/e2e/run.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

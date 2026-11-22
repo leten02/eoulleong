@@ -14,7 +14,7 @@
     "e2e": "node scripts/e2e/run.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"server/**/*.mjs\" \"scripts/**/*.{mjs,js}\" \"tests/**/*.mjs\" vite.config.mjs",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"server/**/*.mjs\" \"scripts/**/*.{mjs,js}\" \"tests/**/*.mjs\" vite.config.mjs",
-    "lint": "eslint ."
+    "lint": "eslint --max-warnings 0 ."
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

@@ -41,6 +41,7 @@ export default function MeetingMap({
       observer?.disconnect();
       marker?.setMap(null);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- redraw only when the coordinates change; place is a new object every render.
   }, [mapsKey, place?.lat, place?.lng]);
   return (
     <section className="meeting-map">

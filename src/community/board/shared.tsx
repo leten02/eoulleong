@@ -13,11 +13,12 @@ export const emptyPolicy: YouthPolicy = {
   deadline: "",
   contact: "",
 };
-export const errorText = (e: unknown) =>
-  e instanceof Error ? e.message : "다시 시도해 주세요.";
+export const errorText = (e: unknown) => (e instanceof Error ? e.message : "다시 시도해 주세요.");
 // Recent posts read as "방금 · 5분 전 · 3시간 전 · 어제"; older ones show the date (with the year only if it differs).
 export function when(value: string, now = Date.now()) {
-  const t = Date.parse(value), diff = Math.max(0, now - t), minute = 60000;
+  const t = Date.parse(value),
+    diff = Math.max(0, now - t),
+    minute = 60000;
   if (diff < minute) return "방금";
   if (diff < 60 * minute) return `${Math.floor(diff / minute)}분 전`;
   if (diff < 24 * 60 * minute) return `${Math.floor(diff / (60 * minute))}시간 전`;
@@ -33,8 +34,7 @@ export function when(value: string, now = Date.now()) {
 function expired(policy: YouthPolicy) {
   return (
     !!policy.deadline &&
-    policy.deadline <
-      new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10)
+    policy.deadline < new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10)
   );
 }
 // Okcheon County press photos under KOGL type 4 (credit, non-commercial, no changes):
@@ -96,8 +96,7 @@ export function PolicyInfo({
       )}
       <span className={expired(policy) ? "policy-ended" : "policy-deadline"}>
         {policy.deadline
-          ? (expired(policy) ? "신청 마감 · " : "신청 기한 · ") +
-            policy.deadline
+          ? (expired(policy) ? "신청 마감 · " : "신청 기한 · ") + policy.deadline
           : "이용·신청 일정은 공식 안내에서 확인"}
       </span>
       <p>
@@ -148,11 +147,7 @@ export function PostActions({
         <Heart size={20} fill={post.liked ? "currentColor" : "none"} />
         <span>{post.likes || ""}</span>
       </button>
-      <button
-        type="button"
-        aria-label={`답글 ${post.commentCount}개 보기`}
-        onClick={onOpen}
-      >
+      <button type="button" aria-label={`답글 ${post.commentCount}개 보기`} onClick={onOpen}>
         <MessageCircle size={20} />
         <span>{post.commentCount || ""}</span>
       </button>
@@ -184,7 +179,18 @@ export function Manage({
       <div>
         {canEdit && <button onClick={onEdit}>수정</button>}
         {canDelete && <button onClick={onDelete}>삭제</button>}
-        {report && <button onClick={(e) => { (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open"); onReport!(); }}>신고</button>}
+        {report && (
+          <button
+            onClick={(e) => {
+              (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute(
+                "open",
+              );
+              onReport!();
+            }}
+          >
+            신고
+          </button>
+        )}
       </div>
     </details>
   ) : null;
@@ -219,7 +225,12 @@ export async function copyPost(
 
 // Policy dates always show the full date with the year.
 export function fullDate(value: string) {
-  return new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(value));
+  return new Intl.DateTimeFormat("ko-KR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "Asia/Seoul",
+  }).format(new Date(value));
 }
 
 // A post's photo and the meeting it reviews, shown under the text.
@@ -239,7 +250,12 @@ export function PostMedia({ post }: { post: BoardPost }) {
       )}
       {post.recap && (
         <span className="post-recap">
-          <img src={gatheringImage({ activity: post.recap.activity } as Parameters<typeof gatheringImage>[0])} alt="" />
+          <img
+            src={gatheringImage({ activity: post.recap.activity } as Parameters<
+              typeof gatheringImage
+            >[0])}
+            alt=""
+          />
           <span>
             <small>함께한 모임 · {post.recap.count}명</small>
             <strong>{post.recap.title}</strong>

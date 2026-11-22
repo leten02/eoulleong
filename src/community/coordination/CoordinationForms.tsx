@@ -3,11 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Plus, X } from "lucide-react";
 import { CharacterPrompt, SheetSteps } from "../../ui/GuidedSheet";
 import { MeetingPlacePicker } from "../../map/MeetingMap";
-import type {
-  BoardPost,
-  PostCoordination,
-  CoordinationSlot,
-} from "../../api/community-types";
+import type { BoardPost, PostCoordination, CoordinationSlot } from "../../api/community-types";
 import type { PublicPlace } from "../../map/places";
 import { activityChoices } from "./activities";
 export const timeLabel = (value: string) =>
@@ -21,9 +17,7 @@ export const timeLabel = (value: string) =>
     timeZone: "Asia/Seoul",
   }).format(new Date(value));
 function nextEvening(days: number) {
-  const date = new Date(Date.now() + days * 86400000 + 9 * 3600000)
-    .toISOString()
-    .slice(0, 10);
+  const date = new Date(Date.now() + days * 86400000 + 9 * 3600000).toISOString().slice(0, 10);
   return date + "T18:30";
 }
 type FormProps = {
@@ -85,17 +79,12 @@ export function StartCoordination({
         });
       }}
     >
-      <SheetSteps
-        current={step}
-        labels={["모임 조건", "가능한 시간", "후보 조율", "장소 확인"]}
-      />
+      <SheetSteps current={step} labels={["모임 조건", "가능한 시간", "후보 조율", "장소 확인"]} />
       <div ref={body} className="guided-body profile-form coordination-form">
         <h3 className="sr-only" ref={heading} tabIndex={-1}>
           {step === 0 ? "모임 조건 정하기" : "가능한 시간 고르기"}
         </h3>
-        <CharacterPrompt
-          text={step === 0 ? "어떤 모임을 열까요?" : "언제 같이 만날까요?"}
-        />
+        <CharacterPrompt text={step === 0 ? "어떤 모임을 열까요?" : "언제 같이 만날까요?"} />
         {step === 0 ? (
           <>
             {!titleFixed && (
@@ -112,11 +101,7 @@ export function StartCoordination({
             )}
             <label>
               같이 할 일
-              <select
-                required
-                value={activity}
-                onChange={(e) => setActivity(e.target.value)}
-              >
+              <select required value={activity} onChange={(e) => setActivity(e.target.value)}>
                 <option value="" disabled>
                   골라 주세요
                 </option>
@@ -150,10 +135,7 @@ export function StartCoordination({
               </label>
               <label>
                 함께할 시간
-                <select
-                  value={duration}
-                  onChange={(e) => setDuration(Number(e.target.value))}
-                >
+                <select value={duration} onChange={(e) => setDuration(Number(e.target.value))}>
                   {[60, 90, 120].map((m) => (
                     <option key={m} value={m}>
                       {m}분
@@ -177,9 +159,7 @@ export function StartCoordination({
                       value={slot}
                       min={nowForInput()}
                       onChange={(e) =>
-                        setSlots(
-                          slots.map((s, n) => (n === i ? e.target.value : s)),
-                        )
+                        setSlots(slots.map((s, n) => (n === i ? e.target.value : s)))
                       }
                     />
                   </label>
@@ -199,9 +179,7 @@ export function StartCoordination({
                 <button
                   type="button"
                   className="text-link"
-                  onClick={() =>
-                    setSlots([...slots, nextEvening(slots.length + 1)])
-                  }
+                  onClick={() => setSlots([...slots, nextEvening(slots.length + 1)])}
                 >
                   <Plus size={16} />
                   시간 추가
@@ -215,8 +193,7 @@ export function StartCoordination({
                 checked={consent}
                 onChange={(e) => setConsent(e.target.checked)}
               />
-              나는 위 시간에 참석할 수 있어요. 가능한 시간과 인원 집계로
-              조율하는 데 동의해요.
+              나는 위 시간에 참석할 수 있어요. 가능한 시간과 인원 집계로 조율하는 데 동의해요.
             </label>
           </>
         )}
@@ -227,15 +204,8 @@ export function StartCoordination({
         )}
       </div>
       <footer className="guided-actions">
-        <button
-          className="btn primary full"
-          disabled={busy || (step === 1 && !consent)}
-        >
-          {busy
-            ? "모집을 열고 있어요…"
-            : step === 0
-              ? "다음 · 가능한 시간"
-              : submitLabel}
+        <button className="btn primary full" disabled={busy || (step === 1 && !consent)}>
+          {busy ? "모집을 열고 있어요…" : step === 0 ? "다음 · 가능한 시간" : submitLabel}
           <ArrowRight size={17} />
         </button>
         {step === 0 && onBack && (
@@ -244,12 +214,7 @@ export function StartCoordination({
           </button>
         )}
         {step === 1 && (
-          <button
-            type="button"
-            className="text-link"
-            disabled={busy}
-            onClick={() => setStep(0)}
-          >
+          <button type="button" className="text-link" disabled={busy} onClick={() => setStep(0)}>
             모임 조건 다시 보기
           </button>
         )}
@@ -266,13 +231,10 @@ export function AvailabilityForm({
   const normalize = (s: string) => new Date(s).toISOString();
   const [slots, setSlots] = useState(plan.mine.map(normalize)),
     [consent, setConsent] = useState(plan.mine.length > 0);
-  const available = plan.slots.filter(
-    (s) => Date.parse(s.startsAt) > Date.now(),
-  );
+  const available = plan.slots.filter((s) => Date.parse(s.startsAt) > Date.now());
   // The panel remounts this form with the saved answer, so an unchanged selection means it is already saved.
   const saved =
-    plan.mine.length > 0 &&
-    [...slots].sort().join() === plan.mine.map(normalize).sort().join();
+    plan.mine.length > 0 && [...slots].sort().join() === plan.mine.map(normalize).sort().join();
   return (
     <form
       className="coordination-availability"
@@ -287,18 +249,13 @@ export function AvailabilityForm({
           const key = normalize(s.startsAt),
             selected = slots.includes(key);
           return (
-            <label
-              className={"coordination-time" + (selected ? " is-selected" : "")}
-              key={key}
-            >
+            <label className={"coordination-time" + (selected ? " is-selected" : "")} key={key}>
               <input
                 type="checkbox"
                 checked={selected}
                 disabled={busy}
                 onChange={() =>
-                  setSlots(
-                    selected ? slots.filter((t) => t !== key) : [...slots, key],
-                  )
+                  setSlots(selected ? slots.filter((t) => t !== key) : [...slots, key])
                 }
               />
               <span>
@@ -311,17 +268,11 @@ export function AvailabilityForm({
       </fieldset>
       {!!slots.length && (
         <label className="checkbox-row">
-          <input
-            type="checkbox"
-            checked={consent}
-            onChange={(e) => setConsent(e.target.checked)}
-          />
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
           선택한 시간을 모임 조율에 사용하는 데 동의해요.
         </label>
       )}
-      <p className="coordination-note">
-        참여 의향이에요. 약속 확정 후 참여는 직접 신청해요.
-      </p>
+      <p className="coordination-note">참여 의향이에요. 약속 확정 후 참여는 직접 신청해요.</p>
       {error && (
         <p role="alert" className="form-error">
           {error}
@@ -329,8 +280,7 @@ export function AvailabilityForm({
       )}
       {saved && !busy && (
         <p role="status" className="coordination-saved">
-          가능한 시간을 남겼어요. 제안자가 시간을 정하면 이 글에서 바로 참여할 수
-          있어요.
+          가능한 시간을 남겼어요. 제안자가 시간을 정하면 이 글에서 바로 참여할 수 있어요.
         </p>
       )}
       <button
@@ -342,10 +292,10 @@ export function AvailabilityForm({
           : saved
             ? "가능한 시간 저장됨"
             : slots.length
-            ? "가능한 시간 저장"
-            : plan.mine.length
-              ? "참여 의향 철회"
-              : "가능한 시간이 없어요"}
+              ? "가능한 시간 저장"
+              : plan.mine.length
+                ? "참여 의향 철회"
+                : "가능한 시간이 없어요"}
       </button>
     </form>
   );
@@ -394,10 +344,7 @@ export function ConfirmCoordination({
         });
       }}
     >
-      <SheetSteps
-        current={3}
-        labels={["모임 조건", "가능한 시간", "후보 조율", "장소 확인"]}
-      />
+      <SheetSteps current={3} labels={["모임 조건", "가능한 시간", "후보 조율", "장소 확인"]} />
       <div className="guided-body profile-form coordination-form">
         <CharacterPrompt text="장소까지 확인하면 약속 완성!" />
         <section className="coordination-confirm-summary">
@@ -464,14 +411,12 @@ export function ConfirmCoordination({
           비용과 이용 조건을 확인했고, 모임지기로 참석해요.
         </label>
         <p className="coordination-note">
-          다른 사람은 확정된 약속을 확인한 뒤 직접 참여해요. 예약·결제·귀가는
-          자동으로 신청되지 않아요.
+          다른 사람은 확정된 약속을 확인한 뒤 직접 참여해요. 예약·결제·귀가는 자동으로 신청되지
+          않아요.
         </p>
         {(stale || error) && (
           <p role="alert" className="form-error">
-            {stale
-              ? "참여 의향이 바뀌었어요. 창을 닫고 후보를 다시 정리해 주세요."
-              : error}
+            {stale ? "참여 의향이 바뀌었어요. 창을 닫고 후보를 다시 정리해 주세요." : error}
           </p>
         )}
       </div>
@@ -521,9 +466,7 @@ export function ExtraTimeForm({ busy, error, onSubmit }: FormProps) {
         />
         나도 이 시간에 참석할 수 있어요.
       </label>
-      <p className="coordination-note">
-        기존 응답은 그대로 두고 새 시간에 대한 의향을 더 모아요.
-      </p>
+      <p className="coordination-note">기존 응답은 그대로 두고 새 시간에 대한 의향을 더 모아요.</p>
       {error && (
         <p role="alert" className="form-error">
           {error}

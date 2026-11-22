@@ -41,6 +41,8 @@ export default function GreetingRoom({
   const [cursor, setCursor] = useState<string | null | undefined>();
   const [name, setName] = useState(user.lastPersona?.name ?? "");
   const [body, setBody] = useState("");
+  // My message (and Podongi's typing dots) shown while the send is in flight.
+  const [pending, setPending] = useState<{ body: string; calling: boolean } | null>(null);
   const [calling, setCalling] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -48,6 +50,7 @@ export default function GreetingRoom({
   const firstScroll = useRef(false);
   const roomVersion = useRef(0);
   const tail = useRef<HTMLLIElement>(null);
+  const pendingTail = useRef<HTMLLIElement>(null);
   const postId = plan.postId;
   const meeting = plan.meeting;
 
@@ -161,23 +164,29 @@ export default function GreetingRoom({
     const payload = JSON.stringify([body.trim(), name.trim(), calling]);
     if (ticket.current?.payload !== payload)
       ticket.current = { id: crypto.randomUUID(), payload };
+    const sent = body.trim();
+    setPending({ body: sent, calling });
+    setBody("");
+    requestAnimationFrame(() =>
+      pendingTail.current?.scrollIntoView({ block: "nearest" }),
+    );
     try {
       const response = await communityApi<{ ok: boolean }>(
         calling ? "greeting.ask" : "greeting.send",
         {
           postId,
-          body,
+          body: sent,
           name,
           clientId: ticket.current.id,
         },
       );
       if (!response.ok) {
+        setBody(sent);
         setError(
           "포동이가 답변을 준비하고 있어요. 잠시 후 다시 확인해 주세요.",
         );
         return;
       }
-      setBody("");
       setCalling(false);
       ticket.current = undefined;
       setRoom(await communityApi<Room>("greeting.read", { postId }));
@@ -185,8 +194,10 @@ export default function GreetingRoom({
         tail.current?.scrollIntoView({ block: "nearest" }),
       );
     } catch (e) {
+      setBody(sent);
       setError(e instanceof Error ? e.message : "메시지를 보내지 못했어요.");
     } finally {
+      setPending(null);
       setBusy(false);
     }
   }
@@ -254,6 +265,22 @@ export default function GreetingRoom({
                 <p>{message.body}</p>
               </li>
             ))}
+            {pending && (
+              <li className="is-mine is-pending" ref={pendingTail}>
+                <strong>{name}</strong>
+                <p>{pending.body}</p>
+              </li>
+            )}
+            {pending?.calling && (
+              <li className="is-podongi is-typing">
+                <strong>포동이</strong>
+                <p aria-label="포동이가 답하는 중">
+                  <span />
+                  <span />
+                  <span />
+                </p>
+              </li>
+            )}
           </ol>
         </div>
         <footer className="guided-actions">

@@ -189,6 +189,30 @@ test(
           1,
         );
       });
+      await t.test("a saved Podongi look shows on that person's posts and replies", async () => {
+        const look = {
+          face: "bright",
+          hat: "beanie",
+          glasses: "",
+          top: "stripe",
+          neck: "",
+          shoes: "sneakers",
+        };
+        await assert.rejects(() => request(null, "profile.look", { avatar: "sage", look }), /AUTH/);
+        const saved = await request("qa:board:alice", "profile.look", { avatar: "sage", look });
+        assert.deepEqual(saved.look, look);
+        assert.equal(saved.lastPersona.avatar, "sage");
+        const boot = await request("qa:board:alice", "bootstrap");
+        assert.deepEqual(boot.me.look, look);
+        const fresh = (await request("qa:board:alice", "board.create", postData())).id;
+        const mine = (await request(null, "board.feed")).posts.find((p) => p.id === fresh);
+        assert.deepEqual(mine.author.look, look);
+        const thread = await request(null, "board.thread", { postId: fresh });
+        assert.deepEqual(thread.post.author.look, look);
+        // Policies are the operator team's posts; they keep the plain staff character.
+        const policy = (await request(null, "board.feed", { category: "policy" })).posts[0];
+        assert.equal(policy.author.look, undefined);
+      });
       await t.test("test scope is private and deleting a post hides its thread", async () => {
         const publicFeed = (
           await pool.query("SELECT eoulleong.request(NULL,false,false,'board.feed','{}') AS result")

@@ -112,7 +112,7 @@ export default function ReplyComposer({
         ) : (
           <p className="m-0 flex items-center gap-1.5 text-[13px] text-[#6b6f78]">
             <span className="inline-block size-6 [&_img]:size-6 [&_svg]:size-6">
-              <FriendAvatar tone={author?.avatar || "grape"} />
+              <FriendAvatar tone={author?.avatar || "grape"} look={author?.look} />
             </span>
             <strong className="text-ink">{draft.name}</strong> 이름으로 남겨요
             <button

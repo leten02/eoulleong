@@ -164,6 +164,28 @@
   width: 64px;
   height: 64px;
 }
+/* The avatar opens 포동이 꾸미기; a small tag under it says so. */
+.my-eoulleong-avatar.is-dress {
+  position: relative;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.my-dress-tag {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  box-shadow: 0 0 0 2px #fff;
+}
 .my-eoulleong-copy {
   display: grid;
   justify-items: start;

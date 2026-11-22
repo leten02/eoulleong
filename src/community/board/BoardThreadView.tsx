@@ -147,6 +147,7 @@ export default function BoardThreadView({
               <FriendAvatar
                 tone={post!.author.avatar}
                 accessory={post!.category === "policy" ? "staff" : undefined}
+                look={post!.author.look}
               />
             </div>
             <div className="board-post-main">
@@ -218,7 +219,7 @@ export default function BoardThreadView({
             {thread.comments.map((comment) => (
               <article className="board-post is-reply" key={comment.id}>
                 <div className="board-author-column">
-                  <FriendAvatar tone={comment.author.avatar} />
+                  <FriendAvatar tone={comment.author.avatar} look={comment.author.look} />
                 </div>
                 <div className="board-post-main">
                   <header>
@@ -256,6 +257,7 @@ export default function BoardThreadView({
                   ? {
                       name: user.lastPersona.name,
                       avatar: user.lastPersona.avatar,
+                      look: user.look,
                     }
                   : null
             }

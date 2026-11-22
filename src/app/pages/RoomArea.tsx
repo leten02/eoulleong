@@ -80,6 +80,7 @@ export default function RoomArea() {
                   <FriendAvatar
                     tone={roomData.me.persona.avatar}
                     accessory={roomData.me.persona.accessory}
+                    look={me.look}
                   />
                 ) : undefined
               }
@@ -321,6 +322,7 @@ export default function RoomArea() {
                           <FriendAvatar
                             tone={member.avatar}
                             accessory={member.accessory}
+                            look={member.look}
                             className="character-roam"
                           />
                           <strong>{member.name}</strong>

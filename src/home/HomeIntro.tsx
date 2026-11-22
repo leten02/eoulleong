@@ -56,7 +56,7 @@ export default function HomeIntro({manual=false}:{persona?:ParticipationPersona;
     <p className="splash-detail" aria-live="polite">{logo?'':current.detail}</p>
     <div className="splash-controls">
      <ol className="splash-dots" aria-label={`소개 ${step+1}/${introSteps.length}`}>{introSteps.map((s,i)=><li key={s.focus} className={i===step?'is-current':i<step?'is-done':undefined}/>)}</ol>
-     {!last&&<button type="button" className="text-link splash-skip" onClick={closeIntro}>건너뛰기</button>}
+     <button type="button" className="text-link splash-skip" onClick={closeIntro} hidden={last} aria-hidden={last||undefined}>건너뛰기</button>
     </div>
     <button className="btn full splash-start" onClick={last?seeGathering:next}>{current.reply}<ArrowRight size={18}/></button>
    </div>

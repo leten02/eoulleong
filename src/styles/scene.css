@@ -778,3 +778,4 @@
 .join-cost{display:flex;align-items:center;gap:6px;margin:4px 4px 0;font-size:14px;color:#46515e}
 .join-cost svg{color:var(--primary)}
 .live-join-flow .guided-body>.form-error{margin:0 0 8px}
+.trip-head>div{min-width:0}.trip-head>div>p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

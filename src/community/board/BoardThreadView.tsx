@@ -188,7 +188,7 @@ export default function BoardThreadView({
                 />
               </header>
               <span className={"board-category category-" + post!.category}>
-                {labels[post!.category]}
+                {post!.proposal ? "모임 제안" : post!.recap ? "모임 후기" : labels[post!.category]}
               </span>
               {post!.title && <h2>{post!.title}</h2>}
               <p className="board-body">{post!.body}</p>

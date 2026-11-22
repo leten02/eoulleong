@@ -66,6 +66,12 @@ export default function CommunityBoard({
     [editing, setEditing] = useState<BoardPost | null>(null),
     [deleting, setDeleting] = useState<BoardPost | null>(null),
     [link, setLink] = useState("");
+  // Short confirmations fade on their own so "올렸어요." doesn't linger after later actions.
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(""), 3000);
+    return () => clearTimeout(timer);
+  }, [notice]);
   const cursor = useRef<string | null>(null),
     flight = useRef<AbortController | null>(null),
     sequence = useRef(0);
@@ -457,6 +463,7 @@ export default function CommunityBoard({
                 try {
                   await communityApi("board.delete", { postId: deleting.id });
                   setDeleting(null);
+                  setNotice("글을 지웠어요.");
                   await load();
                 } catch (e) {
                   setError(errorText(e));

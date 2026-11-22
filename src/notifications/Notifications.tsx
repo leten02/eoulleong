@@ -37,9 +37,10 @@ export async function enablePush(publicKey:string){
 export async function disablePush(){const reg=await navigator.serviceWorker.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub){await communityApi('push.unsubscribe',{endpoint:sub.endpoint}).catch(()=>undefined);await sub.unsubscribe()}}
 
 export function PushToggle({publicKey,onNotice}:{publicKey:string;onNotice:(m:string)=>void}){
- const [on,setOn]=useState(false),[busy,setBusy]=useState(false);const support=pushSupport();
- useEffect(()=>{void pushEnabled().then(setOn)},[]);
+ const [on,setOn]=useState(false),[busy,setBusy]=useState(false),[blocked,setBlocked]=useState(false);const support=pushSupport();
+ // A browser-level "block" can't be undone from the page, so say where to change it instead of staying silently 꺼짐.
+ useEffect(()=>{void pushEnabled().then(setOn);if(support==='ok')setBlocked(Notification.permission==='denied')},[support]);
  if(!publicKey)return null;
- async function toggle(){setBusy(true);try{if(on){await disablePush();setOn(false);onNotice('이 기기 알림을 껐어요.')}else{await enablePush(publicKey);setOn(true);onNotice('이 기기로 알림을 보내 드릴게요.')}}catch(e){onNotice(e instanceof Error?e.message:'알림을 켜지 못했어요.')}finally{setBusy(false)}}
- return <li><button type="button" disabled={busy||support!=='ok'} onClick={()=>void toggle()} role="switch" aria-checked={on}><span>이 기기로 알림 받기</span><em>{support==='ios-browser'?'홈 화면에 추가하면 켤 수 있어요':support==='none'?'이 브라우저는 안 돼요':on?'켜짐':'꺼짐'}</em>{support==='ok'&&<i className={`switch${on?' is-on':''}`} aria-hidden="true"/>}</button></li>;
+ async function toggle(){if(blocked&&!on){setBlocked(Notification.permission==='denied');if(Notification.permission==='denied'){onNotice('브라우저에서 알림이 막혀 있어요. 주소창 왼쪽 자물쇠 → 알림 → 허용으로 바꾼 뒤 다시 눌러 주세요.');return}}setBusy(true);try{if(on){await disablePush();setOn(false);onNotice('이 기기 알림을 껐어요.')}else{await enablePush(publicKey);setOn(true);onNotice('이 기기로 알림을 보내 드릴게요.')}}catch(e){if(support==='ok'&&Notification.permission==='denied')setBlocked(true);onNotice(e instanceof Error?e.message:'알림을 켜지 못했어요.')}finally{setBusy(false)}}
+ return <li><button type="button" disabled={busy||support!=='ok'} onClick={()=>void toggle()} role="switch" aria-checked={on}><span>이 기기로 알림 받기</span><em>{support==='ios-browser'?'홈 화면에 추가하면 켤 수 있어요':support==='none'?'이 브라우저는 안 돼요':on?'켜짐':blocked?'브라우저에서 막혀 있어요':'꺼짐'}</em>{support==='ok'&&<i className={`switch${on?' is-on':''}`} aria-hidden="true"/>}</button></li>;
 }

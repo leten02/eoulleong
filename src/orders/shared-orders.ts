@@ -16,15 +16,6 @@ export const orderLabels: Record<OrderState, string> = {
   collecting: "함께 모으는 중",
 };
 export const money = (amount: number) => amount.toLocaleString("ko-KR") + "원";
-export const orderTime = (value: string) =>
-  new Intl.DateTimeFormat("ko-KR", {
-    month: "numeric",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: "Asia/Seoul",
-  }).format(new Date(value));
 export const orderTemplates = [
   {
     id: "split",

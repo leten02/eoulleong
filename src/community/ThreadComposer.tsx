@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { FriendAvatar } from "../characters/FriendAvatar";
 import { communityApi } from "../api/community-api";
-import { gatheringImage, dateText } from "../meetings/planning";
+import { gatheringImage } from "../meetings/planning";
 import type { CommunityEvent, CommunityUser, PostCategory } from "../api/community-types";
+import { dateText } from "../lib/time";
 
 // Phone photos are shrunk in the browser (max 1280px, JPEG) so uploads stay small and fast.
 async function shrink(file: File) {

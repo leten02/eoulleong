@@ -46,14 +46,12 @@ export default function DropPointForm({
           new k.services.Places().keywordSearch(query, (data: any[], state: string) =>
             ok(
               state === "OK"
-                ? data
-                    .slice(0, 5)
-                    .map((p) => ({
-                      name: p.place_name,
-                      address: p.road_address_name || p.address_name,
-                      lat: Number(p.y),
-                      lng: Number(p.x),
-                    }))
+                ? data.slice(0, 5).map((p) => ({
+                    name: p.place_name,
+                    address: p.road_address_name || p.address_name,
+                    lat: Number(p.y),
+                    lng: Number(p.x),
+                  }))
                 : [],
             ),
           ),
@@ -63,14 +61,12 @@ export default function DropPointForm({
           new k.services.Geocoder().addressSearch(query, (data: any[], state: string) =>
             ok(
               state === "OK"
-                ? data
-                    .slice(0, 5)
-                    .map((a) => ({
-                      name: a.road_address?.address_name || a.address_name,
-                      address: a.address_name,
-                      lat: Number(a.y),
-                      lng: Number(a.x),
-                    }))
+                ? data.slice(0, 5).map((a) => ({
+                    name: a.road_address?.address_name || a.address_name,
+                    address: a.address_name,
+                    lat: Number(a.y),
+                    lng: Number(a.x),
+                  }))
                 : [],
             ),
           ),

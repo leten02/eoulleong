@@ -1,9 +1,10 @@
 import { useState, useRef, useLayoutEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { calendarMonth, koreanToday, activityArt } from "./gathering-calendar";
+import { calendarMonth, activityArt } from "./gathering-calendar";
 import { FeelingCharacter, feelingLabels } from "./MeetingReflection";
 import type { CommunityEvent, ParticipationRecord } from "../api/community-types";
 import "./gathering-calendar.css";
+import { koreanToday } from "../lib/time";
 export default function GatheringCalendar({
   events,
   records = [],

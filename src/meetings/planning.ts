@@ -13,14 +13,6 @@ export type Gathering = {
   cost: string;
   source: "example" | "operator" | "member";
 };
-export function dateText(date: string) {
-  return new Intl.DateTimeFormat("ko-KR", {
-    month: "long",
-    day: "numeric",
-    weekday: "long",
-    timeZone: "Asia/Seoul",
-  }).format(new Date(date + "T12:00:00+09:00"));
-}
 export function gatheringImage(event: Gathering) {
   return event.activity === "보드게임 한 판"
     ? "/generated/cute-games.png"

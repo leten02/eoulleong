@@ -7,13 +7,7 @@ import { parsePublicPlace } from "../map/places";
 import { communityApi } from "../api/community-api";
 import { Timeline } from "./RideHome";
 import type { CommunityEvent, CommunityRoom, DropPoint } from "../api/community-types";
-
-const clock = (ms: number) =>
-  new Intl.DateTimeFormat("ko-KR", {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "Asia/Seoul",
-  }).format(new Date(ms));
+import { clockTime } from "../lib/time";
 
 // First screen of 함께 귀가 in the same ride-app layout as the detail: the way home on a full-width map,
 // then a sheet with time to home and the 출발 → 하차 timeline. Without a gathering, the nearest one is a preview.
@@ -108,7 +102,7 @@ export default function RideLanding({
         </div>
         <Timeline
           route={route}
-          startTime={Number.isFinite(base) ? clock(base) : time}
+          startTime={Number.isFinite(base) ? clockTime(base) : time}
           meetingPoint={event.meetingPoint}
           stops={[]}
           destination={destination}

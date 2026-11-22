@@ -1,34 +1,18 @@
-import { BasketArt } from "../ui/Illustrations";
-import TeongEmpty from "../ui/TeongEmpty";
+// The full 함께 주문 proposal form (filled from Podongi's chat draft, reviewed field by field).
 import { orderProblem } from "./order-problem";
-import { nowForInput } from "../ui/korean-validation";
 import { useState, useEffect, type FormEvent } from "react";
 import DisabledHint from "../ui/DisabledHint";
-import { ArrowRight, Plus, MapPin, Clock, X } from "lucide-react";
-import type {
-  CommunityEvent,
-  CommunityUser,
-  SharedOrder,
-  ReturnPlan,
-} from "../api/community-types";
+import { ArrowRight, Plus, X } from "lucide-react";
+import type { CommunityUser, ReturnPlan } from "../api/community-types";
 import type { ParticipationPersona } from "../characters/persona";
-import { emptyPersona, normalizePersona } from "../characters/persona";
+import { emptyPersona } from "../characters/persona";
 import SavedIdentity from "../characters/SavedIdentity";
 import { MeetingPlacePicker } from "../map/MeetingMap";
-import {
-  hasMenu,
-  priceLabel,
-  seatsLeft,
-  orderState,
-  orderLabels,
-  money,
-  orderTime,
-  orderTemplates,
-  orderTemplate,
-  type OrderTemplateId,
-} from "./shared-orders";
+import { money, orderTemplate, type OrderTemplateId } from "./shared-orders";
 import type { PublicPlace } from "../map/places";
 import "./shared-orders.css";
+import { nowForInput } from "../lib/time";
+
 const selfPlan: ReturnPlan = {
   mode: "self",
   area: "",
@@ -37,202 +21,6 @@ const selfPlan: ReturnPlan = {
   sameGender: false,
   seats: 0,
 };
-
-export function OrderSummary({
-  event,
-  compact = false,
-}: {
-  event: CommunityEvent;
-  compact?: boolean;
-}) {
-  const o = event.order!;
-  const state = orderState(o, event.status === "cancelled");
-  return (
-    <div className="order-summary">
-      <span className={`order-status status-${state}`}>{orderLabels[state]}</span>
-      {!compact && <h2>{event.title}</h2>}
-      <p className="order-item">{o.item}</p>
-      <dl className="order-facts">
-        <div>
-          <dt>{hasMenu(o) ? `메뉴 ${o.options!.length}가지` : `1${o.unit}당`}</dt>
-          <dd>{priceLabel(o)}</dd>
-        </div>
-        <div>
-          <dt>함께 모은 수량</dt>
-          <dd>
-            {o.quantity}
-            <small>
-              {" "}
-              / 최소 {o.minimum}
-              {o.unit}
-            </small>
-          </dd>
-        </div>
-      </dl>
-      <div
-        className="order-progress"
-        role="progressbar"
-        aria-label="최소 수량까지 모인 주문"
-        aria-valuemin={0}
-        aria-valuemax={o.minimum}
-        aria-valuenow={Math.min(o.quantity, o.minimum)}
-      >
-        <span style={{ width: Math.min(100, (o.quantity / o.minimum) * 100) + "%" }} />
-      </div>
-      <div className="order-logistics">
-        <p>
-          <Clock size={17} />
-          {o.scheduleTbd
-            ? `선착 ${o.maximum}${o.unit} · ${seatsLeft(o)}${o.unit} 남음`
-            : `${orderTime(o.deadline)} 신청 마감`}
-        </p>
-        {!compact && (
-          <>
-            <p>
-              <MapPin size={17} />
-              {event.meetingPoint}
-            </p>
-            <p>
-              {o.scheduleTbd ? "날짜 미정" : `이용 ${orderTime(event.startsAt)}`} · 제공 제안{" "}
-              {o.supplier}
-            </p>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
-export function SharedOrderDiscovery({
-  events,
-  query,
-  ready,
-  enabled,
-  onOpen,
-  onCreate,
-}: {
-  events: CommunityEvent[];
-  query: string;
-  ready: boolean;
-  enabled: boolean;
-  onOpen: (event: CommunityEvent) => void;
-  onCreate: (kind: OrderTemplateId) => void;
-}) {
-  const [kind, setKind] = useState<"all" | OrderTemplateId>("all");
-  const orders = events.filter(
-    (e) =>
-      e.order &&
-      (kind === "all" || e.order.kind === kind) &&
-      (!query.trim() ||
-        [e.title, e.order.item, e.meetingPoint, e.order.supplier].some((v) =>
-          v.includes(query.trim()),
-        )),
-  );
-  return (
-    <>
-      <section
-        className="shared-discovery"
-        id="shared-orders"
-        aria-labelledby="shared-orders-title"
-      >
-        <div className="shared-section-heading">
-          <div>
-            <span className="shared-eyebrow">필요한 만큼, 함께</span>
-            <h2 id="shared-orders-title" tabIndex={-1}>
-              같이 주문해요
-            </h2>
-          </div>
-          <button
-            className="text-link"
-            onClick={() => onCreate(kind === "visit" ? "visit" : "split")}
-          >
-            <Plus size={17} />
-            제안하기
-          </button>
-        </div>
-        <div className="order-filters" aria-label="주문 종류">
-          {(["all", "split", "visit"] as const).map((k, i) => (
-            <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}>
-              {["전체", "반쪽 주문", "찾아오는 서비스"][i]}
-            </button>
-          ))}
-        </div>
-        {!ready ? (
-          <p role="status">함께할 주문을 불러오고 있어요…</p>
-        ) : orders.length ? (
-          <div className="shared-order-grid">
-            {orders.map((event) => (
-              <article className={"shared-order-card kind-" + event.order!.kind} key={event.id}>
-                <button
-                  className="shared-order-picture"
-                  aria-label={event.title + " 주문 내용 보기"}
-                  onClick={() => onOpen(event)}
-                >
-                  <img src={orderTemplate(event.order!.kind).image} alt="" />
-                  <span>{orderTemplate(event.order!.kind).label}</span>
-                  {event.order!.scheduleTbd && (
-                    <b className="order-hook">
-                      선착 {event.order!.maximum}
-                      {event.order!.unit} 한정 · {seatsLeft(event.order!)}
-                      {event.order!.unit} 남음
-                    </b>
-                  )}
-                </button>
-                <OrderSummary event={event} />
-                <button className="btn primary full" onClick={() => onOpen(event)}>
-                  {event.order!.mine ? "내 신청 확인" : "주문 내용 보기"}
-                  <ArrowRight size={17} />
-                </button>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <TeongEmpty
-            word={query ? "흠…" : "텅"}
-            line={
-              !enabled
-                ? "주문 신청 기능을 준비하고 있어요"
-                : query
-                  ? "찾는 주문이 없어요"
-                  : "아직 열린 함께 주문이 없어요"
-            }
-            prop={query ? undefined : <BasketArt size={42} />}
-          />
-        )}
-      </section>
-      <aside className="shared-ideas" aria-labelledby="shared-ideas-title">
-        <div className="shared-ideas-heading">
-          <h3 id="shared-ideas-title">어떤 주문을 열어볼까요?</h3>
-          <span>구성 예시 · 실제 모집 아님</span>
-        </div>
-        <div className="order-template-grid">
-          {orderTemplates
-            .filter((t) => kind === "all" || t.kind === kind)
-            .map((t) => (
-              <button
-                key={t.id}
-                className={"order-template kind-" + t.kind}
-                onClick={() => onCreate(t.kind)}
-              >
-                <img src={t.image} alt="" />
-                <span>
-                  <small>{t.label}</small>
-                  <strong>{t.title}</strong>
-                  <span>{t.description}</span>
-                  <b>
-                    이렇게 제안하기 <ArrowRight size={16} />
-                  </b>
-                </span>
-              </button>
-            ))}
-        </div>
-      </aside>
-    </>
-  );
-}
-
-export { default as OrderDetails } from "./OrderGuidedDetails";
-export { default as ReserveOrderForm } from "./OrderReserveFlow";
 
 export type OrderDraft = {
   options?: { name: string; price: number }[];
@@ -250,6 +38,7 @@ export type OrderDraft = {
   place?: string;
   description?: string;
 };
+
 export function CreateOrderForm({
   kind,
   user,

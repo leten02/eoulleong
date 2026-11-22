@@ -1,6 +1,7 @@
 import { gatheringImage } from "../../meetings/planning";
 import { Heart, MessageCircle, MoreHorizontal, Share2 } from "lucide-react";
 import type { BoardPost, YouthPolicy } from "../../api/community-types";
+import { koreanToday } from "../../lib/time";
 export const labels = {
   story: "동네 이야기",
   wish: "같이 주문하고 싶어요",
@@ -14,28 +15,8 @@ export const emptyPolicy: YouthPolicy = {
   contact: "",
 };
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : "다시 시도해 주세요.");
-// Recent posts read as "방금 · 5분 전 · 3시간 전 · 어제"; older ones show the date (with the year only if it differs).
-export function when(value: string, now = Date.now()) {
-  const t = Date.parse(value),
-    diff = Math.max(0, now - t),
-    minute = 60000;
-  if (diff < minute) return "방금";
-  if (diff < 60 * minute) return `${Math.floor(diff / minute)}분 전`;
-  if (diff < 24 * 60 * minute) return `${Math.floor(diff / (60 * minute))}시간 전`;
-  if (diff < 48 * 60 * minute) return "어제";
-  const sameYear = new Date(t).getFullYear() === new Date(now).getFullYear();
-  return new Intl.DateTimeFormat("ko-KR", {
-    ...(sameYear ? {} : { year: "numeric" }),
-    month: "long",
-    day: "numeric",
-    timeZone: "Asia/Seoul",
-  }).format(new Date(t));
-}
 function expired(policy: YouthPolicy) {
-  return (
-    !!policy.deadline &&
-    policy.deadline < new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10)
-  );
+  return !!policy.deadline && policy.deadline < koreanToday();
 }
 // Okcheon County press photos under KOGL type 4 (credit, non-commercial, no changes):
 // resized only, shown uncropped, and credited to the original release.
@@ -221,16 +202,6 @@ export async function copyPost(
   } catch {
     onFallback(link);
   }
-}
-
-// Policy dates always show the full date with the year.
-export function fullDate(value: string) {
-  return new Intl.DateTimeFormat("ko-KR", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    timeZone: "Asia/Seoul",
-  }).format(new Date(value));
 }
 
 // A post's photo and the meeting it reviews, shown under the text.

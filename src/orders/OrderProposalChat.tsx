@@ -7,7 +7,7 @@ import { FriendAvatar } from "../characters/FriendAvatar";
 import { emptyPersona, type ParticipationPersona } from "../characters/persona";
 import { communityApi } from "../api/community-api";
 import { orderTemplate, type OrderTemplateId } from "./shared-orders";
-import { CreateOrderForm, type OrderDraft } from "./SharedOrders";
+import { CreateOrderForm, type OrderDraft } from "./CreateOrderForm";
 import type { CommunityUser } from "../api/community-types";
 import "../community/greetings/greetings.css";
 

@@ -11,7 +11,8 @@ import {
   type ParticipationPersona,
 } from "../characters/persona";
 import type { CommunityEvent, CommunityUser, ReturnPlan } from "../api/community-types";
-import { dateText, gatheringImage, type Gathering } from "./planning";
+import { gatheringImage, type Gathering } from "./planning";
+import { dateText } from "../lib/time";
 
 const returnAreas = ["대전 동구", "대전 중구", "대전 서구", "대전 유성구", "대전 대덕구", "옥천읍"];
 

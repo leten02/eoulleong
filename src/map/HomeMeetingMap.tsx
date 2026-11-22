@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, MapPin, Users } from "lucide-react";
 import { loadSdk } from "./kakao-maps-sdk";
 import { groupMeetingPlaces } from "./places";
-import { dateText } from "../meetings/planning";
 import { kakaoPlaceLink, parsePublicPlace } from "./places";
 import type { CommunityEvent } from "../api/community-types";
+import { dateText } from "../lib/time";
 export default function HomeMeetingMap({
   mapsKey,
   events,

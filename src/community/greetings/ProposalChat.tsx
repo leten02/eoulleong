@@ -33,8 +33,7 @@ export default function ProposalChat({
 
   const content = useRef<HTMLDivElement>(null);
   const titleField = useRef<HTMLInputElement>(null);
-  const draftIsReady =
-    !!draft && draft.title.trim().length >= 2 && !!draft.body.trim();
+  const draftIsReady = !!draft && draft.title.trim().length >= 2 && !!draft.body.trim();
   useEffect(() => {
     if (!turns.length || review) return;
     const area = content.current;
@@ -54,12 +53,9 @@ export default function ProposalChat({
     setTurns(next);
     setInput("");
     try {
-      const reply = await communityApi<{ reply: string; draft: Draft | null }>(
-        "greeting.draft",
-        {
-          turns: next.slice(-7),
-        },
-      );
+      const reply = await communityApi<{ reply: string; draft: Draft | null }>("greeting.draft", {
+        turns: next.slice(-7),
+      });
       setTurns([...next, { role: "assistant", content: reply.reply }]);
       setDraft(reply.draft);
       setEditingDraft(false);
@@ -183,9 +179,7 @@ export default function ProposalChat({
                           required
                           minLength={2}
                           maxLength={80}
-                          onChange={(e) =>
-                            setDraft({ ...draft, title: e.target.value })
-                          }
+                          onChange={(e) => setDraft({ ...draft, title: e.target.value })}
                         />
                       </label>
                       <label>
@@ -196,9 +190,7 @@ export default function ProposalChat({
                           required
                           maxLength={400}
                           rows={3}
-                          onChange={(e) =>
-                            setDraft({ ...draft, body: e.target.value })
-                          }
+                          onChange={(e) => setDraft({ ...draft, body: e.target.value })}
                         />
                       </label>
                       <button
@@ -283,11 +275,7 @@ export default function ProposalChat({
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="메시지 보내기"
                   />
-                  <button
-                    type="submit"
-                    aria-label="보내기"
-                    disabled={busy || !input.trim()}
-                  >
+                  <button type="submit" aria-label="보내기" disabled={busy || !input.trim()}>
                     <ArrowUp size={20} />
                   </button>
                 </form>
@@ -298,8 +286,7 @@ export default function ProposalChat({
                     onClick={() => {
                       const body =
                         input.trim() ||
-                        [...turns].reverse().find((t) => t.role === "user")
-                          ?.content ||
+                        [...turns].reverse().find((t) => t.role === "user")?.content ||
                         "";
                       setDraft({
                         title: "",

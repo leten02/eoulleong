@@ -1,46 +1,509 @@
 /* A short greeting scene. The close and primary action are available immediately. */
-.splash-content{position:relative;isolation:isolate;display:flex;flex-direction:column;flex:1;min-height:380px;padding:0 24px 26px;overflow:hidden}
-.splash-brand{position:absolute;inset:13% 0 auto;display:flex;align-items:center;justify-content:center;gap:10px;font-size:30px;letter-spacing:-1.4px;font-weight:800;color:#4d2d5b;opacity:0;transition:opacity .3s;pointer-events:none}.splash-brand img{width:43px;height:43px}.splash-brand>span>span{font-size:.72em;letter-spacing:-.7px}
-.splash-logo .splash-brand{opacity:1}.intro-modal:has(.splash-logo) .modal-head h2{opacity:0}
-.splash-stage{position:relative;flex:1;min-height:330px;width:100%;isolation:isolate;opacity:1;transition:opacity .45s}
-.splash-logo .splash-stage{opacity:0;pointer-events:none}
-.splash-ground{position:absolute;z-index:-1;bottom:-12%;left:-28%;right:-28%;height:48%;border-radius:50% 50% 0 0;background:#edf3ef;transform:rotate(-4deg)}
-.splash-hero{position:absolute;width:min(330px,90%);left:50%;bottom:4%;transform:translateX(-50%);z-index:2;animation:splash-appear .9s cubic-bezier(.2,.8,.2,1) both}
-.splash-hero>.mascot-motion{display:block;width:100%}.splash-logo .splash-hero{animation:none}
-.splash-friend{position:absolute;bottom:1%;z-index:3;width:95px;transition:opacity .4s,transform .65s cubic-bezier(.2,.8,.2,1)}.splash-friend>.friend-avatar{display:block;width:100%;height:108px}.splash-friend-left{left:0;transform:rotate(-9deg)}.splash-friend-right{right:0;transform:rotate(8deg)}.splash-logo .splash-friend-left{transform:translateX(-110px) rotate(-20deg)}.splash-logo .splash-friend-right{transform:translateX(110px) rotate(20deg)}
-.splash-sticker{position:absolute;display:grid;place-items:center;width:52px;height:52px;border-radius:18px;background:#fff;box-shadow:0 4px 18px rgb(35 42 50 / 7%);transition:transform .65s,opacity .4s;z-index:3}.sticker-meal{left:4%;top:24%;color:#9a502d;transform:rotate(-13deg)}.sticker-chat{right:4%;top:12%;color:#7b3694;transform:rotate(12deg)}.sticker-ride{right:1%;bottom:30%;color:#315e7d;transform:rotate(-8deg)}.splash-logo .splash-sticker{transform:translateY(15px) rotate(0);opacity:0}
-.splash-speech{position:absolute;z-index:4;left:50%;top:3%;transform:translateX(-50%) rotate(-4deg);white-space:nowrap;padding:10px 17px;border-radius:22px;background:#fff;color:#334b3c;font-size:17px;font-weight:700;box-shadow:0 3px 16px rgb(35 42 50 / 6%)}.splash-speech:after{content:'';position:absolute;bottom:-6px;left:42%;width:14px;height:14px;background:#fff;transform:rotate(35deg);border-radius:0 0 3px 0}
-.splash-start.btn{position:relative;z-index:5;min-height:56px;gap:8px;border-radius:999px;background:#fff;color:#232a32;box-shadow:0 4px 22px rgb(35 42 50 / 10%);font-size:17px;flex-shrink:0;margin-top:8px}.splash-reopen{margin-top:26px;font-size:15px}
-@keyframes splash-appear{0%{opacity:0;translate:0 75px;scale:.86}65%{opacity:1;translate:0 -8px;scale:1.03}100%{opacity:1;translate:0 0;scale:1}}
-@media(max-width:767px){.splash-content{min-height:0;padding:0 22px calc(26px + env(safe-area-inset-bottom,0px))}.splash-stage{min-height:260px}.splash-hero{width:min(365px,100%);bottom:7%}.splash-friend{bottom:5%;width:84px}.splash-friend>.friend-avatar{height:96px}.splash-speech{top:8%;font-size:17px}.sticker-meal{top:32%;left:0}.sticker-chat{top:24%;right:0}.sticker-ride{bottom:31%;right:0}.splash-ground{bottom:-8%;height:43%}}
-@media(max-height:700px){.splash-stage{min-height:220px}.splash-hero{width:250px;bottom:0}.splash-friend{width:66px;bottom:0}.splash-friend>.friend-avatar{height:76px}.splash-speech{top:0;font-size:15px;padding:8px 14px}.splash-sticker{width:40px;height:40px;border-radius:13px}.splash-brand{top:7%}}
-@media(prefers-reduced-motion:reduce){.splash-content *{animation:none!important;transition:none!important}.splash-logo .splash-stage{opacity:1}}
-.splash-speech{top:auto;bottom:58%}.focus-ride .splash-speech{bottom:52%}
-.sticker-meal{top:auto;bottom:44%}.sticker-chat{top:auto;bottom:60%}
-@media(max-height:700px){.splash-speech,.focus-ride .splash-speech{top:0;bottom:auto}.sticker-meal{bottom:45%}.sticker-chat{bottom:52%}}
+.splash-content {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 380px;
+  padding: 0 24px 26px;
+  overflow: hidden;
+}
+.splash-brand {
+  position: absolute;
+  inset: 13% 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 30px;
+  letter-spacing: -1.4px;
+  font-weight: 800;
+  color: #4d2d5b;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.splash-brand img {
+  width: 43px;
+  height: 43px;
+}
+.splash-brand > span > span {
+  font-size: 0.72em;
+  letter-spacing: -0.7px;
+}
+.splash-logo .splash-brand {
+  opacity: 1;
+}
+.intro-modal:has(.splash-logo) .modal-head h2 {
+  opacity: 0;
+}
+.splash-stage {
+  position: relative;
+  flex: 1;
+  min-height: 330px;
+  width: 100%;
+  isolation: isolate;
+  opacity: 1;
+  transition: opacity 0.45s;
+}
+.splash-logo .splash-stage {
+  opacity: 0;
+  pointer-events: none;
+}
+.splash-ground {
+  position: absolute;
+  z-index: -1;
+  bottom: -12%;
+  left: -28%;
+  right: -28%;
+  height: 48%;
+  border-radius: 50% 50% 0 0;
+  background: #edf3ef;
+  transform: rotate(-4deg);
+}
+.splash-hero {
+  position: absolute;
+  width: min(330px, 90%);
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  z-index: 2;
+  animation: splash-appear 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.splash-hero > .mascot-motion {
+  display: block;
+  width: 100%;
+}
+.splash-logo .splash-hero {
+  animation: none;
+}
+.splash-friend {
+  position: absolute;
+  bottom: 1%;
+  z-index: 3;
+  width: 95px;
+  transition:
+    opacity 0.4s,
+    transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.splash-friend > .friend-avatar {
+  display: block;
+  width: 100%;
+  height: 108px;
+}
+.splash-friend-left {
+  left: 0;
+  transform: rotate(-9deg);
+}
+.splash-friend-right {
+  right: 0;
+  transform: rotate(8deg);
+}
+.splash-logo .splash-friend-left {
+  transform: translateX(-110px) rotate(-20deg);
+}
+.splash-logo .splash-friend-right {
+  transform: translateX(110px) rotate(20deg);
+}
+.splash-sticker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 18px rgb(35 42 50 / 7%);
+  transition:
+    transform 0.65s,
+    opacity 0.4s;
+  z-index: 3;
+}
+.sticker-meal {
+  left: 4%;
+  top: 24%;
+  color: #9a502d;
+  transform: rotate(-13deg);
+}
+.sticker-chat {
+  right: 4%;
+  top: 12%;
+  color: #7b3694;
+  transform: rotate(12deg);
+}
+.sticker-ride {
+  right: 1%;
+  bottom: 30%;
+  color: #315e7d;
+  transform: rotate(-8deg);
+}
+.splash-logo .splash-sticker {
+  transform: translateY(15px) rotate(0);
+  opacity: 0;
+}
+.splash-speech {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 3%;
+  transform: translateX(-50%) rotate(-4deg);
+  white-space: nowrap;
+  padding: 10px 17px;
+  border-radius: 22px;
+  background: #fff;
+  color: #334b3c;
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow: 0 3px 16px rgb(35 42 50 / 6%);
+}
+.splash-speech:after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 42%;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  transform: rotate(35deg);
+  border-radius: 0 0 3px 0;
+}
+.splash-start.btn {
+  position: relative;
+  z-index: 5;
+  min-height: 56px;
+  gap: 8px;
+  border-radius: 999px;
+  background: #fff;
+  color: #232a32;
+  box-shadow: 0 4px 22px rgb(35 42 50 / 10%);
+  font-size: 17px;
+  flex-shrink: 0;
+  margin-top: 8px;
+}
+.splash-reopen {
+  margin-top: 26px;
+  font-size: 15px;
+}
+@keyframes splash-appear {
+  0% {
+    opacity: 0;
+    translate: 0 75px;
+    scale: 0.86;
+  }
+  65% {
+    opacity: 1;
+    translate: 0 -8px;
+    scale: 1.03;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@media (max-width: 767px) {
+  .splash-content {
+    min-height: 0;
+    padding: 0 22px calc(26px + env(safe-area-inset-bottom, 0px));
+  }
+  .splash-stage {
+    min-height: 260px;
+  }
+  .splash-hero {
+    width: min(365px, 100%);
+    bottom: 7%;
+  }
+  .splash-friend {
+    bottom: 5%;
+    width: 84px;
+  }
+  .splash-friend > .friend-avatar {
+    height: 96px;
+  }
+  .splash-speech {
+    top: 8%;
+    font-size: 17px;
+  }
+  .sticker-meal {
+    top: 32%;
+    left: 0;
+  }
+  .sticker-chat {
+    top: 24%;
+    right: 0;
+  }
+  .sticker-ride {
+    bottom: 31%;
+    right: 0;
+  }
+  .splash-ground {
+    bottom: -8%;
+    height: 43%;
+  }
+}
+@media (max-height: 700px) {
+  .splash-stage {
+    min-height: 220px;
+  }
+  .splash-hero {
+    width: 250px;
+    bottom: 0;
+  }
+  .splash-friend {
+    width: 66px;
+    bottom: 0;
+  }
+  .splash-friend > .friend-avatar {
+    height: 76px;
+  }
+  .splash-speech {
+    top: 0;
+    font-size: 15px;
+    padding: 8px 14px;
+  }
+  .splash-sticker {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+  }
+  .splash-brand {
+    top: 7%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-content * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .splash-logo .splash-stage {
+    opacity: 1;
+  }
+}
+.splash-speech {
+  top: auto;
+  bottom: 58%;
+}
+.focus-ride .splash-speech {
+  bottom: 52%;
+}
+.sticker-meal {
+  top: auto;
+  bottom: 44%;
+}
+.sticker-chat {
+  top: auto;
+  bottom: 60%;
+}
+@media (max-height: 700px) {
+  .splash-speech,
+  .focus-ride .splash-speech {
+    top: 0;
+    bottom: auto;
+  }
+  .sticker-meal {
+    bottom: 45%;
+  }
+  .sticker-chat {
+    bottom: 52%;
+  }
+}
 
 /* Podongi tour: one feature per step. The focused sticker and friends act out what 포동이 says. */
-.splash-stage{cursor:pointer}
-.splash-tour .splash-hero{animation:splash-step .6s cubic-bezier(.2,.8,.2,1) both}.splash-tour.focus-hello .splash-hero{animation:splash-appear .9s cubic-bezier(.2,.8,.2,1) both}
-.splash-tour .splash-speech{animation:splash-pop .45s cubic-bezier(.2,.9,.3,1.3) .12s both}
-.splash-sticker{transition:transform .65s,opacity .4s,scale .5s cubic-bezier(.2,.9,.3,1.3)}
-.splash-tour .splash-sticker{opacity:.35;scale:.88}.focus-hello .splash-sticker,.focus-cheer .splash-sticker{opacity:1;scale:1}
-.focus-meal .sticker-meal,.focus-chat .sticker-chat,.focus-ride .sticker-ride{opacity:1;scale:1.22;animation:splash-wiggle 1.6s ease-in-out .5s infinite}
-.focus-cheer .splash-sticker{animation:splash-hop 1.2s ease-in-out infinite}.focus-cheer .sticker-chat{animation-delay:-.4s}.focus-cheer .sticker-ride{animation-delay:-.8s}
-.focus-meal .splash-friend-right{opacity:0;transform:translateX(60px) rotate(18deg)}.focus-meal .splash-friend-left{transform:translateX(14px) rotate(-4deg)}
-.focus-chat .splash-friend-left{transform:translateX(18px) rotate(-3deg)}.focus-chat .splash-friend-right{transform:translateX(-18px) rotate(3deg)}
-.focus-ride .splash-friend{opacity:0;transform:translateY(25px);pointer-events:none}
-.focus-cheer .splash-friend{animation:splash-hop 1s ease-in-out infinite}.focus-cheer .splash-friend-right{animation-delay:-.5s}
-.splash-detail{position:relative;z-index:5;min-height:3.3em;margin:10px 0 0;text-align:center;font-size:16px;line-height:1.6;color:var(--text-body,#4a4f55);word-break:keep-all;text-wrap:balance}
-.splash-controls{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:32px;margin-top:4px}
+.splash-stage {
+  cursor: pointer;
+}
+.splash-tour .splash-hero {
+  animation: splash-step 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.splash-tour.focus-hello .splash-hero {
+  animation: splash-appear 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.splash-tour .splash-speech {
+  animation: splash-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) 0.12s both;
+}
+.splash-sticker {
+  transition:
+    transform 0.65s,
+    opacity 0.4s,
+    scale 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.splash-tour .splash-sticker {
+  opacity: 0.35;
+  scale: 0.88;
+}
+.focus-hello .splash-sticker,
+.focus-cheer .splash-sticker {
+  opacity: 1;
+  scale: 1;
+}
+.focus-meal .sticker-meal,
+.focus-chat .sticker-chat,
+.focus-ride .sticker-ride {
+  opacity: 1;
+  scale: 1.22;
+  animation: splash-wiggle 1.6s ease-in-out 0.5s infinite;
+}
+.focus-cheer .splash-sticker {
+  animation: splash-hop 1.2s ease-in-out infinite;
+}
+.focus-cheer .sticker-chat {
+  animation-delay: -0.4s;
+}
+.focus-cheer .sticker-ride {
+  animation-delay: -0.8s;
+}
+.focus-meal .splash-friend-right {
+  opacity: 0;
+  transform: translateX(60px) rotate(18deg);
+}
+.focus-meal .splash-friend-left {
+  transform: translateX(14px) rotate(-4deg);
+}
+.focus-chat .splash-friend-left {
+  transform: translateX(18px) rotate(-3deg);
+}
+.focus-chat .splash-friend-right {
+  transform: translateX(-18px) rotate(3deg);
+}
+.focus-ride .splash-friend {
+  opacity: 0;
+  transform: translateY(25px);
+  pointer-events: none;
+}
+.focus-cheer .splash-friend {
+  animation: splash-hop 1s ease-in-out infinite;
+}
+.focus-cheer .splash-friend-right {
+  animation-delay: -0.5s;
+}
+.splash-detail {
+  position: relative;
+  z-index: 5;
+  min-height: 3.3em;
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-body, #4a4f55);
+  word-break: keep-all;
+  text-wrap: balance;
+}
+.splash-controls {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  margin-top: 4px;
+}
 /* Skip sits centered under the dots; on the last slide it keeps its space so the button doesn't jump. */
-.splash-skip[hidden]{display:inline-flex;visibility:hidden}
-.splash-dots{display:flex;gap:7px;margin:0;padding:0;list-style:none}.splash-dots li{width:7px;height:7px;border-radius:99px;background:#d9d4dc;transition:width .3s,background .3s}.splash-dots li.is-done{background:#b9a3c4}.splash-dots li.is-current{width:22px;background:#7b3694}
-.splash-skip.text-link{font-size:14px;color:var(--text-muted,#7a7f85);min-height:32px;padding:0 4px}
-@keyframes splash-step{0%{opacity:.3;translate:0 22px;scale:.94}60%{opacity:1;translate:0 -6px;scale:1.02}100%{opacity:1;translate:0 0;scale:1}}
-@keyframes splash-pop{0%{opacity:0;scale:.6}100%{opacity:1;scale:1}}
-@keyframes splash-wiggle{0%,100%{rotate:0deg}25%{rotate:-7deg}75%{rotate:7deg}}
-@keyframes splash-hop{0%,100%{translate:0 0}50%{translate:0 -9px}}
-@media(max-width:767px){.splash-detail{font-size:15px;margin-top:6px}.splash-controls{margin-top:auto;padding-top:12px}}
-@media(max-height:700px){.splash-detail{min-height:0;font-size:14px;margin-top:4px}.splash-controls{margin-top:0}}
-@media(prefers-reduced-motion:reduce){.splash-dots li{transition:none}}
+.splash-skip[hidden] {
+  display: inline-flex;
+  visibility: hidden;
+}
+.splash-dots {
+  display: flex;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.splash-dots li {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: #d9d4dc;
+  transition:
+    width 0.3s,
+    background 0.3s;
+}
+.splash-dots li.is-done {
+  background: #b9a3c4;
+}
+.splash-dots li.is-current {
+  width: 22px;
+  background: #7b3694;
+}
+.splash-skip.text-link {
+  font-size: 14px;
+  color: var(--text-muted, #7a7f85);
+  min-height: 32px;
+  padding: 0 4px;
+}
+@keyframes splash-step {
+  0% {
+    opacity: 0.3;
+    translate: 0 22px;
+    scale: 0.94;
+  }
+  60% {
+    opacity: 1;
+    translate: 0 -6px;
+    scale: 1.02;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@keyframes splash-pop {
+  0% {
+    opacity: 0;
+    scale: 0.6;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes splash-wiggle {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: -7deg;
+  }
+  75% {
+    rotate: 7deg;
+  }
+}
+@keyframes splash-hop {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -9px;
+  }
+}
+@media (max-width: 767px) {
+  .splash-detail {
+    font-size: 15px;
+    margin-top: 6px;
+  }
+  .splash-controls {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+}
+@media (max-height: 700px) {
+  .splash-detail {
+    min-height: 0;
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  .splash-controls {
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-dots li {
+    transition: none;
+  }
+}

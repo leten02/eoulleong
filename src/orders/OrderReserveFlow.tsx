@@ -1,11 +1,7 @@
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { ArrowRight, ChevronLeft, Plus, Minus } from "lucide-react";
 import type { CommunityEvent, CommunityUser } from "../api/community-types";
-import {
-  emptyPersona,
-  normalizePersona,
-  type ParticipationPersona,
-} from "../characters/persona";
+import { emptyPersona, normalizePersona, type ParticipationPersona } from "../characters/persona";
 import SavedIdentity from "../characters/SavedIdentity";
 import DisabledHint from "../ui/DisabledHint";
 import { CharacterPrompt, SheetSteps } from "../ui/GuidedSheet";
@@ -48,9 +44,7 @@ export default function OrderReserveFlow({
       Math.min(saved?.quantity || o.mine || 1, Math.max(1, maximum)),
     ),
     [persona, setPersona] = useState<ParticipationPersona>(
-      saved
-        ? normalizePersona(saved.persona)
-        : o.persona || user.lastPersona || emptyPersona(),
+      saved ? normalizePersona(saved.persona) : o.persona || user.lastPersona || emptyPersona(),
     ),
     [agreed, setAgreed] = useState(false),
     [note, setNote] = useState(o.myNote || ""),
@@ -84,14 +78,7 @@ export default function OrderReserveFlow({
       setStep(2);
       return;
     }
-    if (
-      busy ||
-      !agreed ||
-      !persona.name.trim() ||
-      picked < 1 ||
-      picked > maximum
-    )
-      return;
+    if (busy || !agreed || !persona.name.trim() || picked < 1 || picked > maximum) return;
     if (await onSubmit(picked, persona, note.trim(), menu ? items : []))
       try {
         sessionStorage.removeItem(key);
@@ -115,9 +102,7 @@ export default function OrderReserveFlow({
               {o.unit}까지 골라요.
             </p>
             {maximum < 1 && (
-              <p role="status">
-                남은 수량이 없어요. 주문 내용을 다시 확인해 주세요.
-              </p>
+              <p role="status">남은 수량이 없어요. 주문 내용을 다시 확인해 주세요.</p>
             )}
             {menu ? (
               <ul className="menu-picks" aria-label="메뉴 고르기">
@@ -151,27 +136,27 @@ export default function OrderReserveFlow({
               </ul>
             ) : (
               <div className="guided-quantity">
-              <button
-                type="button"
-                aria-label="수량 줄이기"
-                disabled={quantity <= 1 || busy}
-                onClick={() => setQuantity((q) => q - 1)}
-              >
-                <Minus size={20} />
-              </button>
-              <output aria-live="polite">
-                {quantity}
-                {o.unit}
-              </output>
-              <button
-                type="button"
-                aria-label="수량 늘리기"
-                disabled={quantity >= maximum || busy}
-                onClick={() => setQuantity((q) => q + 1)}
-              >
-                <Plus size={20} />
-              </button>
-            </div>
+                <button
+                  type="button"
+                  aria-label="수량 줄이기"
+                  disabled={quantity <= 1 || busy}
+                  onClick={() => setQuantity((q) => q - 1)}
+                >
+                  <Minus size={20} />
+                </button>
+                <output aria-live="polite">
+                  {quantity}
+                  {o.unit}
+                </output>
+                <button
+                  type="button"
+                  aria-label="수량 늘리기"
+                  disabled={quantity >= maximum || busy}
+                  onClick={() => setQuantity((q) => q + 1)}
+                >
+                  <Plus size={20} />
+                </button>
+              </div>
             )}
             <div className="guided-total">
               <span>{menu ? `${picked}${o.unit} · 예상 금액` : "예상 금액"}</span>
@@ -183,9 +168,7 @@ export default function OrderReserveFlow({
             <section className="guided-card">
               <p>{event.title}</p>
               <div className="guided-total">
-                <strong>
-                  {itemsText(o, items) || `${picked}${o.unit}`}
-                </strong>
+                <strong>{itemsText(o, items) || `${picked}${o.unit}`}</strong>
                 <strong>{money(total)}</strong>
               </div>
             </section>
@@ -212,14 +195,11 @@ export default function OrderReserveFlow({
                 required
                 onChange={(e) => setAgreed(e.target.checked)}
               />
-              수량이 모여도 제공자 확인 전에는 진행이 확정되지 않는 점을
-              확인했어요.
+              수량이 모여도 제공자 확인 전에는 진행이 확정되지 않는 점을 확인했어요.
             </label>
           </>
         )}
-        <p className="order-payment-note">
-          앱에서 결제하지 않아요. 제공자와 직접 정산해요.
-        </p>
+        <p className="order-payment-note">앱에서 결제하지 않아요. 제공자와 직접 정산해요.</p>
       </div>
       <footer className="guided-actions">
         <DisabledHint
@@ -250,12 +230,7 @@ export default function OrderReserveFlow({
           <ArrowRight size={17} />
         </button>
         {step === 2 && (
-          <button
-            type="button"
-            className="text-link"
-            disabled={busy}
-            onClick={() => setStep(1)}
-          >
+          <button type="button" className="text-link" disabled={busy} onClick={() => setStep(1)}>
             <ChevronLeft size={16} />
             수량 다시 고르기
           </button>

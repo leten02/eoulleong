@@ -1,9 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
-  validateOperation,
-  publicReadOperations,
-} from "../server/community-validation.mjs";
+import { validateOperation, publicReadOperations } from "../server/community-validation.mjs";
 import { coordinate, feasibleSlots } from "../server/coordination-ai.mjs";
 const id = "10000000-0000-4000-8000-000000000001";
 const slots = [
@@ -94,11 +91,10 @@ test("AI sees aggregates only and cannot select an invented or worse candidate",
   assert.equal((await invoke({ slot: 1 })).mode, "rules");
 });
 test("AI account/provider failure is an honest recoverable fallback", async () => {
-  const result = await coordinate(
-    plan,
-    { BIZROUTER_API_KEY: "test" },
-    async () => ({ ok: false, status: 403 }),
-  );
+  const result = await coordinate(plan, { BIZROUTER_API_KEY: "test" }, async () => ({
+    ok: false,
+    status: 403,
+  }));
   assert.equal(result.mode, "rules");
   assert.equal(result.unavailable, "access_denied");
 });
@@ -133,11 +129,15 @@ test("BizRouter is used without an OpenAI key and never falls through to a Verce
 
 test("an OpenAI key routes coordination to OpenAI with its own model and token budget", async () => {
   let endpoint, request;
-  await coordinate(plan, { OPENAI_API_KEY: "sk-test", OPENAI_MODEL: "test-model", BIZROUTER_API_KEY: "unused" }, async (url, init) => {
-    endpoint = url;
-    request = JSON.parse(init.body);
-    return { ok: false, status: 401 };
-  });
+  await coordinate(
+    plan,
+    { OPENAI_API_KEY: "sk-test", OPENAI_MODEL: "test-model", BIZROUTER_API_KEY: "unused" },
+    async (url, init) => {
+      endpoint = url;
+      request = JSON.parse(init.body);
+      return { ok: false, status: 401 };
+    },
+  );
   assert.equal(endpoint, "https://api.openai.com/v1/chat/completions");
   assert.equal(request.model, "test-model");
   assert.ok(request.max_completion_tokens >= 2000);

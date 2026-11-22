@@ -11,8 +11,7 @@ const policies = [
     clientId: "5e852934-d48e-404d-a416-6d276e9e7291",
     title: "옥천군 청년 월세 지원",
     body: "옥천군에 거주하는 청년의 월세 부담을 덜어주는 군 사업이에요. 군 안내에는 월 10만 원, 연 최대 120만 원으로 나와 있어요. 다음 모집 일정과 세부 요건은 신청 전에 공식 공고에서 확인해 주세요.",
-    eligibility:
-      "옥천군 거주 19~39세 청년 중 해당 회차 공고의 요건을 충족하는 사람",
+    eligibility: "옥천군 거주 19~39세 청년 중 해당 회차 공고의 요건을 충족하는 사람",
     sourceUrl: "https://www.oc.go.kr/young/contents.do?key=4068",
     contact: "옥천군 성장정책과 043-730-3783",
     cover: "rent",

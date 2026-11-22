@@ -394,7 +394,9 @@ test("shared order transactions on an isolated PostgreSQL database", { skip: !ur
           width: 1,
           height: 1,
         });
-        const day = new Date(Date.now() - 3600000);
+        // The ride time must come after the start in Korean time, whatever hour the test runs.
+        const ends = new Date(Date.now() + 7200000);
+        const rideTime = new Date(ends.getTime() + 9 * 3600000).toISOString().slice(11, 16);
         const ev = {
           clientId: crypto.randomUUID(),
           persona: persona("후기러"),
@@ -404,11 +406,11 @@ test("shared order transactions on an isolated PostgreSQL database", { skip: !ur
             description: "",
             activity: "동네 한 바퀴",
             startsAt: new Date(Date.now() + 3600000).toISOString(),
-            endsAt: new Date(Date.now() + 7200000).toISOString(),
+            endsAt: ends.toISOString(),
             meetingPoint: "옥천역",
             capacity: 4,
             cost: "무료",
-            rideTimes: ["23:00"],
+            rideTimes: [rideTime],
           },
         };
         const { id: gid } = await request("qa:r:writer", "event.create", ev);

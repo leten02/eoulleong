@@ -161,7 +161,16 @@ export default function ThreadComposer({
           maxLength={2000}
           disabled={!enabled}
           value={body}
-          onFocus={focus}
+          // Login/nickname sheets open on a real tap or keypress, not on focus: closing a sheet hands
+          // focus back to this box, and a focus trigger would reopen the sheet right away.
+          onFocus={() => user && persona?.name && setOpen(true)}
+          onClick={focus}
+          onKeyDown={(e) => {
+            if (!user || !persona?.name) {
+              e.preventDefault();
+              focus();
+            }
+          }}
           onChange={(e) => setBody(e.target.value)}
           placeholder={
             picked

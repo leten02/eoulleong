@@ -212,8 +212,15 @@ export function MeetingQuestions({
             maxLength={200}
             placeholder={user ? "예: 처음인데 혼자 가도 돼요?" : "로그인하고 질문하기"}
             value={draft}
-            onFocus={() => {
+            // Login opens on a real tap or keypress; closing the login sheet refocuses this box.
+            onClick={() => {
               if (!user) onNeedLogin();
+            }}
+            onKeyDown={(e) => {
+              if (!user) {
+                e.preventDefault();
+                onNeedLogin();
+              }
             }}
             onChange={(e) => setDraft(e.target.value)}
           />

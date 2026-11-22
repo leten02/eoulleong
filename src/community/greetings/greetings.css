@@ -78,12 +78,6 @@
 .greeting-call[aria-pressed="true"] {
   color: #315e48;
 }
-.board-proposal-entry {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-}
 .coordination-card-actions {
   display: grid;
   gap: 8px;

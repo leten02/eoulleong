@@ -75,54 +75,6 @@
   font-display: swap;
   src: url("/fonts/Eoulleong-Handwriting-Names.woff2") format("woff2");
 }
-.live-app .live-profile {
-  max-width: 650px;
-  padding: 10px 0 24px;
-  font-family: var(--font-pretendard);
-}
-.live-app .live-profile > .friend-avatar {
-  width: 170px;
-  height: 185px;
-  display: block;
-  margin: 0 auto 20px;
-}
-.live-app .live-profile > h2 {
-  margin: 0;
-  color: var(--text-strong);
-  font-family: "Eoulleong Handwriting", "Eoulleong Handwriting Names", var(--font-body);
-  font-size: clamp(32px, 3vw, 36px);
-  font-synthesis: none;
-  font-weight: 700;
-  line-height: 1.3;
-  text-align: center;
-}
-.live-app .live-profile > .live-account-connected {
-  font-size: 14px;
-  line-height: 1.6;
-  text-align: center;
-}
-.live-app .live-profile > .info-list {
-  margin-top: 32px;
-}
-.live-app .live-profile .info-list :is(dt, dd) {
-  font-size: 16px;
-  line-height: 1.6;
-  word-break: keep-all;
-}
-.live-app .live-profile .info-list .profile-handwritten-label {
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-synthesis: none;
-  font-weight: 700;
-  line-height: 1.25;
-}
-.live-app .live-profile .info-list small {
-  font-size: 14px;
-  line-height: 1.5;
-}
-.live-app .live-profile > .btn {
-  margin-top: 20px;
-}
 .live-app .live-room-heading {
   margin-bottom: 32px;
 }
@@ -130,14 +82,12 @@
   gap: 48px;
 }
 .live-app .live-room-people,
-.live-app .live-chat,
-.live-app .live-returns {
+.live-app .live-chat {
   padding: 0;
   min-width: 0;
 }
 .live-app .live-room-people > .section-title,
-.live-app .live-chat > .section-title,
-.live-app .live-returns > .section-title {
+.live-app .live-chat > .section-title {
   margin-bottom: 24px;
 }
 .live-app .live-member-scene {
@@ -153,41 +103,13 @@
   border-top: 1px solid var(--scene-line);
   border-bottom: 1px solid var(--scene-line);
 }
-.live-app .live-room-plan {
-  border-color: var(--scene-line);
-}
 .live-app .live-chat {
   top: 100px;
 }
-.live-app .live-topic {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 0 0 20px;
-  border-bottom: 1px solid var(--scene-line);
-}
-.live-app .live-chat-log {
-  margin-top: 12px;
-}
-.live-app .live-chat-form {
-  border-color: var(--scene-line);
-}
-.live-app .live-chat-form textarea {
-  border-color: #c8d4d1;
-  background: #fff;
-  border-radius: 16px;
-}
 .live-app .live-proposal,
 .live-app .live-neighbor,
-.live-app .live-verification,
-.live-app .live-return-route {
+.live-app .live-verification {
   border-color: var(--scene-line);
-}
-.live-app .live-confirmed-route {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
 }
 .live-app .gathering-calendar {
   background: transparent;
@@ -264,20 +186,6 @@
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
-.home-calendar-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 52px;
-  padding: 12px 16px;
-  background: #fff;
-  border-radius: 19px;
-  font-size: 15px;
-  font-weight: 650;
-  color: var(--color-community-ink);
-  flex-shrink: 0;
-}
 .live-app .home-mascot-stage,
 .live-app .home-mascot-hero {
   background: transparent;
@@ -320,9 +228,6 @@
   .live-app .app-body:before {
     height: 355px;
   }
-  .live-app .home-discovery > .shared-discovery {
-    padding-top: 24px;
-  }
   .live-app .main[data-page="profile"] {
     max-width: 760px;
   }
@@ -349,19 +254,8 @@
   .home-search input {
     font-size: 15px;
   }
-  .home-calendar-button {
-    padding: 12px;
-    min-height: 50px;
-    border-radius: 17px;
-  }
-  .home-calendar-button span {
-    display: none;
-  }
   .live-app .home-mascot-copy {
     padding-bottom: 14px;
-  }
-  .live-app .home-discovery > .shared-discovery {
-    padding-top: 18px;
   }
   .live-app .gathering-calendar {
     padding: 0;
@@ -375,17 +269,8 @@
   .live-app .live-empty-art {
     width: 135px;
   }
-  .live-app .live-profile {
-    padding-top: 0;
-  }
-  .live-app .live-profile > .friend-avatar {
-    width: 150px;
-    height: 165px;
-    margin-bottom: 38px;
-  }
   .live-app .live-room-people,
-  .live-app .live-chat,
-  .live-app .live-returns {
+  .live-app .live-chat {
     padding: 0;
   }
   .live-app .live-member-scene {
@@ -396,9 +281,6 @@
   }
   .live-app .live-room-switch {
     background: #fff;
-  }
-  .live-app .live-return-route {
-    padding-top: 8px;
   }
 }
 @media (max-width: 360px) {
@@ -430,28 +312,9 @@
     height: 570px;
   }
 }
-.live-return-pair {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  width: 240px;
-  max-width: 100%;
-  margin: 0 auto 16px;
-}
-.live-return-pair > .friend-avatar {
-  display: block;
-  width: 120px;
-  height: 130px;
-}
-.live-return-pair > .friend-avatar + span {
-  margin-left: -12px;
-}
 .live-proposal.accepted .live-proposal-person {
   justify-content: center;
   text-align: center;
-}
-.live-proposal.accepted .live-confirmed-route {
-  margin-top: 20px;
 }
 .modal .mode-switch.persona-mode {
   background: transparent;
@@ -900,18 +763,6 @@
   margin-bottom: 16px;
   color: var(--color-community-ink);
 }
-.live-app .live-chat .live-topic {
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  background: transparent;
-  padding: 0 0 20px;
-}
-.live-app .live-chat .live-topic p {
-  font-family: var(--font-display);
-  font-size: 26px;
-  line-height: 1.4;
-  color: var(--text-strong);
-}
 .live-app
   :is(
     .live-event-card h2,
@@ -981,9 +832,6 @@
   .map-page-search {
     margin-bottom: 24px;
   }
-  .live-app .live-chat .live-topic p {
-    font-size: 24px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .discovery-map-pin.selected {
@@ -1031,35 +879,8 @@
   .home-tools .home-search {
     grid-column: 1/-1;
   }
-  .home-tools .home-calendar-button {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-  }
-  .home-tools .home-calendar-button span {
-    display: inline;
-  }
 }
 /* Override the older pastel detail theme within the live product. */
-.live-app .program-detail h2 {
-  color: var(--text-strong) !important;
-  font-family: var(--font-body);
-  font-weight: 750;
-}
-.live-app .program-detail > p,
-.live-app .program-detail-facts > span {
-  color: var(--text-body);
-  font-size: 16px;
-  line-height: 1.7;
-}
-.live-app .program-detail-facts > span > svg {
-  color: var(--color-community-ink);
-}
-.live-app .program-detail-date {
-  color: var(--text-body);
-  font-size: 15px;
-}
 
 /* ---- ambient-scene ---- */
 /* Paper weather plates are independent of the unchanged character layer. */
@@ -1264,9 +1085,6 @@
 /* Space separates scene sections; decorative rules must not cross the landscape. */
 .live-app .gathering-calendar > footer,
 .live-app .hello-launcher,
-.live-app .live-chat .live-topic,
-.live-app .live-room-plan,
-.live-app .live-chat-form,
 .live-app .ride-map-entry {
   border-top: 0;
   border-bottom: 0;
@@ -1354,9 +1172,6 @@
 .live-app .main[data-page="ride"] .live-room-heading {
   margin-top: 24px;
 }
-.live-app .main[data-page="ride"] .live-return-self {
-  padding-top: 16px;
-}
 .live-app .main[data-page="ride"] > .ride-map-entry {
   max-width: 720px;
   margin-inline: auto;
@@ -1397,12 +1212,6 @@
 @media (max-width: 370px) {
   .live-app .home-tools .home-search {
     grid-column: auto;
-  }
-  .live-app .home-tools .home-calendar-button {
-    width: auto;
-  }
-  .live-app .home-tools .home-calendar-button span {
-    display: none;
   }
 }
 .ambient-weather {
@@ -1530,7 +1339,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: auto !important;
+  height: auto;
   min-height: 0;
   gap: 10px;
   padding-top: 12px;
@@ -1807,25 +1616,6 @@
 .live-app:has(.main:is([data-page="evening"], [data-page="ride"])) .web-appbar > strong {
   visibility: hidden;
 }
-.live-join-meeting {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0 0 16px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: var(--surface-quiet, #f4f2f7);
-}
-.live-join-meeting strong {
-  font-size: 17px;
-  line-height: 1.4;
-  color: var(--text-strong, #20262e);
-  word-break: keep-all;
-}
-.live-join-meeting span {
-  font-size: 14px;
-  color: var(--text-support, #46515e);
-}
 /* Touch targets stay at least 44px even where the visual control is small. */
 .live-app :is(.community-board, .board-thread, .post-coordination, .coordination-panel) .icon-btn {
   min-width: 44px;
@@ -1837,10 +1627,8 @@
   min-height: 44px;
 }
 /* Korean text wraps at word boundaries instead of splitting syllables. */
-.board-policy-heading p,
 .live-notice,
-.coordination-note,
-.live-join-meeting span {
+.coordination-note {
   word-break: keep-all;
 }
 /* Ride mode choices read as one set of centered tiles, wrapped or not. */
@@ -1967,9 +1755,6 @@
   color: #20262e;
   font: 400 16px/1.5 var(--font-body);
   box-shadow: none;
-}
-.live-app .live-chat-form textarea {
-  min-height: 86px;
 }
 .live-app
   :is(
@@ -2110,77 +1895,11 @@
   }
 }
 /* Ride progress: 함께 가기로 했어요 → 출발 → 도착, then the grape reward note. */
-.ride-progress {
-  display: grid;
-  gap: 14px;
-  padding: 16px;
-  border-radius: 18px;
-  background: var(--color-ride-surface);
-}
-.ride-progress ol {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ride-progress li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  color: #6b7480;
-}
-.ride-progress li.is-done {
-  color: #315e7d;
-  font-weight: 600;
-}
-.ride-progress-note {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-  color: #46515e;
-}
-.ride-progress-note.is-done {
-  color: #315e7d;
-  font-weight: 600;
-}
 /* 함께 귀가 first screen: the next ride on a map, or nearby meetings when none is joined yet. */
-.ride-landing {
-  max-width: 720px;
-  margin: 0 auto 28px;
-  min-width: 0;
-}
-.ride-landing-head {
-  display: grid;
-  gap: 4px;
-  margin-bottom: 4px;
-}
-.ride-landing-head span {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-ride-ink);
-}
-.ride-landing-head h2 {
-  margin: 0;
-  font: 700 24px/1.3 var(--font-display);
-  color: #20262e;
-  word-break: keep-all;
-}
-.ride-landing > .btn.primary {
-  margin-top: 8px;
-}
-.ride-landing .home-meeting-map {
-  margin-top: 12px;
-}
 .ride-landing-others {
   max-width: 720px;
   margin: 8px auto 14px;
   font: 700 20px/1.3 var(--font-display);
-}
-.live-app .main[data-page="ride"] .ride-landing > .btn.primary {
-  background: var(--color-ride-ink);
-  color: #fff;
 }
 .ride-route-stops li.is-stop > b {
   flex: none;
@@ -2196,7 +1915,7 @@
 .ride-pin-stop {
   width: 24px;
   height: 24px;
-  display: grid !important;
+  display: grid;
   place-items: center;
   background: #c97a2b;
   color: #fff;
@@ -2381,23 +2100,6 @@
 .modal:has(.drop-point-form) .modal-head > .icon-btn {
   background: #fff;
 }
-.ride-navi {
-  display: grid;
-  gap: 10px;
-  margin: -8px 0 18px;
-}
-.ride-navi ol {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ride-navi .text-link {
-  min-height: 40px;
-  display: inline-flex;
-  align-items: center;
-}
 .drop-prompt {
   display: flex;
   flex-wrap: wrap;
@@ -2537,8 +2239,8 @@
   transform: translateX(-50%);
   z-index: 3;
   box-shadow: 0 6px 18px rgb(30 50 70 / 20%);
-  background: var(--color-ride-ink) !important;
-  color: #fff !important;
+  background: var(--color-ride-ink);
+  color: #fff;
   white-space: nowrap;
 }
 /* ---- ride trip (함께 귀가): full-width map on top, bottom sheet with status and timeline ---- */
@@ -2602,11 +2304,11 @@
   padding: 7px 12px;
   border-radius: 999px;
   background: #fff;
-  color: #20262e !important;
+  color: #20262e;
   font: 600 13px/1 var(--font-body);
   box-shadow: 0 2px 10px rgb(0 0 0 / 16%);
   white-space: nowrap;
-  text-decoration: none !important;
+  text-decoration: none;
 }
 .trip-label b {
   color: #6b7480;
@@ -2833,23 +2535,6 @@
 .order-chat .form-card {
   margin-top: 4px;
 }
-.order-chat-filled {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 12px 0 4px;
-}
-.order-chat-filled span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: #edf3ef;
-  color: #315e48;
-  font-size: 13px;
-  font-weight: 600;
-}
 .order-chat .guided-actions {
   display: grid;
   gap: 10px;
@@ -2922,9 +2607,6 @@
 .live-app .board-search input {
   font-size: 16px;
   padding-block: 14px;
-}
-.live-app .home-calendar-button {
-  border-radius: var(--radius-control);
 }
 
 /* Timeline stops as drawn art: car at the start, numbered grapes for drop-offs, a house at the end. */
@@ -3074,74 +2756,6 @@
   .home-overview .home-discover {
     grid-row: 1 / span 2;
   }
-}
-.schedule-days {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 4px 2px 2px;
-}
-.schedule-days::-webkit-scrollbar {
-  display: none;
-}
-.schedule-days button {
-  position: relative;
-  flex: none;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  width: 56px;
-  padding: 10px 0 12px;
-  border-radius: 18px;
-  background: #fff;
-  border: 1px solid #eceef1;
-  color: #20262e;
-}
-.schedule-days small {
-  font-size: 12px;
-  color: #6b7480;
-}
-.schedule-days strong {
-  font-size: 18px;
-  line-height: 1.2;
-}
-.schedule-days button[aria-selected="true"] {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
-}
-.schedule-days button[aria-selected="true"] small {
-  color: #ecdcf3;
-}
-.schedule-days i {
-  position: absolute;
-  bottom: 5px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--primary);
-}
-.schedule-days button[aria-selected="true"] i {
-  background: #fff;
-}
-.schedule-kinds {
-  display: flex;
-  gap: 6px;
-  margin: 14px 0 6px;
-}
-.schedule-kinds button {
-  min-height: 38px;
-  padding: 0 14px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #46515e;
-  background: transparent;
-}
-.schedule-kinds button[aria-pressed="true"] {
-  background: #20262e;
-  color: #fff;
 }
 .schedule-list {
   list-style: none;
@@ -3705,10 +3319,6 @@
   color: #9aa1aa;
   flex: none;
 }
-.live-room .meeting-map,
-.live-member-panel .meeting-map {
-  margin-top: 16px;
-}
 .live-leave {
   display: block;
   margin: 20px auto 0;
@@ -4040,13 +3650,6 @@
   font-size: 14px;
   color: #46515e;
 }
-.detail-cta {
-  position: sticky;
-  bottom: -1px;
-  margin: 20px -4px 0;
-  padding: 12px 4px calc(4px + env(safe-area-inset-bottom));
-  background: linear-gradient(to bottom, rgb(255 255 255 / 0), #fff 30%);
-}
 /* The pill is the field: no inner box inside the question/answer composers. */
 .modal :is(.q-form, .a-form) input:is(input),
 .live-app :is(.q-form, .a-form) input:is(input) {
@@ -4060,10 +3663,6 @@
 .modal :is(.q-form, .a-form):focus-within {
   border-color: #7b3694;
   box-shadow: 0 0 0 3px #7b36941a;
-}
-.place-book + .program-detail-note,
-.program-detail .place-book + p {
-  margin-top: 14px;
 }
 @media (min-width: 1024px) {
   .discover-kinds {
@@ -4278,12 +3877,6 @@
 }
 .live-member-scene > .member-tap {
   text-align: center;
-}
-.message-report {
-  opacity: 0.55;
-}
-.message-report:hover {
-  opacity: 1;
 }
 .detail-report {
   display: block;
@@ -4517,21 +4110,6 @@
 .notify-text time {
   font-size: 12px;
   color: #9aa1aa;
-}
-.notify-empty {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  padding: 28px 8px;
-  text-align: center;
-  color: #6b7480;
-}
-.notify-empty svg {
-  color: var(--primary);
-}
-.notify-empty p {
-  margin: 0;
-  line-height: 1.6;
 }
 .switch {
   position: relative;

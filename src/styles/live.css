@@ -330,7 +330,7 @@
 @media (prefers-reduced-motion: reduce) {
   .character-arrive,
   .character-roam {
-    animation: none !important;
+    animation: none;
   }
 }
 @media (max-width: 767px) {
@@ -436,7 +436,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  margin: 20px 0 !important;
+  margin: 20px 0;
 }
 .return-mode legend {
   font-size: 15px;
@@ -494,7 +494,6 @@
 .live-room-heading,
 .live-event-foot,
 .live-room-switch,
-.live-chat-form > div,
 .live-proposal-checks {
   display: flex;
   align-items: center;
@@ -696,9 +695,7 @@
   align-items: start;
 }
 .live-room-people,
-.live-chat,
-.live-returns,
-.live-profile {
+.live-chat {
   background: #fff;
   border-radius: 24px;
   padding: 26px;
@@ -756,24 +753,6 @@
   color: #46515e;
   margin-top: 6px;
 }
-.live-persona-edit {
-  margin: 18px 0;
-}
-.live-room-plan {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 20px 0;
-  border-top: 1px solid #e2e6eb;
-  font-size: 15px;
-  line-height: 1.6;
-}
-.live-room-plan > span {
-  flex: 1;
-}
-.live-room-plan button {
-  white-space: nowrap;
-}
 .live-leave {
   color: #8b4138 !important;
   font-size: 14px;
@@ -782,143 +761,6 @@
 .live-chat {
   position: sticky;
   top: 102px;
-}
-.live-updates {
-  color: #315e48 !important;
-}
-.live-topic {
-  padding: 0 0 20px;
-  border-bottom: 1px solid #e2e6eb;
-  margin-bottom: 16px;
-}
-.live-topic p {
-  font-size: 18px;
-  line-height: 1.65;
-  margin-bottom: 10px;
-  font-weight: 600;
-}
-.live-topic button {
-  font-size: 14px;
-}
-.live-chat-log {
-  height: 380px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #c8ced5 transparent;
-  padding: 8px 4px 8px 0;
-}
-.live-chat-empty {
-  text-align: center;
-  padding: 55px 20px;
-  color: #46515e;
-  font-size: 16px;
-}
-.live-chat-empty .friend-avatar {
-  width: 100px;
-  height: 110px;
-  display: block;
-  margin: 0 auto 16px;
-}
-.live-message {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 0 0 22px;
-  min-width: 0;
-}
-.live-message > .friend-avatar {
-  width: 40px;
-  height: 44px;
-  flex-shrink: 0;
-}
-.live-message > div {
-  flex: 1;
-  min-width: 0;
-}
-.live-message header {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 30px;
-}
-.live-message header strong {
-  font-size: 15px;
-  overflow-wrap: anywhere;
-}
-.live-message time {
-  font-size: 12px;
-  color: #4e5b69;
-  white-space: nowrap;
-}
-.live-message header button {
-  width: 44px;
-  height: 44px;
-  margin: -8px -8px -8px auto;
-  display: grid;
-  place-items: center;
-}
-.live-message p {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-size: 16px;
-  line-height: 1.7;
-  padding: 12px 14px;
-  background: #f2f4f6;
-  border-radius: 0 14px 14px;
-  margin-top: 5px;
-}
-.live-message.mine p {
-  background: #edf3ef;
-}
-.live-chat-form {
-  border-top: 1px solid #e2e6eb;
-  margin-top: 14px;
-  padding-top: 16px;
-}
-.live-chat-form textarea {
-  resize: vertical;
-  width: 100%;
-  font: inherit;
-  font-size: 16px;
-  line-height: 1.6;
-  min-height: 86px;
-  padding: 12px 14px;
-  border: 1px solid #b5bec8;
-  border-radius: 12px;
-  background: #fff;
-  color: #232a32;
-}
-.live-chat-form > div {
-  margin-top: 10px;
-}
-.live-chat-form > div > span {
-  font-size: 13px;
-  color: #46515e;
-}
-.live-chat-form .btn {
-  min-height: 42px;
-  padding: 10px 18px;
-  font-size: 15px;
-}
-.live-chat-unread {
-  margin: 10px 0;
-}
-.live-return-route {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 18px 0 24px;
-  flex-wrap: wrap;
-  font-size: 18px;
-  border-bottom: 1px solid #e2e6eb;
-}
-.live-return-route svg {
-  color: #315e7d;
-}
-.live-return-route span {
-  font-size: 16px;
-  color: #46515e;
 }
 .live-verification {
   padding: 24px 0;
@@ -968,28 +810,9 @@
   line-height: 1.7;
   margin: 0 0 18px;
 }
-.live-confirmed-route {
-  display: grid;
-  gap: 12px;
-  margin: 20px 0;
-  line-height: 1.65;
-}
-.live-confirmed-route strong {
-  font-size: 20px;
-}
-.live-confirmed-route > span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #315e7d;
-}
-.live-confirmed-route small {
-  font-size: 15px;
-  color: #46515e;
-}
 .live-proposal-cancel {
   margin-top: 18px;
-  color: #8b4138 !important;
+  color: #8b4138;
   font-size: 14px;
 }
 .live-neighbors-title {
@@ -1036,53 +859,9 @@
   line-height: 1.8;
   color: #46515e;
 }
-.live-return-self {
-  text-align: center;
-  padding: 24px 0;
-}
-.live-return-self > .friend-avatar {
-  width: 110px;
-  height: 120px;
-  display: block;
-  margin: auto;
-}
-.live-return-self p {
-  margin: 16px 0 24px;
-  font-size: 18px;
-}
 .live-app button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
-}
-.live-profile {
-  max-width: 650px;
-}
-.live-profile > .friend-avatar {
-  display: block;
-  width: 130px;
-  height: 140px;
-  margin-bottom: 16px;
-}
-.live-profile h2 {
-  font-size: 28px;
-}
-.live-account-connected {
-  font-size: 15px;
-  color: #315e48;
-  margin: 10px 0 22px;
-}
-.live-profile > .btn {
-  margin: 16px 12px 16px 0;
-}
-.live-profile > .text-link {
-  display: flex;
-  margin-top: 20px;
-}
-.live-profile dd small {
-  display: block;
-  font-size: 13px;
-  margin-top: 8px;
-  color: #46515e;
 }
 .live-review > p {
   font-size: 16px;
@@ -1212,17 +991,12 @@
     justify-content: center;
   }
   .live-room-people,
-  .live-chat,
-  .live-returns,
-  .live-profile {
+  .live-chat {
     padding: 22px 18px;
     border-radius: 20px;
   }
   .live-room-layout {
     gap: 20px;
-  }
-  .live-chat-log {
-    height: 340px;
   }
   .live-member-scene {
     gap: 18px 9px;
@@ -1231,12 +1005,6 @@
   .live-member-scene .friend-avatar {
     width: 80px;
     height: 90px;
-  }
-  .live-room-plan {
-    flex-wrap: wrap;
-  }
-  .live-room-plan button {
-    margin-left: 28px;
   }
   .live-empty {
     padding: 30px 20px;
@@ -1260,9 +1028,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .live-app * {
-    scroll-behavior: auto !important;
-    animation: none !important;
-    transition: none !important;
+    scroll-behavior: auto;
+    animation: none;
+    transition: none;
   }
 }
 .live-app .logo > span:last-child {
@@ -1482,11 +1250,6 @@
   width: 110px;
   margin: auto;
 }
-.live-chat-empty > .mascot-motion {
-  display: block;
-  width: 110px;
-  margin: 0 auto 16px;
-}
 .live-notice:has(.mascot-motion) {
   display: flex;
   align-items: center;
@@ -1504,11 +1267,6 @@
 }
 .live-feed-heading {
   margin-top: 0;
-}
-.live-return-self > .mascot-motion {
-  display: block;
-  width: 130px;
-  margin: auto;
 }
 .live-neighbor-wait > .mascot-motion {
   display: block;
@@ -1537,10 +1295,6 @@
 .live-join-identity > label {
   flex: 1;
   min-width: 0;
-}
-.live-join-form > .text-link {
-  justify-self: start;
-  min-height: 44px;
 }
 
 /* ---- brand-wordmark ---- */
@@ -1746,10 +1500,6 @@
 .live-app .live-empty .live-empty-art + h2 {
   margin-top: 0;
 }
-.live-app .live-return-self > .mascot-motion {
-  width: 120px;
-  margin: 0 auto 14px;
-}
 .live-app :is(.section-title, .live-proposal-person, .live-return-route) {
   min-width: 0;
   gap: 12px;
@@ -1778,18 +1528,11 @@
   ) {
   overflow-wrap: anywhere;
 }
-.live-app .live-return-route {
-  flex-wrap: wrap;
-}
 .live-app .live-proposal-checks {
   flex-wrap: wrap;
   row-gap: 10px;
 }
-.live-app .live-chat-log {
-  scroll-padding-block: 12px;
-}
-.modal :is(input, textarea, select),
-.live-app .live-chat-form textarea {
+.modal :is(input, textarea, select) {
   font-family: inherit;
   font-size: 16px;
   line-height: 1.5;
@@ -1957,9 +1700,6 @@
   }
 }
 /* A single left edge for the calendar, date filter, meeting list and empty state. */
-.live-app .main:not([data-page="today"]) > .page-heading {
-  display: none;
-}
 .live-app
   .main[data-page="evening"]
   > :is(

@@ -258,7 +258,7 @@
   display: none;
 }
 .live-app .mobile-dock-area.is-chat {
-  display: none !important;
+  display: none;
 }
 @media (min-width: 1024px) {
   .kchat {

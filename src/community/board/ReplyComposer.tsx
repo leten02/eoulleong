@@ -134,7 +134,14 @@ export default function ReplyComposer({
           rows={1}
           placeholder={user ? "편하게 답글을 남겨 주세요." : "로그인하고 답글을 남겨 주세요."}
           value={draft.body}
-          onFocus={() => !user && onLogin()}
+          // Open login on a real tap or keypress; closing the login sheet refocuses this box.
+          onClick={() => !user && onLogin()}
+          onKeyDown={(e) => {
+            if (!user) {
+              e.preventDefault();
+              onLogin();
+            }
+          }}
           onChange={(e) => {
             setDraft({ ...draft, body: e.target.value });
             e.target.style.height = "auto";

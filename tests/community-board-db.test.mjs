@@ -98,6 +98,9 @@ test(
         const feed = await request(null, "board.feed", { category: "policy" });
         assert.equal(feed.posts.length, 1);
         assert.equal(feed.posts[0].policy.sourceUrl, "https://www.oc.go.kr/");
+        // 전체 피드에도 정책이 일반 글처럼 섞여 나온다.
+        const all = await request(null, "board.feed", { category: "all" });
+        assert.ok(all.posts.some((post) => post.id === policyId));
         await request("qa:board:admin", "board.update", {
           ...policy,
           postId: policyId,
@@ -179,12 +182,36 @@ test(
         assert.equal(first.posts.length, 20);
         assert.ok(first.nextCursor);
         const next = await request(null, "board.feed", { cursor: first.nextCursor });
-        assert.equal(new Set([...first.posts, ...next.posts].map((p) => p.id)).size, 25);
+        assert.equal(new Set([...first.posts, ...next.posts].map((p) => p.id)).size, 26); // 24 + 이야기 1 + 정책 1
         assert.equal(
           (await request(null, "board.feed", { category: "wish", query: "테스트 23" })).posts
             .length,
           1,
         );
+      });
+      await t.test("a saved Podongi look shows on that person's posts and replies", async () => {
+        const look = {
+          face: "bright",
+          hat: "beanie",
+          glasses: "",
+          top: "stripe",
+          neck: "",
+          shoes: "sneakers",
+        };
+        await assert.rejects(() => request(null, "profile.look", { avatar: "sage", look }), /AUTH/);
+        const saved = await request("qa:board:alice", "profile.look", { avatar: "sage", look });
+        assert.deepEqual(saved.look, look);
+        assert.equal(saved.lastPersona.avatar, "sage");
+        const boot = await request("qa:board:alice", "bootstrap");
+        assert.deepEqual(boot.me.look, look);
+        const fresh = (await request("qa:board:alice", "board.create", postData())).id;
+        const mine = (await request(null, "board.feed")).posts.find((p) => p.id === fresh);
+        assert.deepEqual(mine.author.look, look);
+        const thread = await request(null, "board.thread", { postId: fresh });
+        assert.deepEqual(thread.post.author.look, look);
+        // Policies are the operator team's posts; they keep the plain staff character.
+        const policy = (await request(null, "board.feed", { category: "policy" })).posts[0];
+        assert.equal(policy.author.look, undefined);
       });
       await t.test("test scope is private and deleting a post hides its thread", async () => {
         const publicFeed = (

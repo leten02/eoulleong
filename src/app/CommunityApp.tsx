@@ -220,6 +220,7 @@ export default function CommunityApp({ config }: { config: KakaoConfig }) {
               <FriendAvatar
                 tone={roomData?.me.persona.avatar || me?.lastPersona?.avatar}
                 accessory={roomData?.me.persona.accessory || me?.lastPersona?.accessory}
+                look={me?.look}
               />
             </button>
           </nav>

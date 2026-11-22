@@ -174,7 +174,9 @@ export default function KakaoChat({
               >
                 {!m.isMine && (
                   <span className="kchat-face size-[38px] flex-[0_0_38px] [&_.friend-avatar]:size-[38px] [&_img]:size-[38px] [&_svg]:size-[38px]">
-                    {start && <FriendAvatar tone={m.avatar} accessory={m.accessory} />}
+                    {start && (
+                      <FriendAvatar tone={m.avatar} accessory={m.accessory} look={m.look} />
+                    )}
                   </span>
                 )}
                 <div

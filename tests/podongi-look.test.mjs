@@ -1,0 +1,51 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  lookOptions,
+  normalizeLook,
+  plainLook,
+  isPlainLook,
+  randomLook,
+} from "../src/characters/look.ts";
+import { lookChoices, validateOperation } from "../server/community-validation.mjs";
+
+test("server whitelist and client catalog list the same look items", () => {
+  for (const [part, ids] of Object.entries(lookChoices))
+    assert.deepEqual(
+      lookOptions[part].map((o) => o.id),
+      ids,
+      part,
+    );
+  assert.deepEqual(Object.keys(lookOptions).sort(), Object.keys(lookChoices).sort());
+});
+
+test("unknown look values fall back part by part to the plain Podongi", () => {
+  assert.deepEqual(normalizeLook(null), plainLook);
+  assert.deepEqual(normalizeLook({ hat: "crown", glasses: "<script>", face: 3 }), {
+    ...plainLook,
+    hat: "crown",
+  });
+  assert.equal(isPlainLook(plainLook), true);
+  assert.equal(isPlainLook({ ...plainLook, shoes: "boots" }), false);
+  const r = randomLook(() => 0.99);
+  assert.deepEqual(normalizeLook(r), r);
+});
+
+test("profile.look accepts only listed items and a known color", () => {
+  const look = { ...plainLook, hat: "straw" };
+  assert.deepEqual(validateOperation("profile.look", { avatar: "grape", look }), {
+    avatar: "grape",
+    look,
+  });
+  assert.throws(() =>
+    validateOperation("profile.look", { avatar: "grape", look: { ...look, hat: "tiara" } }),
+  );
+  assert.throws(() => validateOperation("profile.look", { avatar: "pink", look }));
+  assert.throws(() => validateOperation("profile.look", { avatar: "grape", look: [] }));
+  // Extra keys never reach the database.
+  assert.equal(
+    "admin" in
+      validateOperation("profile.look", { avatar: "grape", look: { ...look, admin: true } }).look,
+    false,
+  );
+});

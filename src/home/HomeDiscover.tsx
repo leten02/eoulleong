@@ -5,6 +5,7 @@ import {GrapeArt,BasketArt} from '../ui/Illustrations';
 import {gatheringImage} from '../meetings/planning';
 import {orderTemplate} from '../orders/shared-orders';
 import type {CommunityEvent} from '../api/community-types';
+import TeongEmpty from '../ui/TeongEmpty';
 
 const weekday=(date:string)=>new Intl.DateTimeFormat('ko-KR',{weekday:'short',timeZone:'Asia/Seoul'}).format(new Date(date+'T12:00:00+09:00'));
 const seatsLeft=(e:CommunityEvent)=>e.order?Math.max(0,e.order.maximum-e.order.quantity):Math.max(0,e.capacity-e.count);
@@ -28,7 +29,7 @@ export default function HomeDiscover({events,joinedIds,onOpen,onMeet}:{events:Co
    {KINDS.map(([k,label,img])=>circle(k,label,img))}
    {circle(ORDER,ORDER,<BasketArt size={34}/>)}
   </div>
-  {!shown.length?<div className="schedule-empty"><GrapeArt size={52}/><p>{kind==='all'?'아직 열린 게 없어요':`아직 열린 ${KINDS.find(([k])=>k===kind)?.[1]||ORDER} 모임이 없어요`}</p><button className="btn primary" onClick={onMeet}>{kind==='all'||kind===ORDER?'첫 모임 열기':'내가 먼저 열기'}</button></div>:<>
+  {!shown.length?<div className="schedule-empty"><TeongEmpty compact line={kind==='all'?'아직 열린 게 없어요':`아직 열린 ${KINDS.find(([k])=>k===kind)?.[1]||ORDER} 모임이 없어요`} prop={<GrapeArt size={40}/>} primary action={kind==='all'||kind===ORDER?'첫 모임 열기':'내가 먼저 열기'} onAction={onMeet}/></div>:<>
    {hot.length>0&&<div className="discover-block"><h2>자리 얼마 안 남았어요</h2><div className="hot-row">{hot.map(e=><button key={e.id} type="button" className="hot-card" onClick={()=>onOpen(e)}>
     <span className="hot-img"><img src={image(e)} alt=""/><b>{seatsLeft(e)}{e.order?e.order.unit:'자리'} 남음</b></span>
     <small className={e.order?'is-order':'is-meet'}>{e.order?ORDER:e.activity}</small><strong>{e.title}</strong>

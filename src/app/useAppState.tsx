@@ -488,8 +488,10 @@ export default function useAppState(config: KakaoConfig) {
     terms: "이용약관",
   };
   const rideDetail = page === "ride" && !!selected;
+  // A post opened from the community feed (#community/<id>) goes back to the feed from the top bar.
+  const postDetail = page === "community" && !!selected;
   const showMobileBack =
-    page !== "community" && page !== "evening" && (page !== "ride" || rideDetail);
+    (page !== "community" || postDetail) && page !== "evening" && (page !== "ride" || rideDetail);
   const roomData = room?.event.id === selected ? room : null;
   const listed = page === "ride" ? (boot?.mine || []).filter((e) => !e.order) : boot?.mine || [];
   const nextRide =
@@ -663,6 +665,7 @@ export default function useAppState(config: KakaoConfig) {
     nextMeeting,
     titles,
     rideDetail,
+    postDetail,
     showMobileBack,
     roomData,
     listed,

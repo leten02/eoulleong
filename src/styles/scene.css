@@ -1004,6 +1004,7 @@
     .map-page-heading > p,
     .live-loading > p,
     .web-appbar > strong,
+    .web-appbar > button > strong,
     .native-appbar > strong,
     .native-appbar > .icon-btn
   ) {

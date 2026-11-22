@@ -38,6 +38,7 @@ export default function CommunityApp({ config }: { config: KakaoConfig }) {
     unread,
     titles,
     rideDetail,
+    postDetail,
     showMobileBack,
     roomData,
   } = app;
@@ -102,7 +103,22 @@ export default function CommunityApp({ config }: { config: KakaoConfig }) {
           {page !== "today" && (
             <header className="topbar">
               <div className="web-appbar">
-                <strong>{page === "chat" && roomData ? roomData.event.title : titles[page]}</strong>
+                {postDetail ? (
+                  // On wide screens the title itself leads back to the feed.
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-inherit"
+                    aria-label="커뮤니티 목록으로 돌아가기"
+                    onClick={() => go("community")}
+                  >
+                    <ChevronLeft size={26} aria-hidden="true" />
+                    <strong>{titles[page]}</strong>
+                  </button>
+                ) : (
+                  <strong>
+                    {page === "chat" && roomData ? roomData.event.title : titles[page]}
+                  </strong>
+                )}
               </div>
               <div className="native-appbar">
                 {showMobileBack && (
@@ -112,14 +128,16 @@ export default function CommunityApp({ config }: { config: KakaoConfig }) {
                     aria-label={
                       page === "chat"
                         ? "대기실로 돌아가기"
-                        : rideDetail
-                          ? "함께 귀가 목록으로 돌아가기"
-                          : "홈으로 돌아가기"
+                        : postDetail
+                          ? "커뮤니티 목록으로 돌아가기"
+                          : rideDetail
+                            ? "함께 귀가 목록으로 돌아가기"
+                            : "홈으로 돌아가기"
                     }
                     onClick={() =>
                       page === "chat" && selected
                         ? openRoom(selected, "room")
-                        : go(rideDetail ? "ride" : "today")
+                        : go(postDetail ? "community" : rideDetail ? "ride" : "today")
                     }
                   >
                     <ChevronLeft size={25} />

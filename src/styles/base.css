@@ -2198,7 +2198,8 @@ body {
     padding-right: 16px;
     border-right: 1px solid #dce0e5;
   }
-  .web-appbar > strong {
+  .web-appbar > strong,
+  .web-appbar > button > strong {
     font-size: 18px;
     color: #272d34;
     font-weight: 700;
@@ -2397,11 +2398,13 @@ body {
   color: var(--text-body);
 }
 .web-appbar > strong,
+.web-appbar > button > strong,
 .native-appbar > strong {
   font-weight: 700;
   color: var(--text-strong);
 }
-.web-appbar > strong {
+.web-appbar > strong,
+.web-appbar > button > strong {
   font-size: 20px;
 }
 .sidebar .town-label {

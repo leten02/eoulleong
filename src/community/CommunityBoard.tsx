@@ -224,7 +224,6 @@ export default function CommunityBoard({
         postId={postId}
         user={user}
         enabled={enabled}
-        backLabel="커뮤니티"
         onLogin={onLogin}
         onBack={() => {
           onOpen(null);

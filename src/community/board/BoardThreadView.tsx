@@ -1,6 +1,6 @@
 import PostCoordinationPanel from "../coordination/PostCoordinationPanel";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { FriendAvatar } from "../../characters/FriendAvatar";
 import Modal from "../../ui/Modal";
 import { communityApi } from "../../api/community-api";
@@ -21,7 +21,6 @@ export default function BoardThreadView({
   postId,
   user,
   enabled,
-  backLabel,
   onLogin,
   onBack,
   onChanged,
@@ -30,7 +29,6 @@ export default function BoardThreadView({
   postId: string;
   user: CommunityUser | null;
   enabled: boolean;
-  backLabel: string;
   onLogin: () => void;
   onBack: () => void;
   onChanged: () => void;
@@ -132,12 +130,8 @@ export default function BoardThreadView({
   return (
     <section className="board-thread">
       <div className="board-thread-toolbar">
-        <button className="text-link" onClick={onBack}>
-          <ArrowLeft size={18} />
-          {backLabel}
-        </button>
         <button
-          className="icon-btn"
+          className="icon-btn ml-auto"
           disabled={loading}
           aria-label="답글 새로 확인"
           onClick={() => {

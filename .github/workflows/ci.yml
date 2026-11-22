@@ -39,6 +39,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Code style (Prettier)
+        run: pnpm format:check
+      - name: Lint (ESLint)
+        run: pnpm lint
       - name: Prepare empty test databases
         run: |
           psql -h 127.0.0.1 -U postgres -c "CREATE ROLE anon NOLOGIN" -c "CREATE ROLE authenticated NOLOGIN"

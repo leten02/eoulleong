@@ -14,17 +14,8 @@ import type {
 import PostEditor from "./PostEditor";
 import ReplyComposer from "./ReplyComposer";
 import EditComment from "./EditComment";
-import {
-  labels,
-  errorText,
-  when,
-  fullDate,
-  PostMedia,
-  PolicyInfo,
-  PostActions,
-  Manage,
-  copyPost,
-} from "./shared";
+import { labels, errorText, PostMedia, PolicyInfo, PostActions, Manage, copyPost } from "./shared";
+import { fullDate, relativeTime } from "../../lib/time";
 export default function BoardThreadView({
   coordination,
   postId,
@@ -109,8 +100,7 @@ export default function BoardThreadView({
   useEffect(() => {
     void load();
     const timer = setInterval(() => {
-      if (!document.hidden && !moreLoaded.current && !pendingFlight.current)
-        void load();
+      if (!document.hidden && !moreLoaded.current && !pendingFlight.current) void load();
     }, 10000);
     return () => {
       clearInterval(timer);
@@ -174,12 +164,15 @@ export default function BoardThreadView({
         <>
           <article className="board-post is-thread">
             <div className="board-author-column">
-              <FriendAvatar tone={post!.author.avatar} accessory={post!.category === "policy" ? "staff" : undefined} />
+              <FriendAvatar
+                tone={post!.author.avatar}
+                accessory={post!.category === "policy" ? "staff" : undefined}
+              />
             </div>
             <div className="board-post-main">
               <header>
                 <strong>{post!.author.name}</strong>
-                <time dateTime={post!.createdAt}>{when(post!.createdAt)}</time>
+                <time dateTime={post!.createdAt}>{relativeTime(post!.createdAt)}</time>
                 <Manage
                   canEdit={post!.canEdit}
                   canDelete={post!.canDelete}
@@ -203,8 +196,7 @@ export default function BoardThreadView({
               )}
               {post!.category === "wish" && (
                 <p className="board-editor-note">
-                  같이 주문하고 싶은 이야기예요. 실제 주문 수량으로 집계되지
-                  않아요.
+                  같이 주문하고 싶은 이야기예요. 실제 주문 수량으로 집계되지 않아요.
                 </p>
               )}
               <PostActions
@@ -235,11 +227,7 @@ export default function BoardThreadView({
           />
           <div className="board-replies-heading">
             <h3>답글 {post!.commentCount}</h3>
-            <span>
-              {moreLoaded.current
-                ? "새 답글은 새로고침해 주세요"
-                : "10초마다 새로 확인"}
-            </span>
+            <span>{moreLoaded.current ? "새 답글은 새로고침해 주세요" : "10초마다 새로 확인"}</span>
           </div>
           {notice && (
             <p className="board-notice" role="status">
@@ -255,9 +243,7 @@ export default function BoardThreadView({
                 <div className="board-post-main">
                   <header>
                     <strong>{comment.author.name}</strong>
-                    <time dateTime={comment.createdAt}>
-                      {when(comment.createdAt)}
-                    </time>
+                    <time dateTime={comment.createdAt}>{relativeTime(comment.createdAt)}</time>
                     <Manage
                       canEdit={comment.canEdit}
                       canDelete={comment.canDelete}
@@ -329,9 +315,7 @@ export default function BoardThreadView({
       )}
       {deleting && (
         <Modal
-          title={
-            deleting === "post" ? "글을 삭제할까요?" : "답글을 삭제할까요?"
-          }
+          title={deleting === "post" ? "글을 삭제할까요?" : "답글을 삭제할까요?"}
           onClose={() => {
             if (!busy) setDeleting(null);
           }}
@@ -357,14 +341,10 @@ export default function BoardThreadView({
                 setBusy(true);
                 try {
                   await communityApi(
-                    deleting === "post"
-                      ? "board.delete"
-                      : "board.comment.delete",
+                    deleting === "post" ? "board.delete" : "board.comment.delete",
                     {
                       postId,
-                      ...(deleting === "post"
-                        ? {}
-                        : { commentId: deleting.id }),
+                      ...(deleting === "post" ? {} : { commentId: deleting.id }),
                     },
                   );
                   if (deleting === "post") onBack();

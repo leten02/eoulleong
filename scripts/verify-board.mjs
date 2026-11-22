@@ -37,21 +37,14 @@ async function api(user, op, data = {}, expected = 200) {
         ? {
             Cookie:
               "eoulleong_session=" +
-              seal(
-                { id: prefix + user, exp: Date.now() + 600000 },
-                env.SESSION_SECRET,
-              ),
+              seal({ id: prefix + user, exp: Date.now() + 600000 }, env.SESSION_SECRET),
           }
         : {}),
     },
     body: read ? undefined : JSON.stringify({ op, data }),
   });
   const result = await response.json();
-  assert.equal(
-    response.status,
-    expected,
-    `${op}: ${result.error || "unexpected status"}`,
-  );
+  assert.equal(response.status, expected, `${op}: ${result.error || "unexpected status"}`);
   checks++;
   return result.data;
 }
@@ -80,10 +73,7 @@ try {
   assert.equal(thread.comments[0].id, reply.id);
   assert.equal(thread.post.commentCount, 1);
   await api("bob", "board.like", { postId: post.id, liked: true });
-  assert.equal(
-    (await api("alice", "board.thread", { postId: post.id })).post.likes,
-    1,
-  );
+  assert.equal((await api("alice", "board.thread", { postId: post.id })).post.likes, 1);
   await api(
     "alice",
     "board.comment.update",
@@ -113,9 +103,7 @@ try {
   const visible = await db.unsafe(
     "SELECT eoulleong.request(NULL,false,false,'board.feed','{}') AS data",
   );
-  assert.ok(
-    !visible[0].data.posts.some((p) => [post.id, policyPost.id].includes(p.id)),
-  );
+  assert.ok(!visible[0].data.posts.some((p) => [post.id, policyPost.id].includes(p.id)));
   console.log(
     `Supabase board verification passed: ${checks} API checks, ownership, policy permissions and public isolation`,
   );
@@ -123,8 +111,7 @@ try {
   await new Promise((resolve) => server.close(resolve));
   try {
     await db.begin(async (tx) => {
-      const ids =
-        "SELECT id FROM eoulleong.users WHERE subject LIKE $1 AND is_test=true";
+      const ids = "SELECT id FROM eoulleong.users WHERE subject LIKE $1 AND is_test=true";
       await tx.unsafe(
         `DELETE FROM eoulleong.post_likes WHERE user_id IN (${ids}) OR post_id IN (SELECT id FROM eoulleong.posts WHERE author_id IN (${ids}))`,
         [prefix + "%"],
@@ -133,22 +120,14 @@ try {
         `DELETE FROM eoulleong.post_comments WHERE author_id IN (${ids}) OR post_id IN (SELECT id FROM eoulleong.posts WHERE author_id IN (${ids}))`,
         [prefix + "%"],
       );
-      await tx.unsafe(
-        `DELETE FROM eoulleong.posts WHERE author_id IN (${ids})`,
-        [prefix + "%"],
-      );
-      await tx.unsafe(
-        `DELETE FROM eoulleong.rate_limits WHERE user_id IN (${ids})`,
-        [prefix + "%"],
-      );
-      await tx.unsafe(
-        `DELETE FROM eoulleong.audit WHERE actor_id IN (${ids})`,
-        [prefix + "%"],
-      );
-      await tx.unsafe(
-        "DELETE FROM eoulleong.users WHERE subject LIKE $1 AND is_test=true",
-        [prefix + "%"],
-      );
+      await tx.unsafe(`DELETE FROM eoulleong.posts WHERE author_id IN (${ids})`, [prefix + "%"]);
+      await tx.unsafe(`DELETE FROM eoulleong.rate_limits WHERE user_id IN (${ids})`, [
+        prefix + "%",
+      ]);
+      await tx.unsafe(`DELETE FROM eoulleong.audit WHERE actor_id IN (${ids})`, [prefix + "%"]);
+      await tx.unsafe("DELETE FROM eoulleong.users WHERE subject LIKE $1 AND is_test=true", [
+        prefix + "%",
+      ]);
     });
   } finally {
     await db.end();

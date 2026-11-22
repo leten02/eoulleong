@@ -17,14 +17,16 @@
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  src: url("https://cdn.jsdelivr.net/fontsource/fonts/geist-mono:vf@latest/latin-wght-normal.woff2") format("woff2-variations");
+  src: url("https://cdn.jsdelivr.net/fontsource/fonts/geist-mono:vf@latest/latin-wght-normal.woff2")
+    format("woff2-variations");
 }
 
 :root {
-  --font-pretendard: "Pretendard Variable", -apple-system, BlinkMacSystemFont,
-    system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-geist-mono: "Geist Mono", ui-monospace, "SF Mono", SFMono-Regular,
-    Menlo, Consolas, monospace;
+  --font-pretendard:
+    "Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo",
+    "Malgun Gothic", sans-serif;
+  --font-geist-mono:
+    "Geist Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
   /* ---------- Surfaces ---------- */
   --background: #fafafa;
@@ -76,7 +78,8 @@
 
   /* ---------- Elevation (shadows), 4 levels ---------- */
   --shadow-normal: 0 0 1px rgb(0 0 0 / 8%), 0 1px 2px rgb(0 0 0 / 12%);
-  --shadow-emphasize: 0 0 1px rgb(0 0 0 / 8%), 0 1px 4px rgb(0 0 0 / 8%), 0 2px 8px rgb(0 0 0 / 12%);
+  --shadow-emphasize:
+    0 0 1px rgb(0 0 0 / 8%), 0 1px 4px rgb(0 0 0 / 8%), 0 2px 8px rgb(0 0 0 / 12%);
   --shadow-strong: 0 0 4px rgb(0 0 0 / 8%), 0 4px 8px rgb(0 0 0 / 8%), 0 6px 12px rgb(0 0 0 / 12%);
   --shadow-heavy: 0 0 8px rgb(0 0 0 / 8%), 0 8px 16px rgb(0 0 0 / 8%), 0 16px 20px rgb(0 0 0 / 12%);
 
@@ -97,7 +100,6 @@
   /* ---------- Disabled state ---------- */
   --state-disabled-opacity: 0.43;
 }
-
 
 /* Eoulleong secondary palette. Use ink tokens for text and surface tokens for large areas. */
 :root {
@@ -131,20 +133,25 @@
   --st-good-fg: var(--leaf-700);
 }
 /* Shared product roles: flat surfaces, readable type, 4px spacing rhythm. */
-:root{
- --font-brand:"Eoulleong Wordmark",var(--font-pretendard);
- --radius-card:24px;
- --radius-control:14px;
- --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;
+:root {
+  --font-brand: "Eoulleong Wordmark", var(--font-pretendard);
+  --radius-card: 24px;
+  --radius-control: 14px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
 }
 
 /* Product brand roles — original Podongi artwork stays unchanged. */
-:root{
- --font-body:var(--font-pretendard);
- --map-pin:var(--leaf-700);
- --map-pin-selected:var(--primary);
- --map-pin-leaf:var(--leaf-500);
- --surface-quiet:#f3f5f5;
- --control-line:#d4dce1;
- --shadow-float:0 5px 18px rgb(32 38 46 / 10%);
+:root {
+  --font-body: var(--font-pretendard);
+  --map-pin: var(--leaf-700);
+  --map-pin-selected: var(--primary);
+  --map-pin-leaf: var(--leaf-500);
+  --surface-quiet: #f3f5f5;
+  --control-line: #d4dce1;
+  --shadow-float: 0 5px 18px rgb(32 38 46 / 10%);
 }

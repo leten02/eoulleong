@@ -7,9 +7,18 @@ if (!process.argv.includes("--publish") || !process.env.DATABASE_URL) {
   throw Error("Run with a configured DATABASE_URL and --publish.");
 }
 // Host it as an operator's Kakao account so a real person can set the date and confirm the order.
-const subject = (process.env.ADMIN_KAKAO_IDS || "").split(",").map((s) => s.trim()).find((s) => /^\d{1,24}$/.test(s));
+const subject = (process.env.ADMIN_KAKAO_IDS || "")
+  .split(",")
+  .map((s) => s.trim())
+  .find((s) => /^\d{1,24}$/.test(s));
 if (!subject) throw Error("Set ADMIN_KAKAO_IDS so the order has a real operator host.");
-const persona = { name: "어울렁 운영팀", avatar: "grape", accessory: "wave", nameMode: "nickname", mood: "" };
+const persona = {
+  name: "어울렁 운영팀",
+  avatar: "grape",
+  accessory: "wave",
+  nameMode: "nickname",
+  mood: "",
+};
 const description = [
   "20kg 한 상자는 혼자 김장하기엔 많아요. 10kg씩 반 상자로 나눠 받아요.",
   "예상 1상자 18,000원이에요(산지 절임배추 20kg 3~4만 원대 기준). 제공자가 정해지면 확정 가격을 이 대기실에서 알려 드려요.",
@@ -17,15 +26,37 @@ const description = [
 ].join("\n");
 const sql = await database(process.env.DATABASE_URL);
 const call = async (tx, op, data) =>
-  (await tx.unsafe("SELECT eoulleong.request($1,false,false,$2,$3::jsonb) AS data", [subject, op, JSON.stringify(validateOperation(op, data))]))[0].data;
+  (
+    await tx.unsafe("SELECT eoulleong.request($1,false,false,$2,$3::jsonb) AS data", [
+      subject,
+      op,
+      JSON.stringify(validateOperation(op, data)),
+    ])
+  )[0].data;
 try {
   await sql.begin(async (tx) => {
     const order = await call(tx, "order.create", {
       clientId: "6b1f5d0e-6f3b-4c2e-9a51-1c0d2f8a7e01",
-      event: { title: "김장철 한정 · 절임배추 반 상자", description, activity: "같이 저녁 먹기", meetingPoint: "옥천신문사", capacity: 30, cost: "1상자 약 18,000원 예상 · 앱 결제 없음" },
+      event: {
+        title: "김장철 한정 · 절임배추 반 상자",
+        description,
+        activity: "같이 저녁 먹기",
+        meetingPoint: "옥천신문사",
+        capacity: 30,
+        cost: "1상자 약 18,000원 예상 · 앱 결제 없음",
+      },
       persona,
       plan: { mode: "self" },
-      order: { kind: "split", item: "절임배추 10kg (20kg 한 상자의 반)", unit: "상자", unitPrice: 18000, minimum: 4, maximum: 10, supplier: "제공자 협의 중", scheduleTbd: true },
+      order: {
+        kind: "split",
+        item: "절임배추 10kg (20kg 한 상자의 반)",
+        unit: "상자",
+        unitPrice: 18000,
+        minimum: 4,
+        maximum: 10,
+        supplier: "제공자 협의 중",
+        scheduleTbd: true,
+      },
     });
     const post = await call(tx, "board.create", {
       clientId: "6b1f5d0e-6f3b-4c2e-9a51-1c0d2f8a7e02",

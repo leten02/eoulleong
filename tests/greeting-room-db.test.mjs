@@ -26,9 +26,7 @@ test("Podongi turns a chat message into an editable proposal", async (t) => {
     }),
   );
   const turn = { role: "user", content: "옥천역 근처에서 커피 마실 사람?" };
-  const result = await draftWithPodongi({ BIZROUTER_API_KEY: "test-key" }, [
-    turn,
-  ]);
+  const result = await draftWithPodongi({ BIZROUTER_API_KEY: "test-key" }, [turn]);
   const modelRequest = JSON.parse(request.mock.calls[0].arguments[1].body);
   assert.equal(modelRequest.model, "google/gemini-3.5-flash-lite");
   assert.deepEqual(modelRequest.messages[1], turn);
@@ -52,33 +50,28 @@ test(
       for (const file of (await readdir("server/migrations"))
         .sort()
         .filter((f) => f.endsWith(".sql"))) {
-        for (const sql of (
-          await readFile("server/migrations/" + file, "utf8")
-        ).split("-- migrate-breakpoint")) {
+        for (const sql of (await readFile("server/migrations/" + file, "utf8")).split(
+          "-- migrate-breakpoint",
+        )) {
           if (sql.trim()) await db.query(sql);
         }
       }
       async function call(actor, op, data, internal = false, testScope = true) {
         return (
-          await db.query(
-            "SELECT eoulleong.request($1,false,$2,$3,$4::jsonb) AS data",
-            [
-              actor,
-              testScope,
-              op,
-              JSON.stringify(internal ? data : validateOperation(op, data)),
-            ],
-          )
+          await db.query("SELECT eoulleong.request($1,false,$2,$3,$4::jsonb) AS data", [
+            actor,
+            testScope,
+            op,
+            JSON.stringify(internal ? data : validateOperation(op, data)),
+          ])
         ).rows[0].data;
       }
       const host = "qa:greeting:host",
         guest = "qa:greeting:guest";
       const startsAt =
-        new Date(Date.now() + 86400000).toISOString().slice(0, 10) +
-        "T09:30:00.000Z";
+        new Date(Date.now() + 86400000).toISOString().slice(0, 10) + "T09:30:00.000Z";
       const secondAt =
-        new Date(Date.now() + 172800000).toISOString().slice(0, 10) +
-        "T09:30:00.000Z";
+        new Date(Date.now() + 172800000).toISOString().slice(0, 10) + "T09:30:00.000Z";
       const proposal = {
         clientId: crypto.randomUUID(),
         body: "옥천에서 커피 마실 사람?",
@@ -105,14 +98,8 @@ test(
       assert.equal((await call(null, "board.feed", {})).posts.length, 0);
       const { id: postId } = await call(host, "greeting.propose", proposal);
       assert.equal((await call(host, "greeting.propose", proposal)).id, postId);
-      assert.equal(
-        (await call(null, "board.feed", {})).posts[0].proposal.status,
-        "open",
-      );
-      await assert.rejects(
-        call(guest, "greeting.read", { postId }),
-        /가능한 시간/,
-      );
+      assert.equal((await call(null, "board.feed", {})).posts[0].proposal.status, "open");
+      await assert.rejects(call(guest, "greeting.read", { postId }), /가능한 시간/);
       await call(guest, "plan.vote", {
         postId,
         slots: [startsAt],
@@ -141,14 +128,8 @@ test(
       );
       const clientId = crypto.randomUUID(),
         ask = { postId, clientId, name: "동네 친구", body: "질문 추천해 줘" };
-      assert.equal(
-        (await call(guest, "greeting.prepare", ask, true)).run,
-        true,
-      );
-      assert.equal(
-        (await call(guest, "greeting.prepare", ask, true)).run,
-        false,
-      );
+      assert.equal((await call(guest, "greeting.prepare", ask, true)).run, true);
+      assert.equal((await call(guest, "greeting.prepare", ask, true)).run, false);
       await assert.rejects(
         call(host, "greeting.finish", { postId, clientId, body: "위조" }, true),
         /호출/,
@@ -163,8 +144,7 @@ test(
           COMMUNITY_TEST_MODE: "true",
           SESSION_SECRET: secret,
         },
-        (_env, actor, _admin, scope, op, data) =>
-          call(actor, op, data, true, scope),
+        (_env, actor, _admin, scope, op, data) => call(actor, op, data, true, scope),
       );
       const question = { ...ask, clientId: crypto.randomUUID() };
       const response = {
@@ -198,10 +178,7 @@ test(
       });
       assert.equal(first.messages.length, 2);
       await call(guest, "plan.vote", { postId, slots: [], consent: false });
-      await assert.rejects(
-        call(guest, "greeting.read", { postId }),
-        /가능한 시간/,
-      );
+      await assert.rejects(call(guest, "greeting.read", { postId }), /가능한 시간/);
       await call(guest, "plan.vote", {
         postId,
         slots: [startsAt],
@@ -254,10 +231,7 @@ test(
       };
       const joined = await call(guest, "greeting.attend", attendance);
       assert.equal(joined.id, confirmed.plan.meeting.id);
-      assert.deepEqual(
-        await call(guest, "greeting.attend", attendance),
-        joined,
-      );
+      assert.deepEqual(await call(guest, "greeting.attend", attendance), joined);
       const snapshot = await call(guest, "snapshot", {
         gatheringId: joined.id,
       });
@@ -273,19 +247,13 @@ test(
         clientId: crypto.randomUUID(),
       });
       room = await call(host, "greeting.read", { postId });
-      assert.equal(
-        room.messages.filter((message) => message.kind === "opening").length,
-        1,
-      );
+      assert.equal(room.messages.filter((message) => message.kind === "opening").length, 1);
       assert.equal(room.messages.at(-1).body, "그때 봐요!");
       await call(guest, "event.leave", { gatheringId: joined.id });
       room = await call(guest, "greeting.read", { postId });
       assert.equal(room.joined, false);
       assert.equal(room.canSend, false);
-      await assert.rejects(
-        call("123", "greeting.read", { postId }, false, false),
-        /가능한 시간/,
-      );
+      await assert.rejects(call("123", "greeting.read", { postId }, false, false), /가능한 시간/);
     } finally {
       await db.end();
     }
@@ -295,12 +263,8 @@ test(
 test("public input cannot invoke internal model operations or impersonate the assistant", () => {
   const postId = crypto.randomUUID(),
     clientId = crypto.randomUUID();
-  assert.throws(() =>
-    validateOperation("greeting.finish", { postId, clientId, body: "위조" }),
-  );
-  assert.throws(() =>
-    validateOperation("greeting.prepare", { postId, clientId }),
-  );
+  assert.throws(() => validateOperation("greeting.finish", { postId, clientId, body: "위조" }));
+  assert.throws(() => validateOperation("greeting.prepare", { postId, clientId }));
   assert.throws(
     () =>
       validateOperation("greeting.send", {

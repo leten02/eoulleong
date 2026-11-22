@@ -1,35 +1,97 @@
-import type {ReactNode} from 'react';
-import {Car,ChevronRight,House,MapPin} from 'lucide-react';
-import {GrapeArt} from '../ui/Illustrations';
-import MascotMotion from '../characters/MascotMotion';
-import {dateText} from '../meetings/planning';
-import type {CommunityEvent} from '../api/community-types';
-import './page-identity.css';
+import type { ReactNode } from "react";
+import { Car, ChevronRight, House, MapPin } from "lucide-react";
+import { GrapeArt } from "../ui/Illustrations";
+import MascotMotion from "../characters/MascotMotion";
+import type { CommunityEvent } from "../api/community-types";
+import "./page-identity.css";
+import { dateText } from "../lib/time";
 
 // 함께 귀가: the scene is the way home itself, from the meeting point to the neighbourhood.
-export function RideRoute({from,to,character}:{from:string;to:string;character?:ReactNode}){
- return <div className="ride-route" aria-hidden="true">
-  <span className="ride-route-stop"><span className="ride-route-pin"><MapPin size={20}/></span><b>{from}</b></span>
-  <span className="ride-route-road"><i/><span className="ride-route-car"><Car size={22}/></span><i/></span>
-  <span className="ride-route-stop is-home"><span className="ride-route-pin"><House size={20}/></span><b>{to}</b></span>
-  <span className="ride-route-travellers">{character||<MascotMotion action="together"/>}</span>
- </div>;
+export function RideRoute({
+  from,
+  to,
+  character,
+}: {
+  from: string;
+  to: string;
+  character?: ReactNode;
+}) {
+  return (
+    <div className="ride-route" aria-hidden="true">
+      <span className="ride-route-stop">
+        <span className="ride-route-pin">
+          <MapPin size={20} />
+        </span>
+        <b>{from}</b>
+      </span>
+      <span className="ride-route-road">
+        <i />
+        <span className="ride-route-car">
+          <Car size={22} />
+        </span>
+        <i />
+      </span>
+      <span className="ride-route-stop is-home">
+        <span className="ride-route-pin">
+          <House size={20} />
+        </span>
+        <b>{to}</b>
+      </span>
+      <span className="ride-route-travellers">
+        {character || <MascotMotion action="together" />}
+      </span>
+    </div>
+  );
 }
 
 // 내 어울렁: me first (character, name, grapes), then the next meetup as one tappable card.
-export function MyEoulleongHeader({avatar,name,grapes,mine,onOpen,children}:{avatar?:ReactNode;name?:string;grapes?:number;mine:CommunityEvent[];onOpen?:(event:CommunityEvent)=>void;children?:ReactNode}){
- const now=Date.now(),next=mine.filter(e=>e.status!=='cancelled'&&Date.parse(e.endsAt)>now).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt))[0];
- return <header className="my-eoulleong-head">
-  <div className="my-eoulleong-me">
-   <span className="my-eoulleong-avatar" aria-hidden="true">{avatar||<MascotMotion action="wave"/>}</span>
-   <div className="my-eoulleong-copy">
-    <h1>{name||'내 어울렁'}</h1>
-    {grapes!==undefined&&<span className="my-grapes"><GrapeArt size={18}/>포도송이 <b>{grapes}</b></span>}
-    {children}
-   </div>
-  </div>
-  {next&&onOpen&&<button type="button" className="my-next" onClick={()=>onOpen(next)}>
-   <small>곧 만나요</small><strong>{next.title}</strong><span>{next.order?.scheduleTbd?'날짜는 모이면 정해요':`${dateText(next.date)} ${next.start}`} · {next.meetingPoint}</span><ChevronRight size={20} aria-hidden="true"/>
-  </button>}
- </header>;
+export function MyEoulleongHeader({
+  avatar,
+  name,
+  grapes,
+  mine,
+  onOpen,
+  children,
+}: {
+  avatar?: ReactNode;
+  name?: string;
+  grapes?: number;
+  mine: CommunityEvent[];
+  onOpen?: (event: CommunityEvent) => void;
+  children?: ReactNode;
+}) {
+  const now = Date.now(),
+    next = mine
+      .filter((e) => e.status !== "cancelled" && Date.parse(e.endsAt) > now)
+      .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0];
+  return (
+    <header className="my-eoulleong-head">
+      <div className="my-eoulleong-me">
+        <span className="my-eoulleong-avatar" aria-hidden="true">
+          {avatar || <MascotMotion action="wave" />}
+        </span>
+        <div className="my-eoulleong-copy">
+          <h1>{name || "내 어울렁"}</h1>
+          {grapes !== undefined && (
+            <span className="my-grapes">
+              <GrapeArt size={18} />
+              포도송이 <b>{grapes}</b>
+            </span>
+          )}
+          {children}
+        </div>
+      </div>
+      {next && onOpen && (
+        <button type="button" className="my-next" onClick={() => onOpen(next)}>
+          <small>곧 만나요</small>
+          <strong>{next.title}</strong>
+          <span>
+            {next.order?.scheduleTbd ? "날짜 미정" : `${dateText(next.date)} ${next.start}`} ·{" "}
+            {next.meetingPoint}
+          </span>
+          <ChevronRight size={20} aria-hidden="true" />
+        </button>
+      )}
+    </header>
+  );
 }

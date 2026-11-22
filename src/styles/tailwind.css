@@ -1,0 +1,25 @@
+/* Tailwind next to the existing CSS, while screens move over one at a time.
+   No preflight: it would reset every screen that still uses the old CSS.
+   Utilities stay unlayered so a single utility class beats the old element rules (button, input …). */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css";
+
+/* Our design tokens (src/styles/tokens.css) as Tailwind names: bg-primary, text-ink, rounded-card, font-hand … */
+@theme inline {
+  --color-primary: var(--primary);
+  --color-ink: var(--foreground);
+  --color-card: var(--card);
+  --color-line: var(--border);
+  --color-grape-100: var(--grape-100);
+  --color-grape-700: var(--grape-700);
+  --color-leaf-100: var(--leaf-100);
+  --color-leaf-700: var(--leaf-700);
+  --color-apricot-100: var(--apricot-100);
+  --color-apricot-700: var(--apricot-700);
+  --color-sky-100: var(--sky-100);
+  --color-sky-700: var(--sky-700);
+  --font-body: var(--font-pretendard);
+  --font-hand: "Eoulleong Handwriting", "Eoulleong Handwriting Names", var(--font-pretendard);
+  --radius-card: 24px;
+  --radius-control: 14px;
+}

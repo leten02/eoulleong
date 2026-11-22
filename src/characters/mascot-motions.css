@@ -1,20 +1,162 @@
-.mascot-motion{display:inline-block;position:relative;width:180px;aspect-ratio:1;vertical-align:middle;isolation:isolate}
-.mascot-motion:after{content:'';position:absolute;left:25%;bottom:5%;width:50%;height:5%;background:rgb(38 31 45 / 8%);border-radius:50%;filter:blur(3px);z-index:-1}
-.mascot-sprite{display:block;width:100%;height:100%;background-size:200% 200%;background-repeat:no-repeat;animation:mascot-four-frames 1.2s steps(1,end) infinite}
-.motion-wave .mascot-sprite{background-image:url('/characters/motions/wave.png');animation-duration:1.5s}
-.motion-walk .mascot-sprite{background-image:url('/characters/motions/walk.png');animation-duration:.8s}
-.motion-cheer .mascot-sprite{background-image:url('/characters/motions/cheer.png');animation-duration:1.6s}
-.motion-meal .mascot-sprite{background-image:url('/characters/motions/meal.png');animation-duration:2.4s}
-.motion-write .mascot-sprite{background-image:url('/characters/motions/write.png');animation-duration:2.4s}
-.motion-home .mascot-sprite{background-image:url('/characters/motions/home.png');animation-duration:1.2s}
-@keyframes mascot-four-frames{0%{background-position:0 0}25%{background-position:100% 0}50%{background-position:0 100%}75%{background-position:100% 100%}100%{background-position:0 0}}
-.mascot-still{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 88%}.motion-rest .mascot-still{animation:mascot-rest 5s ease-in-out infinite}.motion-wait .mascot-still{animation:mascot-wait 4.8s ease-in-out infinite}
-.mascot-pair{position:absolute;inset:5% 0 0;display:flex;align-items:flex-end;justify-content:center;animation:mascot-go-together 4s ease-in-out infinite}.mascot-pair img{width:54%;height:78%;object-fit:contain;animation:mascot-small-step .8s ease-in-out infinite}.mascot-pair img+img{margin-left:-10%;animation-delay:-.4s}.motion-together:after{width:76%;left:12%}
-@keyframes mascot-rest{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.98)}}
-@keyframes mascot-wait{0%,20%,100%{transform:rotate(0)}35%{transform:rotate(-7deg)}55%{transform:rotate(5deg)}75%{transform:rotate(0)}}
-@keyframes mascot-small-step{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
-@keyframes mascot-go-together{0%,100%{transform:translateX(-5px)}50%{transform:translateX(7px)}}
-.mascot-motion[data-paused=true] *{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){.mascot-motion *{animation:none!important}}
-.motion-rest:after{bottom:22%}
-.motion-home:after{width:76%;left:12%}
+.mascot-motion {
+  display: inline-block;
+  position: relative;
+  width: 180px;
+  aspect-ratio: 1;
+  vertical-align: middle;
+  isolation: isolate;
+}
+.mascot-motion:after {
+  content: "";
+  position: absolute;
+  left: 25%;
+  bottom: 5%;
+  width: 50%;
+  height: 5%;
+  background: rgb(38 31 45 / 8%);
+  border-radius: 50%;
+  filter: blur(3px);
+  z-index: -1;
+}
+.mascot-sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+  animation: mascot-four-frames 1.2s steps(1, end) infinite;
+}
+.motion-wave .mascot-sprite {
+  background-image: url("/characters/motions/wave.png");
+  animation-duration: 1.5s;
+}
+.motion-walk .mascot-sprite {
+  background-image: url("/characters/motions/walk.png");
+  animation-duration: 0.8s;
+}
+.motion-cheer .mascot-sprite {
+  background-image: url("/characters/motions/cheer.png");
+  animation-duration: 1.6s;
+}
+.motion-meal .mascot-sprite {
+  background-image: url("/characters/motions/meal.png");
+  animation-duration: 2.4s;
+}
+.motion-write .mascot-sprite {
+  background-image: url("/characters/motions/write.png");
+  animation-duration: 2.4s;
+}
+.motion-home .mascot-sprite {
+  background-image: url("/characters/motions/home.png");
+  animation-duration: 1.2s;
+}
+@keyframes mascot-four-frames {
+  0% {
+    background-position: 0 0;
+  }
+  25% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0 100%;
+  }
+  75% {
+    background-position: 100% 100%;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+.mascot-still {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: 50% 88%;
+}
+.motion-rest .mascot-still {
+  animation: mascot-rest 5s ease-in-out infinite;
+}
+.motion-wait .mascot-still {
+  animation: mascot-wait 4.8s ease-in-out infinite;
+}
+.mascot-pair {
+  position: absolute;
+  inset: 5% 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: mascot-go-together 4s ease-in-out infinite;
+}
+.mascot-pair img {
+  width: 54%;
+  height: 78%;
+  object-fit: contain;
+  animation: mascot-small-step 0.8s ease-in-out infinite;
+}
+.mascot-pair img + img {
+  margin-left: -10%;
+  animation-delay: -0.4s;
+}
+.motion-together:after {
+  width: 76%;
+  left: 12%;
+}
+@keyframes mascot-rest {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.98);
+  }
+}
+@keyframes mascot-wait {
+  0%,
+  20%,
+  100% {
+    transform: rotate(0);
+  }
+  35% {
+    transform: rotate(-7deg);
+  }
+  55% {
+    transform: rotate(5deg);
+  }
+  75% {
+    transform: rotate(0);
+  }
+}
+@keyframes mascot-small-step {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(3deg);
+  }
+}
+@keyframes mascot-go-together {
+  0%,
+  100% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(7px);
+  }
+}
+.mascot-motion[data-paused="true"] * {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot-motion * {
+    animation: none;
+  }
+}
+.motion-rest:after {
+  bottom: 22%;
+}
+.motion-home:after {
+  width: 76%;
+  left: 12%;
+}

@@ -53,10 +53,7 @@ export default function ReplyComposer({
     [error, setError] = useState("");
   useEffect(() => {
     try {
-      sessionStorage.setItem(
-        key,
-        JSON.stringify({ ...draft, expiresAt: Date.now() + 1800000 }),
-      );
+      sessionStorage.setItem(key, JSON.stringify({ ...draft, expiresAt: Date.now() + 1800000 }));
     } catch {}
   }, [key, draft]);
   async function submit(e: FormEvent) {

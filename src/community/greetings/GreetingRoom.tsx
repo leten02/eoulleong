@@ -4,8 +4,8 @@ import Modal from "../../ui/Modal";
 import { communityApi, CommunityError } from "../../api/community-api";
 import type { CommunityUser, PostCoordination } from "../../api/community-types";
 import { emptyPersona } from "../../characters/persona";
-import { timeLabel } from "../coordination/CoordinationForms";
 import "./greetings.css";
+import { timeLabel } from "../../lib/time";
 
 type Message = {
   id: string;
@@ -71,24 +71,17 @@ export default function GreetingRoom({
         if (!control.signal.aborted && version === roomVersion.current) {
           entered = true;
           setRoom(result);
-          if (result.myName)
-            setName((current) => current || result.myName || "");
-          setError((previous) =>
-            previous === "인사방을 불러오지 못했어요." ? "" : previous,
-          );
+          if (result.myName) setName((current) => current || result.myName || "");
+          setError((previous) => (previous === "인사방을 불러오지 못했어요." ? "" : previous));
         }
       } catch (e) {
         if (control.signal.aborted || version !== roomVersion.current) return;
-        if (
-          e instanceof CommunityError &&
-          (e.status === 403 || e.status === 401)
-        ) {
+        if (e instanceof CommunityError && (e.status === 403 || e.status === 401)) {
           setRoom(null);
           setOlder([]);
           setCursor(undefined);
           setError(e.message);
-        } else
-          setError((previous) => previous || "인사방을 불러오지 못했어요.");
+        } else setError((previous) => previous || "인사방을 불러오지 못했어요.");
       } finally {
         loading = false;
       }
@@ -124,9 +117,7 @@ export default function GreetingRoom({
         persona: { ...(user.lastPersona ?? emptyPersona()), name },
       });
       roomVersion.current++;
-      setRoom(
-        (current) => current && { ...current, joined: true, canSend: true },
-      );
+      setRoom((current) => current && { ...current, joined: true, canSend: true });
       onAttended();
     } catch (e) {
       setError(e instanceof Error ? e.message : "참석을 저장하지 못했어요.");
@@ -149,9 +140,7 @@ export default function GreetingRoom({
       setOlder((previous) => [...page.messages, ...previous]);
       setCursor(page.before);
     } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "이전 대화를 불러오지 못했어요.",
-      );
+      setError(e instanceof Error ? e.message : "이전 대화를 불러오지 못했어요.");
     } finally {
       setBusy(false);
     }
@@ -162,14 +151,11 @@ export default function GreetingRoom({
     setBusy(true);
     setError("");
     const payload = JSON.stringify([body.trim(), name.trim(), calling]);
-    if (ticket.current?.payload !== payload)
-      ticket.current = { id: crypto.randomUUID(), payload };
+    if (ticket.current?.payload !== payload) ticket.current = { id: crypto.randomUUID(), payload };
     const sent = body.trim();
     setPending({ body: sent, calling });
     setBody("");
-    requestAnimationFrame(() =>
-      pendingTail.current?.scrollIntoView({ block: "nearest" }),
-    );
+    requestAnimationFrame(() => pendingTail.current?.scrollIntoView({ block: "nearest" }));
     try {
       const response = await communityApi<{ ok: boolean }>(
         calling ? "greeting.ask" : "greeting.send",
@@ -182,17 +168,13 @@ export default function GreetingRoom({
       );
       if (!response.ok) {
         setBody(sent);
-        setError(
-          "포동이가 답변을 준비하고 있어요. 잠시 후 다시 확인해 주세요.",
-        );
+        setError("포동이가 답변을 준비하고 있어요. 잠시 후 다시 확인해 주세요.");
         return;
       }
       setCalling(false);
       ticket.current = undefined;
       setRoom(await communityApi<Room>("greeting.read", { postId }));
-      requestAnimationFrame(() =>
-        tail.current?.scrollIntoView({ block: "nearest" }),
-      );
+      requestAnimationFrame(() => tail.current?.scrollIntoView({ block: "nearest" }));
     } catch (e) {
       setBody(sent);
       setError(e instanceof Error ? e.message : "메시지를 보내지 못했어요.");
@@ -204,10 +186,7 @@ export default function GreetingRoom({
 
   const messages = [
     ...new Map(
-      [...older, ...(room?.messages ?? [])].map((message) => [
-        message.id,
-        message,
-      ]),
+      [...older, ...(room?.messages ?? [])].map((message) => [message.id, message]),
     ).values(),
   ];
   return (
@@ -233,11 +212,7 @@ export default function GreetingRoom({
             )}
           </section>
           {(cursor === undefined ? room?.before : cursor) && (
-            <button
-              className="text-link"
-              disabled={busy}
-              onClick={() => void more()}
-            >
+            <button className="text-link" disabled={busy} onClick={() => void more()}>
               이전 대화 보기
             </button>
           )}
@@ -248,11 +223,7 @@ export default function GreetingRoom({
                 key={message.id}
                 ref={message.id === messages.at(-1)?.id ? tail : null}
                 className={
-                  message.mine
-                    ? "is-mine"
-                    : message.kind !== "member"
-                      ? "is-podongi"
-                      : undefined
+                  message.mine ? "is-mine" : message.kind !== "member" ? "is-podongi" : undefined
                 }
               >
                 <strong>
@@ -310,10 +281,7 @@ export default function GreetingRoom({
                   onChange={(e) => setName(e.target.value)}
                 />
               )}
-              <button
-                className="btn primary full"
-                disabled={busy || !name.trim()}
-              >
+              <button className="btn primary full" disabled={busy || !name.trim()}>
                 {busy ? "참석 저장 중…" : "이 시간에 갈게요"}
               </button>
             </form>
@@ -345,20 +313,14 @@ export default function GreetingRoom({
                 <Sparkles size={16} />
                 {calling ? "포동이 호출 취소" : "포동이 부르기"}
               </button>
-              {calling && (
-                <small>
-                  아래 메시지를 포동이에게 보내요. 개인 정보는 적지 마세요.
-                </small>
-              )}
+              {calling && <small>아래 메시지를 포동이에게 보내요. 개인 정보는 적지 마세요.</small>}
               <div className="greeting-composer">
                 <input
                   aria-label={calling ? "포동이에게 할 말" : "인사 메시지"}
                   maxLength={400}
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
-                  placeholder={
-                    calling ? "포동이에게 할 말" : "가볍게 인사해 보세요"
-                  }
+                  placeholder={calling ? "포동이에게 할 말" : "가볍게 인사해 보세요"}
                 />
                 <button
                   className="btn primary"

@@ -78,12 +78,6 @@
 .greeting-call[aria-pressed="true"] {
   color: #315e48;
 }
-.board-proposal-entry {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-}
 .coordination-card-actions {
   display: grid;
   gap: 8px;
@@ -199,29 +193,174 @@
 
 /* Messenger look (KakaoTalk / Instagram DM): 포동이 on the left with its face, mine on the right in grape,
    one pill composer with the send button inside. */
-.greeting-log{gap:8px;margin:8px 0 12px}
-.greeting-log li{border-radius:18px 18px 18px 6px;padding:10px 14px;box-shadow:0 1px 2px rgb(30 40 50 / 6%);font-size:15px;line-height:1.55}
-.greeting-log li.is-mine{border-radius:18px 18px 6px 18px;background:var(--primary);color:#fff;box-shadow:none}
-.greeting-log li.is-mine strong{display:none}
-.greeting-log li.is-mine p{margin:0}
-.greeting-log li.is-podongi{background:#fff}
-.greeting-log li.has-face{position:relative;margin-left:46px;max-width:calc(88% - 46px)}
-.greeting-log li.has-face>.friend-avatar{position:absolute;left:-46px;top:-2px;width:38px;height:42px}
-.greeting-log li.is-podongi strong{display:block;margin:-2px 0 2px;font-size:12px;font-weight:600;color:#6b7480}
-.greeting-log li.is-typing p{display:flex;gap:4px;padding:4px 0}
-.greeting-log li.is-typing p span{width:7px;height:7px;border-radius:50%;background:#b9bec6;animation:typing 1s infinite ease-in-out}
-.greeting-log li.is-typing p span:nth-child(2){animation-delay:.15s}.greeting-log li.is-typing p span:nth-child(3){animation-delay:.3s}
-@keyframes typing{0%,80%,100%{opacity:.35;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
-@media(prefers-reduced-motion:reduce){.greeting-log li.is-typing p span{animation:none}}
-.greeting-log .chat-action{margin-top:10px}
-.greeting-composer{display:flex;align-items:center;gap:6px;min-height:52px;padding:5px 5px 5px 18px;border-radius:999px;background:#fff;border:1px solid #e3e7ea}
-.greeting-composer:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px rgb(123 54 148 / 14%)}
-:is(.modal,.profile-form,.live-app) .greeting-composer :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=hidden]):not([type=search])){flex:1;min-width:0;min-height:0;padding:8px 0;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:16px}
-.greeting-composer button,.live-app .greeting-composer .btn{flex:none;width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:#fff;border:0}
-.greeting-composer button:disabled{background:#eceef1;color:#9aa1aa}
-.chat-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;padding:1px}
-.chat-chips::-webkit-scrollbar{display:none}
-.chat-chips span{flex:none;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-size:12px;font-weight:600}
-.chat-top{display:flex;justify-content:flex-end;margin:-4px 0 4px}.chat-top .text-link{font-size:13px;color:#6b7480}
-.modal .greeting-log li.is-mine p,.greeting-log li.is-mine p{color:#fff}
-.greeting-log li.is-pending{opacity:.6}
+.greeting-log {
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.greeting-log li {
+  border-radius: 18px 18px 18px 6px;
+  padding: 10px 14px;
+  box-shadow: 0 1px 2px rgb(30 40 50 / 6%);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.greeting-log li.is-mine {
+  border-radius: 18px 18px 6px 18px;
+  background: var(--primary);
+  color: #fff;
+  box-shadow: none;
+}
+.greeting-log li.is-mine strong {
+  display: none;
+}
+.greeting-log li.is-mine p {
+  margin: 0;
+}
+.greeting-log li.is-podongi {
+  background: #fff;
+}
+.greeting-log li.has-face {
+  position: relative;
+  margin-left: 46px;
+  max-width: calc(88% - 46px);
+}
+.greeting-log li.has-face > .friend-avatar {
+  position: absolute;
+  left: -46px;
+  top: -2px;
+  width: 38px;
+  height: 42px;
+}
+.greeting-log li.is-podongi strong {
+  display: block;
+  margin: -2px 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7480;
+}
+.greeting-log li.is-typing p {
+  display: flex;
+  gap: 4px;
+  padding: 4px 0;
+}
+.greeting-log li.is-typing p span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b9bec6;
+  animation: typing 1s infinite ease-in-out;
+}
+.greeting-log li.is-typing p span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.greeting-log li.is-typing p span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes typing {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .greeting-log li.is-typing p span {
+    animation: none;
+  }
+}
+.greeting-log .chat-action {
+  margin-top: 10px;
+}
+.greeting-composer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 5px 5px 5px 18px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #e3e7ea;
+}
+.greeting-composer:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgb(123 54 148 / 14%);
+}
+:is(.modal, .profile-form, .live-app)
+  .greeting-composer
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not(
+        [type="hidden"]
+      ):not([type="search"])
+  ) {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 16px;
+}
+.greeting-composer button,
+.live-app .greeting-composer .btn {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: #fff;
+  border: 0;
+}
+.greeting-composer button:disabled {
+  background: #eceef1;
+  color: #9aa1aa;
+}
+.chat-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 0 8px;
+  padding: 1px;
+}
+.chat-chips::-webkit-scrollbar {
+  display: none;
+}
+.chat-chips span {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.chat-top {
+  display: flex;
+  justify-content: flex-end;
+  margin: -4px 0 4px;
+}
+.chat-top .text-link {
+  font-size: 13px;
+  color: #6b7480;
+}
+.modal .greeting-log li.is-mine p,
+.greeting-log li.is-mine p {
+  color: #fff;
+}
+.greeting-log li.is-pending {
+  opacity: 0.6;
+}

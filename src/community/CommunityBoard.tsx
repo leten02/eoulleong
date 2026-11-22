@@ -19,7 +19,6 @@ import BoardThreadView from "./board/BoardThreadView";
 import {
   labels,
   errorText,
-  when,
   PolicyInfo,
   PostActions,
   Manage,
@@ -28,6 +27,7 @@ import {
 } from "./board/shared";
 import TeongEmpty from "../ui/TeongEmpty";
 import "./community-board.css";
+import { relativeTime } from "../lib/time";
 type BoardProps = {
   coordination: CoordinationAccess;
   user: CommunityUser | null;
@@ -49,9 +49,7 @@ export default function CommunityBoard({
   meetings = [],
 }: BoardProps) {
   const [recapFor, setRecapFor] = useState<string | null>(null);
-  const [filter, setFilter] = useState<
-      "all" | "proposal" | "story" | "wish" | "policy"
-    >("all"),
+  const [filter, setFilter] = useState<"all" | "proposal" | "story" | "wish" | "policy">("all"),
     [query, setQuery] = useState(""),
     [search, setSearch] = useState("");
   const policyOnly = filter === "policy";
@@ -106,9 +104,7 @@ export default function CommunityBoard({
           posts: append
             ? [
                 ...previous.posts,
-                ...result.posts.filter(
-                  (p) => !previous.posts.some((old) => old.id === p.id),
-                ),
+                ...result.posts.filter((p) => !previous.posts.some((old) => old.id === p.id)),
               ]
             : result.posts,
         }));
@@ -148,16 +144,13 @@ export default function CommunityBoard({
   useEffect(() => {
     if (!user || !enabled) return;
     try {
-      const pending = JSON.parse(
-        sessionStorage.getItem("eoulleong-board-compose") || "null",
-      );
+      const pending = JSON.parse(sessionStorage.getItem("eoulleong-board-compose") || "null");
       if (
         pending?.expiresAt > Date.now() &&
         ["story", "wish", "policy"].includes(pending.category)
       ) {
         sessionStorage.removeItem("eoulleong-board-compose");
-        if (pending.category !== "policy" || user.role === "admin")
-          setCompose(pending.category);
+        if (pending.category !== "policy" || user.role === "admin") setCompose(pending.category);
       }
     } catch {}
   }, [user?.id, enabled]);
@@ -169,7 +162,12 @@ export default function CommunityBoard({
         : feed.posts;
   // Chips that filter on the client keep pulling pages until something shows.
   useEffect(() => {
-    if ((filter === "proposal" || filter === "story") && visible.length < 5 && feed.nextCursor && !loading)
+    if (
+      (filter === "proposal" || filter === "story") &&
+      visible.length < 5 &&
+      feed.nextCursor &&
+      !loading
+    )
       void load(true);
   }, [filter, visible.length, feed.nextCursor, loading, load]);
   // 내 어울렁 "후기 남기기" lands here with that meeting already attached to the composer.
@@ -236,18 +234,11 @@ export default function CommunityBoard({
       />
     );
   return (
-    <section
-      className="community-board"
-      aria-label="커뮤니티 피드"
-    >
+    <section className="community-board" aria-label="커뮤니티 피드">
       <div className="board-tools">
         <div className="board-filters" aria-label="글 종류">
           {(["all", "proposal", "story", "wish", "policy"] as const).map((value, i) => (
-            <button
-              key={value}
-              aria-pressed={filter === value}
-              onClick={() => setFilter(value)}
-            >
+            <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>
               {["전체", "모임 소식", "동네 이야기", "함께 주문", "청년 정책"][i]}
             </button>
           ))}
@@ -269,7 +260,11 @@ export default function CommunityBoard({
         />
       )}
       {policyOnly && user?.role === "admin" && (
-        <button className="btn outlined board-policy-add" disabled={!enabled} onClick={() => begin("policy")}>
+        <button
+          className="btn outlined board-policy-add"
+          disabled={!enabled}
+          onClick={() => begin("policy")}
+        >
           <Plus size={17} />
           정책 등록
         </button>
@@ -290,9 +285,7 @@ export default function CommunityBoard({
           type="search"
           value={query}
           maxLength={80}
-          placeholder={
-            policyOnly ? "궁금한 정책을 찾아요" : "글 찾기"
-          }
+          placeholder={policyOnly ? "궁금한 정책을 찾아요" : "글 찾기"}
           onChange={(e) => setQuery(e.target.value)}
         />
         {query && (
@@ -335,11 +328,15 @@ export default function CommunityBoard({
                     : "아직 올라온 이야기가 없어요"
           }
           prop={search ? undefined : <ChatArt size={42} />}
-          action={search || policyOnly ? undefined : filter === "proposal" ? "모임 제안하기" : "첫 글 쓰기"}
+          action={
+            search || policyOnly
+              ? undefined
+              : filter === "proposal"
+                ? "모임 제안하기"
+                : "첫 글 쓰기"
+          }
           onAction={() =>
-            filter === "proposal"
-              ? onProposal()
-              : begin(filter === "wish" ? "wish" : "story")
+            filter === "proposal" ? onProposal() : begin(filter === "wish" ? "wish" : "story")
           }
         />
       ) : null}
@@ -347,23 +344,39 @@ export default function CommunityBoard({
         {visible.map((post) => (
           <article key={post.id} className="board-post">
             <div className="board-author-column">
-              <FriendAvatar tone={post.author.avatar} accessory={post.category === "policy" ? "staff" : undefined} />
+              <FriendAvatar
+                tone={post.author.avatar}
+                accessory={post.category === "policy" ? "staff" : undefined}
+              />
               <span aria-hidden="true" />
             </div>
             <div className="board-post-main">
               <header>
                 <strong>{post.author.name}</strong>
-                <time dateTime={post.createdAt}>{when(post.createdAt)}</time>
+                <time dateTime={post.createdAt}>{relativeTime(post.createdAt)}</time>
                 <Manage
                   canEdit={post.canEdit}
                   canDelete={post.canDelete}
                   onEdit={() => setEditing(post)}
                   onDelete={() => setDeleting(post)}
-                  onReport={user ? () => askReport({ kind: "post", targetId: post.id, name: `${post.author.name}: ${post.body.slice(0, 40)}` }) : undefined}
+                  onReport={
+                    user
+                      ? () =>
+                          askReport({
+                            kind: "post",
+                            targetId: post.id,
+                            name: `${post.author.name}: ${post.body.slice(0, 40)}`,
+                          })
+                      : undefined
+                  }
                 />
               </header>
               <span className={"board-category category-" + post.category}>
-                {post.proposal ? <GrapeArt size={16} /> : post.category === "wish" ? <BasketArt size={16} /> : null}
+                {post.proposal ? (
+                  <GrapeArt size={16} />
+                ) : post.category === "wish" ? (
+                  <BasketArt size={16} />
+                ) : null}
                 {post.proposal ? "모임 제안" : post.recap ? "모임 후기" : labels[post.category]}
               </span>
               <button
@@ -384,9 +397,7 @@ export default function CommunityBoard({
                         : "조율 종료"}
                   </span>
                 )}
-                {post.body.length > 240 && (
-                  <span className="board-more">더 보기</span>
-                )}
+                {post.body.length > 240 && <span className="board-more">더 보기</span>}
               </button>
               {post.policy && <PolicyInfo policy={post.policy} compact />}
               <PostActions

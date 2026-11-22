@@ -16,9 +16,9 @@ import {
   ConfirmCoordination,
   StartCoordination,
   ExtraTimeForm,
-  timeLabel,
 } from "./CoordinationForms";
 import "./coordination.css";
+import { timeLabel } from "../../lib/time";
 type Props = {
   post: BoardPost;
   user: CommunityUser | null;
@@ -98,10 +98,7 @@ export default function PostCoordinationPanel({
           </p>
         ) : (
           post.canEdit && (
-            <button
-              className="btn outlined full"
-              onClick={() => setStart(true)}
-            >
+            <button className="btn outlined full" onClick={() => setStart(true)}>
               <Users size={18} />이 글로 사람 모아보기
               <ArrowRight size={17} />
             </button>
@@ -129,8 +126,7 @@ export default function PostCoordinationPanel({
         )}
       </section>
     );
-  const canGreet =
-    greetingEnabled && !!user && (plan.isHost || plan.mine.length > 0);
+  const canGreet = greetingEnabled && !!user && (plan.isHost || plan.mine.length > 0);
   const greetingRoom = canGreet && greeting && user && (
     <GreetingRoom
       key={plan.postId}
@@ -194,17 +190,9 @@ export default function PostCoordinationPanel({
           ) : (
             <button
               className="btn primary full"
-              onClick={() =>
-                canGreet
-                  ? setGreeting(true)
-                  : onMeeting(plan.meeting!, plan.joined)
-              }
+              onClick={() => (canGreet ? setGreeting(true) : onMeeting(plan.meeting!, plan.joined))}
             >
-              {canGreet
-                ? "인사방 열기"
-                : plan.joined
-                  ? "대기실 열기"
-                  : "약속 확인하고 참여하기"}
+              {canGreet ? "인사방 열기" : plan.joined ? "대기실 열기" : "약속 확인하고 참여하기"}
               <ArrowRight size={17} />
             </button>
           )}
@@ -266,10 +254,7 @@ export default function PostCoordinationPanel({
           )}
         </div>
         {user && availability && (
-          <Modal
-            title="가능한 시간 남기기"
-            onClose={() => !busy && setAvailability(false)}
-          >
+          <Modal title="가능한 시간 남기기" onClose={() => !busy && setAvailability(false)}>
             <AvailabilityForm
               key={user.id + JSON.stringify(plan.mine)}
               plan={plan}
@@ -314,23 +299,18 @@ export default function PostCoordinationPanel({
                 </h4>
                 {rec.mode === "rules" && (
                   <p className="coordination-note">
-                    AI 연결을 확인하지 못해, 응답 수와 빠른 날짜를 기준으로
-                    정리했어요.
+                    AI 연결을 확인하지 못해, 응답 수와 빠른 날짜를 기준으로 정리했어요.
                   </p>
                 )}
                 {rec.mode === "waiting" ? (
-                  <p>
-                    제안자가 참석할 수 있고 최소 {plan.minimum}명이 가능한
-                    시간이 아직 없어요.
-                  </p>
+                  <p>제안자가 참석할 수 있고 최소 {plan.minimum}명이 가능한 시간이 아직 없어요.</p>
                 ) : (
                   rec.candidates.map((s) => (
                     <div className="coordination-candidate" key={s.startsAt}>
                       <div>
                         <strong>{timeLabel(s.startsAt)}</strong>
                         <small>
-                          {Date.parse(s.startsAt) ===
-                          Date.parse(rec.startsAt || "")
+                          {Date.parse(s.startsAt) === Date.parse(rec.startsAt || "")
                             ? "추천 · "
                             : ""}
                           가능한 사람 {s.count}명
@@ -339,14 +319,11 @@ export default function PostCoordinationPanel({
                       {plan.isHost && (
                         <button
                           className={
-                            Date.parse(s.startsAt) ===
-                            Date.parse(rec.startsAt || "")
+                            Date.parse(s.startsAt) === Date.parse(rec.startsAt || "")
                               ? "btn primary"
                               : "btn outlined"
                           }
-                          disabled={
-                            busy || Date.parse(s.startsAt) <= Date.now()
-                          }
+                          disabled={busy || Date.parse(s.startsAt) <= Date.now()}
                           onClick={() => setConfirm({ plan, slot: s })}
                         >
                           이 시간으로 확인
@@ -361,35 +338,21 @@ export default function PostCoordinationPanel({
               <div className="coordination-host-actions">
                 <button
                   className={
-                    rec && rec.mode !== "waiting"
-                      ? "btn outlined full"
-                      : "btn primary full"
+                    rec && rec.mode !== "waiting" ? "btn outlined full" : "btn primary full"
                   }
                   disabled={busy}
                   onClick={() => void mutate("plan.recommend")}
                 >
                   <Sparkles size={17} />
-                  {busy
-                    ? "조율하고 있어요…"
-                    : rec
-                      ? "후보 다시 조율하기"
-                      : "AI로 후보 조율하기"}
+                  {busy ? "조율하고 있어요…" : rec ? "후보 다시 조율하기" : "AI로 후보 조율하기"}
                 </button>
                 <div className="coordination-secondary-actions">
                   {plan.slots.length < 5 && (
-                    <button
-                      className="text-link"
-                      disabled={busy}
-                      onClick={() => setExtra(true)}
-                    >
+                    <button className="text-link" disabled={busy} onClick={() => setExtra(true)}>
                       후보 시간 더 제안하기
                     </button>
                   )}
-                  <button
-                    className="text-link"
-                    disabled={busy}
-                    onClick={() => setCancel(true)}
-                  >
+                  <button className="text-link" disabled={busy} onClick={() => setCancel(true)}>
                     시간 조율 종료
                   </button>
                 </div>
@@ -453,11 +416,7 @@ export default function PostCoordinationPanel({
               </p>
             )}
             <div className="button-row">
-              <button
-                className="btn outlined"
-                disabled={busy}
-                onClick={() => setCancel(false)}
-              >
+              <button className="btn outlined" disabled={busy} onClick={() => setCancel(false)}>
                 계속 모으기
               </button>
               <button

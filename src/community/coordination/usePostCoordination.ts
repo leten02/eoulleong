@@ -1,11 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { communityApi } from "../../api/community-api";
 import type { PostCoordination } from "../../api/community-types";
-export default function usePostCoordination(
-  postId: string,
-  enabled: boolean,
-  userId?: string,
-) {
+export default function usePostCoordination(postId: string, enabled: boolean, userId?: string) {
   const [plan, setPlan] = useState<PostCoordination | null>(null),
     [loading, setLoading] = useState(enabled),
     [busy, setBusy] = useState(false),
@@ -15,12 +11,7 @@ export default function usePostCoordination(
     version = useRef(0),
     writing = useRef(false);
   const load = useCallback(async () => {
-    if (
-      !enabled ||
-      writing.current ||
-      (flight.current && !flight.current.signal.aborted)
-    )
-      return;
+    if (!enabled || writing.current || (flight.current && !flight.current.signal.aborted)) return;
     flight.current?.abort();
     const controller = new AbortController();
     flight.current = controller;
@@ -37,9 +28,7 @@ export default function usePostCoordination(
       }
     } catch (e) {
       if (!controller.signal.aborted && n === version.current)
-        setReadError(
-          e instanceof Error ? e.message : "모집을 불러오지 못했어요.",
-        );
+        setReadError(e instanceof Error ? e.message : "모집을 불러오지 못했어요.");
     } finally {
       if (flight.current === controller) flight.current = null;
       if (n === version.current) setLoading(false);

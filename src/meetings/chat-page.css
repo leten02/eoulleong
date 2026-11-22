@@ -1,0 +1,79 @@
+/* Chat page layout (the chat itself is styled with Tailwind in KakaoChat.tsx),
+   plus the waiting room's chat entry card and unread badge. */
+
+/* Compact header and no dock on phones, so the input sits on the bottom edge like a messenger. */
+.live-app .main[data-page="chat"] {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+.live-app .main[data-page="chat"] .kchat {
+  flex: 1;
+  min-height: 0;
+}
+.live-app .main[data-page="chat"] .live-room-heading {
+  margin-bottom: 16px;
+}
+.live-app .main[data-page="chat"] .live-room-heading h1,
+.live-app .main[data-page="chat"] .live-room-heading > div:first-child {
+  display: none;
+}
+.live-app .native-appbar strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.live-app .mobile-dock-area.is-chat {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .live-app .main[data-page="chat"] {
+    max-width: 860px;
+  }
+}
+
+.room-chat-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  text-align: left;
+  background: #f3f1f7;
+  border-radius: 20px;
+  padding: 14px 16px;
+  margin: 8px 0 24px;
+  color: inherit;
+  min-height: 64px;
+}
+.room-chat-entry > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.room-chat-entry strong {
+  font-size: 16px;
+}
+.room-chat-entry small {
+  font-size: 13px;
+  color: #6b6f78;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chat-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #e5484d;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}

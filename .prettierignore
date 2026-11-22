@@ -1,0 +1,10 @@
+dist
+.vercel
+node_modules
+pnpm-lock.yaml
+public
+server/migrations
+server/supabase-ca.crt
+.tmp-e2e
+.gstack
+*.md

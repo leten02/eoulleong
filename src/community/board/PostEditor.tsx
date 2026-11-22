@@ -4,11 +4,7 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 import { FriendAvatar } from "../../characters/FriendAvatar";
 import Modal from "../../ui/Modal";
 import { communityApi } from "../../api/community-api";
-import type {
-  BoardPost,
-  CommunityUser,
-  PostCategory,
-} from "../../api/community-types";
+import type { BoardPost, CommunityUser, PostCategory } from "../../api/community-types";
 import { labels, emptyPolicy, errorText } from "./shared";
 export default function PostEditor({
   user,
@@ -140,9 +136,7 @@ export default function PostEditor({
                       maxLength={12}
                       placeholder="별명 입력"
                       value={draft.name}
-                      onChange={(e) =>
-                        setDraft({ ...draft, name: e.target.value })
-                      }
+                      onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                     />
                   </label>
                 )}
@@ -158,7 +152,7 @@ export default function PostEditor({
                         ? "함께 주문하고 싶은 게 있나요?"
                         : "동네에 어떤 이야기를 남길까요?"
                   }
-              value={draft.body}
+                  value={draft.body}
                   onChange={(e) => setDraft({ ...draft, body: e.target.value })}
                 />
               </div>
@@ -189,10 +183,8 @@ export default function PostEditor({
                 <input
                   maxLength={100}
                   placeholder="비워 두면 첫 줄이 제목이 돼요"
-              value={draft.title}
-                  onChange={(e) =>
-                    setDraft({ ...draft, title: e.target.value })
-                  }
+                  value={draft.title}
+                  onChange={(e) => setDraft({ ...draft, title: e.target.value })}
                 />
               </label>
               {!initial && user.lastPersona?.name && (
@@ -201,9 +193,7 @@ export default function PostEditor({
                   <input
                     maxLength={12}
                     value={draft.name}
-                    onChange={(e) =>
-                      setDraft({ ...draft, name: e.target.value })
-                    }
+                    onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                   />
                 </label>
               )}
@@ -224,14 +214,10 @@ export default function PostEditor({
                 "별명을 적으면 게시할 수 있어요."
               }
             />
-            <span className="board-character-count">
-              {draft.body.length}/2000
-            </span>
+            <span className="board-character-count">{draft.body.length}/2000</span>
             <button
               className="btn primary"
-              disabled={
-                busy || !draft.body.trim() || (!initial && !draft.name.trim())
-              }
+              disabled={busy || !draft.body.trim() || (!initial && !draft.name.trim())}
             >
               {busy ? "저장 중…" : initial ? "수정 저장" : "게시하기"}
             </button>
@@ -261,9 +247,7 @@ export default function PostEditor({
               onChange={(e) => setDraft({ ...draft, body: e.target.value })}
             />
           </label>
-          <span className="board-character-count">
-            {draft.body.length}/2000
-          </span>
+          <span className="board-character-count">{draft.body.length}/2000</span>
           <label>
             신청 대상
             <textarea
@@ -369,15 +353,9 @@ export default function PostEditor({
           )}
           <button
             className="btn primary full"
-            disabled={
-              busy || !draft.body.trim() || (!initial && !draft.name.trim())
-            }
+            disabled={busy || !draft.body.trim() || (!initial && !draft.name.trim())}
           >
-            {busy
-              ? "저장하고 있어요…"
-              : initial
-                ? "수정 저장"
-                : "정책 등록하기"}
+            {busy ? "저장하고 있어요…" : initial ? "수정 저장" : "정책 등록하기"}
             <ArrowRight size={17} />
           </button>
         </form>

@@ -1,8 +1,17 @@
 import { useState } from "react";
 import { ArrowRight, Clock, MapPin, Check } from "lucide-react";
 import type { CommunityEvent } from "../api/community-types";
-import { orderState, orderLabels, money, orderTime, hasMenu, priceLabel, itemsTotal, itemsText } from "./shared-orders";
+import {
+  orderState,
+  orderLabels,
+  money,
+  hasMenu,
+  priceLabel,
+  itemsTotal,
+  itemsText,
+} from "./shared-orders";
 import { CharacterPrompt, SheetSteps } from "../ui/GuidedSheet";
+import { orderTime } from "../lib/time";
 type Props = {
   event: CommunityEvent;
   busy: boolean;
@@ -27,25 +36,17 @@ export default function OrderGuidedDetails({
     [withdraw, setWithdraw] = useState(false);
   const o = event.order!,
     state = orderState(o, event.status === "cancelled"),
-    closed =
-      ["expired", "confirmed", "cancelled"].includes(state) ||
-      (state === "full" && !o.mine),
+    closed = ["expired", "confirmed", "cancelled"].includes(state) || (state === "full" && !o.mine),
     canConfirm = isHost && ["ready", "full"].includes(state);
   return (
     <section className="guided-flow">
       <SheetSteps current={0} />
       <div className="guided-body">
         <CharacterPrompt
-          text={
-            o.kind === "split"
-              ? "필요한 만큼 나눠요."
-              : "우리 동네에서 같이 받아요."
-          }
+          text={o.kind === "split" ? "필요한 만큼 나눠요." : "우리 동네에서 같이 받아요."}
         />
         <section className="guided-card">
-          <span className={"order-status status-" + state}>
-            {orderLabels[state]}
-          </span>
+          <span className={"order-status status-" + state}>{orderLabels[state]}</span>
           <h3>{event.title}</h3>
           <p>{o.item}</p>
           {hasMenu(o) && (
@@ -112,9 +113,7 @@ export default function OrderGuidedDetails({
               <dd>{o.supplier}</dd>
             </div>
           </dl>
-          {event.description && (
-            <p className="order-description">{event.description}</p>
-          )}
+          {event.description && <p className="order-description">{event.description}</p>}
         </details>
         <p className="order-payment-note">
           앱에서는 결제하지 않아요. 제공자 협의 후 제안자가 진행을 확정해요.
@@ -164,12 +163,7 @@ export default function OrderGuidedDetails({
                   내 {o.mine}
                   {o.unit} 신청을 취소할까요?
                 </p>
-                <button
-                  type="button"
-                  className="btn danger"
-                  disabled={busy}
-                  onClick={onWithdraw}
-                >
+                <button type="button" className="btn danger" disabled={busy} onClick={onWithdraw}>
                   신청 취소
                 </button>
                 <button
@@ -202,7 +196,13 @@ export default function OrderGuidedDetails({
             disabled={busy || !enabled}
             onClick={onReserve}
           >
-            {hasMenu(o) ? (o.mine ? "메뉴 바꾸기" : "메뉴 고르기") : o.mine ? "신청 수량 바꾸기" : "필요한 수량 고르기"}
+            {hasMenu(o)
+              ? o.mine
+                ? "메뉴 바꾸기"
+                : "메뉴 고르기"
+              : o.mine
+                ? "신청 수량 바꾸기"
+                : "필요한 수량 고르기"}
             <ArrowRight size={17} />
           </button>
         )}

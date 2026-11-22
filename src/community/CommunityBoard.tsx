@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, MessageCircle, Plus, X } from "lucide-react";
+import { ArrowRight, Plus, X } from "lucide-react";
 import { FriendAvatar } from "../characters/FriendAvatar";
-import { GrapeArt, BasketArt } from "../ui/Illustrations";
+import { GrapeArt, BasketArt, ChatArt } from "../ui/Illustrations";
 import { askReport } from "../safety/Safety";
 import ThreadComposer from "./ThreadComposer";
 import Modal from "../ui/Modal";
@@ -26,6 +26,7 @@ import {
   copyPost,
   PostMedia,
 } from "./board/shared";
+import TeongEmpty from "../ui/TeongEmpty";
 import "./community-board.css";
 type BoardProps = {
   coordination: CoordinationAccess;
@@ -320,10 +321,10 @@ export default function CommunityBoard({
           글을 불러오고 있어요…
         </p>
       ) : !visible.length && !error ? (
-        <div className="board-empty">
-          <MessageCircle size={26} />
-          <h3>
-            {search
+        <TeongEmpty
+          word={search ? "흠…" : "텅"}
+          line={
+            search
               ? "찾는 글이 없어요"
               : policyOnly
                 ? "등록된 정책이 아직 없어요"
@@ -331,22 +332,16 @@ export default function CommunityBoard({
                   ? "아직 모임 제안이 없어요"
                   : filter === "wish"
                     ? "같이 주문하고 싶은 걸 남겨 봐요"
-                    : "첫 이야기를 들려주세요"}
-          </h3>
-          {!policyOnly && (
-            <button
-              className="text-link"
-              onClick={() =>
-                filter === "proposal"
-                  ? onProposal()
-                  : begin(filter === "wish" ? "wish" : "story")
-              }
-            >
-              {filter === "proposal" ? "모임 제안하기" : "글 쓰기"}
-              <ArrowRight size={16} />
-            </button>
-          )}
-        </div>
+                    : "아직 올라온 이야기가 없어요"
+          }
+          prop={search ? undefined : <ChatArt size={42} />}
+          action={search || policyOnly ? undefined : filter === "proposal" ? "모임 제안하기" : "첫 글 쓰기"}
+          onAction={() =>
+            filter === "proposal"
+              ? onProposal()
+              : begin(filter === "wish" ? "wish" : "story")
+          }
+        />
       ) : null}
       <div className="board-feed">
         {visible.map((post) => (

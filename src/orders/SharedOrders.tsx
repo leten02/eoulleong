@@ -1,8 +1,10 @@
+import {BasketArt} from '../ui/Illustrations';
+import TeongEmpty from '../ui/TeongEmpty';
 import {orderProblem} from './order-problem';
 import {nowForInput} from '../ui/korean-validation';
 import {useState,useEffect,type FormEvent} from 'react';
 import DisabledHint from '../ui/DisabledHint';
-import {ArrowRight,Plus,MapPin,Clock,ShoppingBag,X} from 'lucide-react';
+import {ArrowRight,Plus,MapPin,Clock,X} from 'lucide-react';
 import type {CommunityEvent,CommunityUser,SharedOrder,ReturnPlan} from '../api/community-types';
 import type {ParticipationPersona} from '../characters/persona';
 import {emptyPersona,normalizePersona} from '../characters/persona';
@@ -23,7 +25,7 @@ export function SharedOrderDiscovery({events,query,ready,enabled,onOpen,onCreate
  const orders=events.filter(e=>e.order&&(kind==='all'||e.order.kind===kind)&&(!query.trim()||[e.title,e.order.item,e.meetingPoint,e.order.supplier].some(v=>v.includes(query.trim()))));
  return <><section className="shared-discovery" id="shared-orders" aria-labelledby="shared-orders-title"><div className="shared-section-heading"><div><span className="shared-eyebrow">필요한 만큼, 함께</span><h2 id="shared-orders-title" tabIndex={-1}>같이 주문해요</h2></div><button className="text-link" onClick={()=>onCreate(kind==='visit'?'visit':'split')}><Plus size={17}/>제안하기</button></div>
  <div className="order-filters" aria-label="주문 종류">{(['all','split','visit'] as const).map((k,i)=><button key={k} type="button" aria-pressed={kind===k} onClick={()=>setKind(k)}>{['전체','반쪽 주문','찾아오는 서비스'][i]}</button>)}</div>
- {!ready?<p role="status">함께할 주문을 불러오고 있어요…</p>:orders.length?<div className="shared-order-grid">{orders.map(event=><article className={'shared-order-card kind-'+event.order!.kind} key={event.id}><button className="shared-order-picture" aria-label={event.title+' 주문 내용 보기'} onClick={()=>onOpen(event)}><img src={orderTemplate(event.order!.kind).image} alt=""/><span>{orderTemplate(event.order!.kind).label}</span>{event.order!.scheduleTbd&&<b className="order-hook">선착 {event.order!.maximum}{event.order!.unit} 한정 · {seatsLeft(event.order!)}{event.order!.unit} 남음</b>}</button><OrderSummary event={event}/><button className="btn primary full" onClick={()=>onOpen(event)}>{event.order!.mine?'내 신청 확인':'주문 내용 보기'}<ArrowRight size={17}/></button></article>)}</div>:<div className="orders-empty"><ShoppingBag size={27}/><h3>{query?'찾는 주문이 아직 없어요':'우리 동네 첫 주문을 열어봐요'}</h3><p>{enabled?'받을 것과 모일 수량을 정해서 제안해요.':'주문 신청 기능을 준비하고 있어요.'}</p></div>}
+ {!ready?<p role="status">함께할 주문을 불러오고 있어요…</p>:orders.length?<div className="shared-order-grid">{orders.map(event=><article className={'shared-order-card kind-'+event.order!.kind} key={event.id}><button className="shared-order-picture" aria-label={event.title+' 주문 내용 보기'} onClick={()=>onOpen(event)}><img src={orderTemplate(event.order!.kind).image} alt=""/><span>{orderTemplate(event.order!.kind).label}</span>{event.order!.scheduleTbd&&<b className="order-hook">선착 {event.order!.maximum}{event.order!.unit} 한정 · {seatsLeft(event.order!)}{event.order!.unit} 남음</b>}</button><OrderSummary event={event}/><button className="btn primary full" onClick={()=>onOpen(event)}>{event.order!.mine?'내 신청 확인':'주문 내용 보기'}<ArrowRight size={17}/></button></article>)}</div>:<TeongEmpty word={query?'흠…':'텅'} line={!enabled?'주문 신청 기능을 준비하고 있어요':query?'찾는 주문이 없어요':'아직 열린 함께 주문이 없어요'} prop={query?undefined:<BasketArt size={42}/>}/>}
  </section>
  <aside className="shared-ideas" aria-labelledby="shared-ideas-title"><div className="shared-ideas-heading"><h3 id="shared-ideas-title">어떤 주문을 열어볼까요?</h3><span>구성 예시 · 실제 모집 아님</span></div><div className="order-template-grid">{orderTemplates.filter(t=>kind==='all'||t.kind===kind).map(t=><button key={t.id} className={'order-template kind-'+t.kind} onClick={()=>onCreate(t.kind)}><img src={t.image} alt=""/><span><small>{t.label}</small><strong>{t.title}</strong><span>{t.description}</span><b>이렇게 제안하기 <ArrowRight size={16}/></b></span></button>)}</div>
  </aside></>;

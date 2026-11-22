@@ -23,7 +23,6 @@ import { hasMenu, itemsText } from "../../orders/shared-orders";
 import { GrapeArt, CarArt } from "../../ui/Illustrations";
 import { parsePublicPlace } from "../../map/places";
 import { useApp } from "../useAppState";
-import { menu } from "../routing";
 import { EventCard } from "../AppParts";
 import { dateText } from "../../lib/time";
 export default function RoomArea() {
@@ -31,14 +30,12 @@ export default function RoomArea() {
     page,
     selected,
     boot,
-    room,
     roomError,
     error,
     busy,
     setNotice,
     setRoomHeading,
     setMemberAction,
-    active,
     me,
     refreshRoom,
     go,

@@ -1,9 +1,8 @@
 import { orderLabels, orderState } from "../orders/shared-orders";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import MascotMotion from "../characters/MascotMotion";
 import { FriendAvatar } from "../characters/FriendAvatar";
-import { GrapeArt, BasketArt } from "../ui/Illustrations";
 import type { CommunityEvent, ParticipationRecord } from "../api/community-types";
 import "./home-hero.css";
 import { dateText } from "../lib/time";
@@ -12,16 +11,12 @@ export default function HomeHero({
   count,
   next,
   record,
-  onCreate,
-  onMeet,
   onNext,
 }: {
   ready: boolean;
   count: number;
   next: CommunityEvent | null;
   record?: ParticipationRecord;
-  onCreate: () => void;
-  onMeet: () => void;
   onNext: () => void;
 }) {
   const resting = ready && !next && !count;

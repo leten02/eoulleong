@@ -51,8 +51,6 @@ export default function HomePage() {
               count={boot?.events.length || 0}
               next={nextMeeting}
               record={boot?.participationRecords?.find((r) => r.gatheringId === nextMeeting?.id)}
-              onCreate={() => begin("orderCreate", undefined, "split")}
-              onMeet={() => begin("create")}
               onNext={() => nextMeeting && openRoom(nextMeeting.id)}
             />
             <HomeDiscover

@@ -10,7 +10,6 @@ export default function MapPage() {
     setMapSearch,
     openRoom,
     begin,
-    join,
     details,
     homeEvents,
     config,

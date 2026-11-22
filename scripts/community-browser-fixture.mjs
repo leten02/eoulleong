@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { writeFile, unlink } from "node:fs/promises";
 import { createCommunityHandler } from "../server/community.mjs";
 import { createHandler, seal } from "../server/kakao.mjs";
-import { database, dispatchDatabase } from "../server/community-db.mjs";
+import { database } from "../server/community-db.mjs";
 const prefix = "qa:browser:" + randomBytes(5).toString("hex") + ":",
   secret = randomBytes(32).toString("hex");
 const base = {

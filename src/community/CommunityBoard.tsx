@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, Plus, X } from "lucide-react";
+import { ArrowRight, Pin, Plus, X } from "lucide-react";
 import { FriendAvatar } from "../characters/FriendAvatar";
 import { GrapeArt, BasketArt, ChatArt } from "../ui/Illustrations";
 import { askReport } from "../safety/Safety";
@@ -55,7 +55,7 @@ export default function CommunityBoard({
   const policyOnly = filter === "policy";
   // One feed with chips: 모임 제안 are story posts that carry a proposal.
   const category = filter === "proposal" ? "story" : filter;
-  const [pinned, setPinned] = useState<BoardPost | null>(null);
+  const [policies, setPolicies] = useState<BoardPost[]>([]);
   const [feed, setFeed] = useState<BoardFeed>({ posts: [], nextCursor: null }),
     [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
@@ -129,7 +129,7 @@ export default function CommunityBoard({
     if (!enabled) return;
     const control = new AbortController();
     communityApi<BoardFeed>("board.feed", { category: "policy", query: "" }, control.signal)
-      .then((result) => setPinned(result.posts[0] || null))
+      .then((result) => setPolicies(result.posts))
       .catch(() => undefined);
     return () => control.abort();
   }, [enabled]);
@@ -243,6 +243,43 @@ export default function CommunityBoard({
           ))}
         </div>
       </div>
+      {filter === "all" && !search && policies.length > 0 && (
+        // Every youth policy stays reachable from 전체: a row of cards to swipe, and a link to the policy tab.
+        <section className="mb-[18px]" aria-label="청년 정책">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-sky-700">
+              <Pin size={14} aria-hidden="true" />
+              청년 정책 {policies.length}
+            </span>
+            {policies.length > 1 && (
+              <button
+                type="button"
+                className="text-link text-[13px]"
+                onClick={() => setFilter("policy")}
+              >
+                모두 보기
+              </button>
+            )}
+          </div>
+          <div className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1">
+            {policies.map((policy) => (
+              <button
+                key={policy.id}
+                type="button"
+                className={`board-pinned m-0! snap-start ${policies.length > 1 ? "w-[82%] max-w-[320px] flex-none" : ""}`}
+                onClick={() => onOpen(policy.id)}
+              >
+                <FriendAvatar tone={policy.author.avatar} accessory="staff" />
+                <span>
+                  <small>청년 정책</small>
+                  <strong>{policy.title || policy.body.split("\n")[0]}</strong>
+                </span>
+                <ArrowRight size={18} />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
       {!policyOnly && (
         <ThreadComposer
           user={user}
@@ -266,16 +303,6 @@ export default function CommunityBoard({
         >
           <Plus size={17} />
           정책 등록
-        </button>
-      )}
-      {filter === "all" && !search && pinned && (
-        <button type="button" className="board-pinned" onClick={() => onOpen(pinned.id)}>
-          <FriendAvatar tone={pinned.author.avatar} accessory="staff" />
-          <span>
-            <small>📌 청년 정책</small>
-            <strong>{pinned.title || pinned.body.split("\n")[0]}</strong>
-          </span>
-          <ArrowRight size={18} />
         </button>
       )}
       <label className="board-search">

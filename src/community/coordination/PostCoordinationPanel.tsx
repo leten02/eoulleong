@@ -1,6 +1,6 @@
 import GreetingRoom from "../greetings/GreetingRoom";
 import { useState } from "react";
-import { ArrowRight, Users, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowRight, Users, Sparkles } from "lucide-react";
 import Modal from "../../ui/Modal";
 import type {
   BoardPost,
@@ -208,20 +208,15 @@ export default function PostCoordinationPanel({
   const rec = plan.recommendation;
   return (
     <>
-      <section className="post-coordination" aria-label="사람 모아보기">
+      {/* A soft card under the post; it refreshes itself every 10 seconds, so no refresh button.
+          The post title is right above, so the plan title is only for screen readers. */}
+      <section
+        className="post-coordination my-5 rounded-card bg-[#f6f3f9] px-5 py-5"
+        aria-label="사람 모아보기"
+      >
         <header>
-          <div>
-            <span className="coordination-status">가능한 시간 모으는 중</span>
-            <h3>{plan.title}</h3>
-          </div>
-          <button
-            className="icon-btn"
-            disabled={busy}
-            aria-label="참여 의향 새로 확인"
-            onClick={() => void load()}
-          >
-            <RefreshCw size={17} />
-          </button>
+          <span className="coordination-status">가능한 시간 모으는 중</span>
+          <h3 className="sr-only">{plan.title}</h3>
         </header>
         <p className="coordination-note">
           최소 {plan.minimum}명 · 최대 {plan.capacity}명 · {plan.duration}분

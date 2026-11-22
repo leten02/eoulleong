@@ -5,7 +5,7 @@ import { canStartNavi, startNavi, kakaoMapTo } from "../map/kakao-navi";
 import { rideAreaOffices } from "../map/ride-areas";
 import { CheckCircle2, Circle, ArrowRight, Car } from "lucide-react";
 import { FriendAvatar } from "../characters/FriendAvatar";
-import { CarArt, HouseArt } from "../ui/Illustrations";
+import { PodongiDrivingArt, PodongiHomeArt } from "../ui/Illustrations";
 import type { CommunityRoom, CommunityUser } from "../api/community-types";
 import { clockTime } from "../lib/time";
 
@@ -348,7 +348,7 @@ export function Timeline({
     <ol className="trip-timeline" aria-label="귀가 일정">
       <li className="is-ride">
         <span className="trip-dot is-art" aria-hidden="true">
-          <CarArt size={34} />
+          <PodongiDrivingArt size={40} />
         </span>
         <b>출발</b>
         <span>
@@ -371,7 +371,7 @@ export function Timeline({
         ))}
       <li>
         <span className="trip-dot is-art" aria-hidden="true">
-          <HouseArt size={34} />
+          <PodongiHomeArt size={40} />
         </span>
         <b>{driver ? "도착" : "하차"}</b>
         {destination ? (

@@ -1,6 +1,5 @@
 import PostCoordinationPanel from "../coordination/PostCoordinationPanel";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { RefreshCw } from "lucide-react";
 import { FriendAvatar } from "../../characters/FriendAvatar";
 import Modal from "../../ui/Modal";
 import { communityApi } from "../../api/community-api";
@@ -129,19 +128,6 @@ export default function BoardThreadView({
   const post = thread?.post;
   return (
     <section className="board-thread">
-      <div className="board-thread-toolbar">
-        <button
-          className="icon-btn ml-auto"
-          disabled={loading}
-          aria-label="답글 새로 확인"
-          onClick={() => {
-            moreLoaded.current = false;
-            void load();
-          }}
-        >
-          <RefreshCw size={18} />
-        </button>
-      </div>
       {error && (
         <div className="board-error" role="alert">
           <p>{error}</p>

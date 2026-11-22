@@ -14,7 +14,7 @@ export default function MeetHello({persona,nickname,event,tone='grape'}:{persona
   {open&&<Modal title="현장에서 인사하기" variant="greeting" onClose={()=>setOpen(false)}><section className="meeting-hello" aria-label={`${name}의 인사 화면`}>
    <div className="hello-name"><p>안녕하세요,</p><h3>{name}<span>입니다.</span></h3></div>
    <div className="hello-character"><FriendAvatar tone={persona?.avatar||tone} accessory={persona?.accessory} className="character-arrive"/></div>
-   <div className="hello-meeting"><strong>{event.title}</strong><span>{'order' in event&&(event as {order?:{scheduleTbd?:boolean}|null}).order?.scheduleTbd?'날짜는 모이면 정해요':`${dateText(event.date)} · ${event.start}`}</span><span><MapPin size={16}/>{event.meetingPoint}</span></div>
+   <div className="hello-meeting"><strong>{event.title}</strong><span>{'order' in event&&(event as {order?:{scheduleTbd?:boolean}|null}).order?.scheduleTbd?'날짜 미정':`${dateText(event.date)} · ${event.start}`}</span><span><MapPin size={16}/>{event.meetingPoint}</span></div>
   </section></Modal>}
  </>;
 }

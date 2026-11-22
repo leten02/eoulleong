@@ -224,3 +224,4 @@
 .chat-chips span{flex:none;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-size:12px;font-weight:600}
 .chat-top{display:flex;justify-content:flex-end;margin:-4px 0 4px}.chat-top .text-link{font-size:13px;color:#6b7480}
 .modal .greeting-log li.is-mine p,.greeting-log li.is-mine p{color:#fff}
+.greeting-log li.is-pending{opacity:.6}

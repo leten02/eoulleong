@@ -189,19 +189,19 @@ export default function HomeIntro({
                   />
                 ))}
               </ol>
-              <button
-                type="button"
-                className="text-link splash-skip"
-                onClick={closeIntro}
-                hidden={last}
-                aria-hidden={last || undefined}
-              >
-                건너뛰기
-              </button>
             </div>
             <button className="btn full splash-start" onClick={last ? seeGathering : next}>
               {current.reply}
               <ArrowRight size={18} />
+            </button>
+            <button
+              type="button"
+              className="text-link splash-skip"
+              onClick={closeIntro}
+              hidden={last}
+              aria-hidden={last || undefined}
+            >
+              건너뛰기
             </button>
           </div>
         </Modal>

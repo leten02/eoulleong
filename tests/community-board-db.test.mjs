@@ -199,16 +199,29 @@ test(
           shoes: "sneakers",
         };
         await assert.rejects(() => request(null, "profile.look", { avatar: "sage", look }), /AUTH/);
-        const saved = await request("qa:board:alice", "profile.look", { avatar: "sage", look });
-        assert.deepEqual(saved.look, look);
+        const saved = await request("qa:board:alice", "profile.look", {
+          avatar: "sage",
+          accessory: "book",
+          look,
+        });
+        // The account color travels with the look, so every place draws the same Podongi.
+        const worn = { ...look, tone: "sage" };
+        assert.deepEqual(saved.look, worn);
         assert.equal(saved.lastPersona.avatar, "sage");
+        assert.equal(saved.lastPersona.accessory, "book");
         const boot = await request("qa:board:alice", "bootstrap");
-        assert.deepEqual(boot.me.look, look);
-        const fresh = (await request("qa:board:alice", "board.create", postData())).id;
+        assert.deepEqual(boot.me.look, worn);
+        // Posting saves that post's character as the account default, as the composer does.
+        const fresh = (
+          await request("qa:board:alice", "board.create", {
+            ...postData(),
+            persona: { name: "포동", avatar: "sage", accessory: "book" },
+          })
+        ).id;
         const mine = (await request(null, "board.feed")).posts.find((p) => p.id === fresh);
-        assert.deepEqual(mine.author.look, look);
+        assert.deepEqual(mine.author.look, worn);
         const thread = await request(null, "board.thread", { postId: fresh });
-        assert.deepEqual(thread.post.author.look, look);
+        assert.deepEqual(thread.post.author.look, worn);
         // Policies are the operator team's posts; they keep the plain staff character.
         const policy = (await request(null, "board.feed", { category: "policy" })).posts[0];
         assert.equal(policy.author.look, undefined);

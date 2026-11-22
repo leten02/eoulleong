@@ -226,6 +226,7 @@ export function validateOperation(op, v = {}) {
     if (!l || typeof l !== "object" || Array.isArray(l)) fail("포동이 꾸미기를 다시 골라 주세요.");
     return {
       avatar: one(v.avatar, ["grape", "apricot", "sage"], "포동이 색"),
+      accessory: one(v.accessory || "wave", ["wave", "meal", "book", "walk"], "손 소품"),
       look: Object.fromEntries(
         Object.entries(lookChoices).map(([part, ids]) => [
           part,

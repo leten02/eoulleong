@@ -1,6 +1,7 @@
 import { useState } from "react";
 import PersonaPicker from "./ParticipationPersona";
 import { FriendAvatar } from "./FriendAvatar";
+import { useMyLook } from "../app/useAppState";
 import type { ParticipationPersona } from "./persona";
 
 // Uses the saved character and nickname as-is; the full picker opens only when the person asks.
@@ -16,12 +17,13 @@ export default function SavedIdentity({
   nameLabel: string;
 }) {
   const [editing, setEditing] = useState(false);
+  const look = useMyLook();
   const [hasSavedName] = useState(() => Boolean(value.name.trim()));
   if (editing) return <PersonaPicker value={value} onChange={onChange} previous={previous} />;
   return (
     <>
       <div className="live-join-identity">
-        <FriendAvatar tone={value.avatar} accessory={value.accessory} />
+        <FriendAvatar tone={value.avatar} accessory={value.accessory} look={look} />
         {hasSavedName ? (
           <strong>{value.name}</strong>
         ) : (

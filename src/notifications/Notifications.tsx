@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
-import {Bell,BellRing,Car,Check,HelpCircle,ShoppingBasket,Sun,UserPlus,XCircle,type LucideIcon} from 'lucide-react';
+import {Bell,Car,Check,HelpCircle,ShoppingBasket,Sun,UserPlus,XCircle,type LucideIcon} from 'lucide-react';
 import Modal from '../ui/Modal';
+import TeongEmpty from '../ui/TeongEmpty';
 import {communityApi} from '../api/community-api';
 import {when} from '../community/board/shared';
 
@@ -16,7 +17,7 @@ export function NotificationInbox({onClose,onRead}:{onClose:()=>void;onRead:()=>
  useEffect(()=>{communityApi<{items:Item[]}>('notify.list',{}).then(r=>{setItems(r.items);if(r.items.some(i=>!i.read))void communityApi('notify.read',{}).then(onRead)}).catch(()=>setItems([]))},[]);// eslint-disable-line react-hooks/exhaustive-deps
  const open=(item:Item)=>{onClose();if(item.link)requestAnimationFrame(()=>{location.hash=item.link.replace(/^#/,'')})};
  return <Modal title="알림" onClose={onClose}>
-  {items===null?<p className="detail-muted">불러오는 중…</p>:!items.length?<div className="notify-empty"><BellRing size={28}/><p>아직 알림이 없어요.<br/>모임에 누가 오거나 귀가가 연결되면 알려 드려요.</p></div>:
+  {items===null?<p className="detail-muted">불러오는 중…</p>:!items.length?<TeongEmpty compact word="조용" line="아직 알림이 없어요"/>:
   <ul className="notify-list">{items.map(item=>{const Icon=icons[item.kind]||Bell;return <li key={item.id} className={item.read?'':'is-new'}><button type="button" onClick={()=>open(item)}><span className="notify-icon"><Icon size={18}/></span><span className="notify-text"><strong>{item.title}</strong>{item.body&&<small>{item.body}</small>}<time dateTime={item.createdAt}>{when(item.createdAt)}</time></span></button></li>})}</ul>}
  </Modal>;
 }

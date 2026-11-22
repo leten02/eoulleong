@@ -461,7 +461,7 @@
 @media(min-width:1024px){
  .ride-trip{margin:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(360px,1fr);gap:28px;align-items:start}
  .trip-map{position:sticky;top:24px;height:calc(100vh - 140px);min-height:480px;border-radius:24px;overflow:hidden}
- .ride-sheet{margin-top:0;border-radius:24px;padding-top:20px}.ride-sheet:before{display:none}
+ .ride-sheet{margin-top:0;border-radius:24px;padding-top:20px;min-height:0;box-shadow:none}.ride-sheet:before{display:none}
 }
 /* Order proposal chat */
 .order-chat .form-card{margin-top:4px}
@@ -780,3 +780,5 @@
 .join-cost svg{color:var(--primary)}
 .live-join-flow .guided-body>.form-error{margin:0 0 8px}
 .trip-head>div{min-width:0}.trip-head>div>p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Tablet (no sidebar yet): keep 내 어울렁 and 함께 귀가 in the same 640px column as the top bar and other pages. */
+@media(min-width:601px) and (max-width:1023px){.live-app .main[data-page=evening],.live-app .main[data-page=ride]{max-width:640px;padding-inline:20px}}

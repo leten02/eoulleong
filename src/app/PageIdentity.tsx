@@ -29,7 +29,7 @@ export function MyEoulleongHeader({avatar,name,grapes,mine,onOpen,children}:{ava
    </div>
   </div>
   {next&&onOpen&&<button type="button" className="my-next" onClick={()=>onOpen(next)}>
-   <small>곧 만나요</small><strong>{next.title}</strong><span>{next.order?.scheduleTbd?'날짜는 모이면 정해요':`${dateText(next.date)} ${next.start}`} · {next.meetingPoint}</span><ChevronRight size={20} aria-hidden="true"/>
+   <small>곧 만나요</small><strong>{next.title}</strong><span>{next.order?.scheduleTbd?'날짜 미정':`${dateText(next.date)} ${next.start}`} · {next.meetingPoint}</span><ChevronRight size={20} aria-hidden="true"/>
   </button>}
  </header>;
 }

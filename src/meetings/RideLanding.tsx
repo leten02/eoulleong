@@ -5,7 +5,6 @@ import type {RouteStop} from '../map/RideRouteMap';
 import {rideAreaOffices} from '../map/ride-areas';
 import {parsePublicPlace} from '../map/places';
 import {communityApi} from '../api/community-api';
-import {dateText} from './planning';
 import {Timeline} from './RideHome';
 import type {CommunityEvent,CommunityRoom,DropPoint} from '../api/community-types';
 
@@ -31,18 +30,19 @@ export default function RideLanding({mapsKey,event,dropPoint,joined,onOpen,onEdi
  const base=Date.parse(`${event.date}T${time}:00+09:00`);
  const eta=(leg:number)=>{if(!route?.legs||!Number.isFinite(base))return null;return base+route.legs.slice(0,leg+1).reduce((n,l)=>n+(l.duration||0),0)*1000};
  const minutes=route&&!route.estimated&&route.duration!=null?Math.max(1,Math.round(route.duration/60)):null;
- const headline=minutes?`집까지 차로 약 ${minutes}분`:destination?'집까지 길을 찾고 있어요':'집을 저장하면 길을 보여 드려요';
+ const headline=minutes?`집까지 약 ${minutes}분`:destination?'길을 찾고 있어요':'집을 저장해 주세요';
+ const [,mm,dd]=event.date.split('-').map(Number),shortDate=`${mm}.${dd} ${'일월화수목금토'[new Date(`${event.date}T12:00:00+09:00`).getUTCDay()]}`;
  return <section className="ride-trip" aria-label={joined?'다음 귀가':'모임에서 집까지'}>
   <RideTripMap mapsKey={mapsKey} meetingPoint={event.meetingPoint} place={place} route={route} stops={[]} endLabel={home?'내리는 곳':area||'도착'} onSetHome={!destination?onEditDrop:undefined}/>
   <div className="ride-sheet">
    <div className="trip-head">
     <span className="trip-badge" aria-hidden="true"><Car size={26}/></span>
-    <div><h2>{headline}</h2><p>{joined?'다음 귀가':'가까운 모임'} · {dateText(event.date)} · {event.title}</p></div>
+    <div><h2>{headline}</h2><p>{shortDate} · {event.title}</p></div>
     <span className="trip-box"><small>{joined?(plan?.mode==='driver'?'운전':plan?.mode==='passenger'?'동승':'귀가'):'미리보기'}</small><strong>{time}</strong></span>
    </div>
    <Timeline route={route} startTime={Number.isFinite(base)?clock(base):time} meetingPoint={event.meetingPoint} stops={[]} destination={destination} driver={false} eta={eta} onEditDrop={onEditDrop}/>
    <div className="trip-actions"><button className="btn primary full" onClick={onOpen}>{joined?'귀가 확인하기':'이 모임 보기'}<ArrowRight size={17}/></button></div>
-   {home?<div className="drop-prompt"><p>저장한 집(내릴 곳)까지의 길이에요. 나만 볼 수 있어요.</p><button type="button" className="text-link" onClick={onEditDrop}>내릴 곳 바꾸기</button></div>:null}
+   {home?<div className="drop-prompt"><p>나만 보는 길이에요.</p><button type="button" className="text-link" onClick={onEditDrop}>내릴 곳 바꾸기</button></div>:null}
   </div>
  </section>;
 }

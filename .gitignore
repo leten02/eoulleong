@@ -11,3 +11,4 @@ output/
 .DS_Store
 ChatGPT*.png
 coverage/
+.tmp-e2e/

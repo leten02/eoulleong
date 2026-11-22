@@ -425,7 +425,8 @@
 .ride-route-set-home{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:3;box-shadow:0 6px 18px rgb(30 50 70 / 20%);background:var(--color-ride-ink)!important;color:#fff!important;white-space:nowrap}
 /* ---- ride trip (함께 귀가): full-width map on top, bottom sheet with status and timeline ---- */
 .ride-trip{position:relative;margin:0 -20px}
-.trip-map{position:relative;height:min(52vh,460px);background:#e9eef2}
+/* Phone: the map stays put under the top bar and only the sheet slides up over it. */
+.trip-map{position:sticky;top:64px;z-index:0;height:min(52vh,460px);background:#e9eef2}
 .trip-map-canvas{position:absolute;inset:0}.trip-map-canvas.is-empty{background:linear-gradient(160deg,#e3edf3,#eef3ea)}
 .trip-map-failed{position:absolute;left:16px;right:16px;top:16px;margin:0;padding:10px 14px;border-radius:12px;background:#fff;font-size:14px}
 .trip-map-action{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#fff;color:#20262e;font-weight:600;box-shadow:0 4px 14px rgb(30 50 70 / 18%);white-space:nowrap}
@@ -435,7 +436,7 @@
 .trip-pin{display:block;width:22px;height:22px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 6px rgb(0 0 0 / 28%)}
 .trip-pin-start{background:var(--color-ride-ink)}.trip-pin-end{background:var(--primary-strong);border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
 .trip-via{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#20262e;color:#fff;font:700 12px/1 var(--font-body);border:2px solid #fff}
-.ride-sheet{position:relative;z-index:2;margin-top:-24px;padding:10px 20px 8px;border-radius:24px 24px 0 0;background:#fff}
+.ride-sheet{position:relative;z-index:2;margin-top:-24px;padding:10px 20px 8px;border-radius:24px 24px 0 0;background:#fff;min-height:calc(100dvh - 64px - 96px);box-shadow:0 -6px 20px rgb(30 40 50 / 8%)}
 .ride-sheet:before{content:'';display:block;width:36px;height:4px;border-radius:4px;background:#d9dee2;margin:0 auto 16px}
 .trip-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}
 .trip-badge{width:56px;height:56px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;overflow:hidden}
@@ -778,3 +779,4 @@
 .join-cost{display:flex;align-items:center;gap:6px;margin:4px 4px 0;font-size:14px;color:#46515e}
 .join-cost svg{color:var(--primary)}
 .live-join-flow .guided-body>.form-error{margin:0 0 8px}
+.trip-head>div{min-width:0}.trip-head>div>p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

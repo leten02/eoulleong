@@ -37,6 +37,7 @@ Supabase transaction pooler에 node-postgres의 이름 없는 매개변수 쿼�
 - `node --env-file=.env.local scripts/eval-podongi.mjs`: QA에서 문제가 된 질문으로 포동이 답의 속도·말투·띄어쓰기·주제 이탈을 점검합니다(OpenAI 키 필요).
 - 스타일: 새 화면과 옮긴 화면은 **Tailwind v4**(`src/styles/tailwind.css`)를 써요. 기존 CSS와 함께 쓰는 동안 기본 초기화 스타일(preflight)은 넣지 않고, 우리 색·글꼴·모서리는 `bg-primary`, `text-ink`, `font-hand`, `rounded-card`처럼 쓸 수 있어요. 지금까지 옮긴 것: 빈 화면(`TeongEmpty`), 대화방(`KakaoChat`). 화면을 옮길 때는 계산된 스타일이 그대로인지 비교하고, 다 옮긴 CSS 파일은 지워요. 기존 CSS의 요소 규칙이 이기는 곳에만 `text-[15px]!`처럼 `!`를 붙여요.
 - 코드 정리: `pnpm format`(Prettier), `pnpm lint`(ESLint, 경고도 0개여야 통과). CI가 둘 다 검사해요. 의도적으로 의존성을 뺀 훅은 `eslint-disable-next-line ... -- 이유`로 이유를 남겨요.
+- DB 요청 처리: `eoulleong.request()`는 마이그레이션마다 앞 함수를 감싸 쌓였어요. 어느 레이어가 어떤 op를 다루는지는 [`docs/db-request-chain.md`](db-request-chain.md)에 있고, 마이그레이션을 추가하면 `node scripts/db-chain-map.mjs`로 다시 만들어요. 레이어를 하나로 합치는 정리는 기능별로 나눠 따로 진행할 예정이에요.
 - `pnpm build:vercel`: 타입 검사, 프런트엔드와 API 묶음 생성.
 - 배포: Vercel이 GitHub에 연결되어 `main` 푸시마다 운영 배포합니다. 빌드 명령 `node scripts/vercel-build.mjs`가 production에서만 `DATABASE_URL`로 새 마이그레이션을 먼저 적용하고, 실패하면 빌드를 멈춰 배포하지 않습니다. 다른 브랜치는 배포 자체를 만들지 않아요(`git.deploymentEnabled`). 취소된 미리보기 배포도 무료 플랜의 하루 100회 배포 한도에 들어가기 때문이에요. 혹시 만들어져도 `ignoreCommand`(`VERCEL_GIT_COMMIT_REF`)로 건너뜁니다(Preview에는 DB 설정이 없습니다).
 - 긴급 수동 배포: `main`에서 `pnpm db:migrate` → `pnpm build:vercel` → `vercel deploy --prebuilt --prod`.

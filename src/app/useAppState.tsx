@@ -153,6 +153,7 @@ export default function useAppState(config: KakaoConfig) {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", visible);
       bootFlight.current?.abort();
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- a request-counter ref, not a DOM node: bumping the live value cancels late replies.
       bootRequest.current++;
     };
   }, [refreshBoot]);
@@ -184,6 +185,7 @@ export default function useAppState(config: KakaoConfig) {
     return () => {
       clearInterval(timer);
       roomFlight.current?.abort();
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- a request-counter ref, not a DOM node: bumping the live value cancels late replies.
       roomRequest.current++;
     };
   }, [page, selected, refreshRoom]);
@@ -339,6 +341,7 @@ export default function useAppState(config: KakaoConfig) {
       return;
     }
     go("profile");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- resume the login intent once when boot arrives; the helpers are recreated every render.
   }, [boot, config.identityPending]);
   async function perform<T = Record<string, unknown>>(
     op: string,
@@ -417,6 +420,7 @@ export default function useAppState(config: KakaoConfig) {
     pendingMeet.current = "";
     if (event) details(event);
     else setNotice("모임이 끝났거나 찾을 수 없어요.");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when boot arrives; details() is recreated every render.
   }, [boot]);
   const unread = readAll ? 0 : me?.unread || 0;
   useEffect(() => {
@@ -434,6 +438,7 @@ export default function useAppState(config: KakaoConfig) {
     if (!detail?.order || !boot) return;
     const updated = [...boot.events, ...boot.mine].find((e) => e.id === detail.id);
     if (updated) setDetail(updated);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refresh the open order sheet only when new boot data lands.
   }, [boot]);
   const interests = me?.activityInterests || [];
   const selectedMeetings = [

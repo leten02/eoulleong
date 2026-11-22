@@ -33,6 +33,7 @@ export default function usePostCoordination(postId: string, enabled: boolean, us
       if (flight.current === controller) flight.current = null;
       if (n === version.current) setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload the plan when the person logs in or out.
   }, [postId, enabled, userId]);
   useEffect(() => {
     setPlan(null);
@@ -44,8 +45,10 @@ export default function usePostCoordination(postId: string, enabled: boolean, us
     return () => {
       clearInterval(timer);
       flight.current?.abort();
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- a request-counter ref, not a DOM node: bumping the live value cancels late replies.
       version.current++;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load already changes with enabled.
   }, [load]);
   async function mutate(op: string, data: Record<string, unknown> = {}) {
     if (writing.current) return false;

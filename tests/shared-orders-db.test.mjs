@@ -394,9 +394,9 @@ test("shared order transactions on an isolated PostgreSQL database", { skip: !ur
           width: 1,
           height: 1,
         });
-        // The ride time must come after the start in Korean time, whatever hour the test runs.
-        const ends = new Date(Date.now() + 7200000);
-        const rideTime = new Date(ends.getTime() + 9 * 3600000).toISOString().slice(11, 16);
+        // Tomorrow afternoon in Korean time, so the ride time is after the start whatever hour the test runs.
+        // (The test moves the meeting into the past below.)
+        const tomorrow = new Date(Date.now() + 9 * 3600000 + 86400000).toISOString().slice(0, 10);
         const ev = {
           clientId: crypto.randomUUID(),
           persona: persona("후기러"),
@@ -405,12 +405,12 @@ test("shared order transactions on an isolated PostgreSQL database", { skip: !ur
             title: "지난 산책",
             description: "",
             activity: "동네 한 바퀴",
-            startsAt: new Date(Date.now() + 3600000).toISOString(),
-            endsAt: ends.toISOString(),
+            startsAt: `${tomorrow}T18:00:00+09:00`,
+            endsAt: `${tomorrow}T19:00:00+09:00`,
             meetingPoint: "옥천역",
             capacity: 4,
             cost: "무료",
-            rideTimes: [rideTime],
+            rideTimes: ["19:30"],
           },
         };
         const { id: gid } = await request("qa:r:writer", "event.create", ev);

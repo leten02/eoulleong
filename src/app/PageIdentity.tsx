@@ -51,8 +51,10 @@ export function MyEoulleongHeader({
   grapes,
   mine,
   onOpen,
+  onDress,
   children,
 }: {
+  onDress?: () => void;
   avatar?: ReactNode;
   name?: string;
   grapes?: number;
@@ -67,9 +69,16 @@ export function MyEoulleongHeader({
   return (
     <header className="my-eoulleong-head">
       <div className="my-eoulleong-me">
-        <span className="my-eoulleong-avatar" aria-hidden="true">
-          {avatar || <MascotMotion action="wave" />}
-        </span>
+        {onDress ? (
+          <button type="button" className="my-eoulleong-avatar is-dress" onClick={onDress}>
+            {avatar || <MascotMotion action="wave" />}
+            <span className="my-dress-tag">꾸미기</span>
+          </button>
+        ) : (
+          <span className="my-eoulleong-avatar" aria-hidden="true">
+            {avatar || <MascotMotion action="wave" />}
+          </span>
+        )}
         <div className="my-eoulleong-copy">
           <h1>{name || "내 어울렁"}</h1>
           {grapes !== undefined && (

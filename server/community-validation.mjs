@@ -7,6 +7,15 @@ const activities = [
   "같이 운동하기",
 ];
 const moods = ["", "편하게 이야기할래요", "조용히 듣고 싶어요", "새로운 걸 해볼래요"];
+// Must match src/characters/look.ts (a test checks this).
+export const lookChoices = {
+  face: ["smile", "bright", "wink", "surprise", "excited", "sleepy", "shy"],
+  hat: ["", "beanie", "straw", "cap", "crown", "ribbon", "flower"],
+  glasses: ["", "round", "sunglasses", "heart"],
+  top: ["", "stripe", "knit", "hoodie", "overalls"],
+  neck: ["", "scarf", "bowtie", "lei"],
+  shoes: ["", "sneakers", "boots", "loafers"],
+};
 export class InputError extends Error {}
 const fail = (message) => {
   throw new InputError(message);
@@ -212,6 +221,19 @@ function coordinationTime(value) {
 export function validateOperation(op, v = {}) {
   if (!v || typeof v !== "object" || Array.isArray(v)) fail("요청 형식을 확인해 주세요.");
   if (op === "bootstrap" || op === "admin.queue") return {};
+  if (op === "profile.look") {
+    const l = v.look;
+    if (!l || typeof l !== "object" || Array.isArray(l)) fail("포동이 꾸미기를 다시 골라 주세요.");
+    return {
+      avatar: one(v.avatar, ["grape", "apricot", "sage"], "포동이 색"),
+      look: Object.fromEntries(
+        Object.entries(lookChoices).map(([part, ids]) => [
+          part,
+          one(l[part] ?? "", ids, "꾸미기 항목"),
+        ]),
+      ),
+    };
+  }
   if (op === "greeting.propose") {
     const clientId = uuid(v.clientId);
     const plan = validateOperation("plan.start", { ...v.plan, postId: clientId });

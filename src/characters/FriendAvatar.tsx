@@ -1,6 +1,8 @@
 import type { AvatarTone } from "./characters";
 import type { CharacterAccessory } from "./persona";
 import { characterImage } from "./characters";
+import { isPlainLook, type PodongiLook } from "./look";
+import PodongiFigure from "./PodongiFigure";
 
 // Accessories sit over the approved original artwork; the character is never redrawn.
 export function CharacterProp({ accessory }: { accessory: CharacterAccessory }) {
@@ -90,15 +92,21 @@ export function CharacterProp({ accessory }: { accessory: CharacterAccessory }) 
 export function FriendAvatar({
   tone = "grape",
   accessory = "wave",
+  look,
   className = "",
 }: {
   tone?: AvatarTone;
   accessory?: CharacterAccessory;
+  look?: PodongiLook | null;
   className?: string;
 }) {
   return (
     <span className={`friend-avatar ${tone} look-${accessory} ${className}`}>
-      <img src={characterImage(tone)} alt="" />
+      {look && !isPlainLook(look) ? (
+        <PodongiFigure tone={tone} look={look} />
+      ) : (
+        <img src={characterImage(tone)} alt="" />
+      )}
       <CharacterProp accessory={accessory} />
     </span>
   );

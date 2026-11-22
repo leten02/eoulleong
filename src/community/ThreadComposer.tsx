@@ -135,7 +135,11 @@ export default function ThreadComposer({
   }
   return (
     <section className={`thread-composer${open ? " is-open" : ""}`} aria-label="글쓰기">
-      <FriendAvatar tone={persona?.avatar || "grape"} accessory={persona?.accessory} />
+      <FriendAvatar
+        tone={persona?.avatar || "grape"}
+        accessory={persona?.accessory}
+        look={user?.look}
+      />
       <div className="thread-main">
         {/* My own nickname; before there is one, a direct way to set it. */}
         {!user ? (

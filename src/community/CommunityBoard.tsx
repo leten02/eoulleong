@@ -327,6 +327,7 @@ export default function CommunityBoard({
               <FriendAvatar
                 tone={post.author.avatar}
                 accessory={post.category === "policy" ? "staff" : undefined}
+                look={post.author.look}
               />
               <span aria-hidden="true" />
             </div>

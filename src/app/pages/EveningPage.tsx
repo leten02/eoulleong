@@ -1,8 +1,13 @@
+import { useState } from "react";
 import { ChevronRight, ArrowRight } from "lucide-react";
 import HomeIntro from "../../home/HomeIntro";
 import { MyEoulleongHeader } from "../PageIdentity";
 import GatheringCalendar from "../../meetings/GatheringCalendar";
 import { FriendAvatar } from "../../characters/FriendAvatar";
+import PodongiCloset from "../../characters/PodongiCloset";
+import { communityApi } from "../../api/community-api";
+import type { PodongiLook } from "../../characters/look";
+import type { ParticipationPersona } from "../../characters/persona";
 import { NotificationBell, PushToggle } from "../../notifications/Notifications";
 import { useApp } from "../useAppState";
 import { EventCard } from "../AppParts";
@@ -11,6 +16,7 @@ export default function EveningPage() {
   const {
     page,
     boot,
+    setBoot,
     setError,
     setNotice,
     setReflectionEvent,
@@ -30,6 +36,7 @@ export default function EveningPage() {
     selectedMeetings,
     config,
   } = useApp();
+  const [closet, setCloset] = useState(false);
   return (
     <>
       {page === "evening" && (
@@ -40,10 +47,15 @@ export default function EveningPage() {
             grapes={me ? me.grapes || 0 : undefined}
             onOpen={(event) => openRoom(event.id)}
             avatar={
-              me?.lastPersona ? (
-                <FriendAvatar tone={me.lastPersona.avatar} accessory={me.lastPersona.accessory} />
+              me ? (
+                <FriendAvatar
+                  tone={me.lastPersona?.avatar}
+                  accessory={me.lastPersona?.accessory}
+                  look={me.look}
+                />
               ) : undefined
             }
+            onDress={me ? () => setCloset(true) : undefined}
           >
             {!me && (
               <button className="btn primary" onClick={() => begin("profile")}>
@@ -52,6 +64,31 @@ export default function EveningPage() {
               </button>
             )}
           </MyEoulleongHeader>
+          {closet && me && (
+            <PodongiCloset
+              tone={me.lastPersona?.avatar || "grape"}
+              look={me.look}
+              onClose={() => setCloset(false)}
+              onSave={async (avatar, look) => {
+                try {
+                  const saved = await communityApi<{
+                    look: PodongiLook;
+                    lastPersona: ParticipationPersona;
+                  }>("profile.look", { avatar, look });
+                  setBoot((b) =>
+                    b && b.me
+                      ? { ...b, me: { ...b.me, look: saved.look, lastPersona: saved.lastPersona } }
+                      : b,
+                  );
+                  setNotice("포동이를 새로 꾸몄어요.");
+                  return true;
+                } catch (e) {
+                  setError(e instanceof Error ? e.message : "꾸민 모습을 저장하지 못했어요.");
+                  return false;
+                }
+              }}
+            />
+          )}
           {me && (
             <NotificationBell
               className="my-bell"

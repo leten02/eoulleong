@@ -22,6 +22,7 @@ export type SharedOrder = {
 import type { Gathering } from "../meetings/planning";
 import type { AvatarTone } from "../characters/characters";
 import type { ParticipationPersona, CharacterAccessory } from "../characters/persona";
+import type { PodongiLook } from "../characters/look";
 export type MeetingFace = { name: string; avatar: string; accessory?: string; isHost: boolean };
 export type CommunityEvent = Gathering & {
   unread?: number;
@@ -44,6 +45,7 @@ export type CommunityUser = {
   verification: "none" | "pending" | "verified" | "rejected";
   verificationNote: string;
   lastPersona: ParticipationPersona | null;
+  look?: PodongiLook | null;
   activityInterests: string[];
   grapes?: number;
   unread?: number;
@@ -63,6 +65,7 @@ export type CommunityMember = {
   name: string;
   avatar: AvatarTone;
   accessory: CharacterAccessory;
+  look?: PodongiLook | null;
   mood: string;
   intro: string;
   interests: string[];
@@ -79,6 +82,7 @@ export type CommunityMessage = {
   name: string;
   avatar: AvatarTone;
   accessory: CharacterAccessory;
+  look?: PodongiLook | null;
   body: string;
   createdAt: string;
   isMine: boolean;
@@ -155,7 +159,7 @@ export type YouthPolicy = {
   deadline: string;
   contact: string;
 };
-export type BoardAuthor = { name: string; avatar: AvatarTone };
+export type BoardAuthor = { name: string; avatar: AvatarTone; look?: PodongiLook | null };
 export type BoardPost = {
   image?: { url: string; width: number | null; height: number | null } | null;
   recap?: {

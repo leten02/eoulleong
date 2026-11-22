@@ -48,7 +48,11 @@ export default function ProposalChat({
     if (busy || !input.trim()) return;
     setBusy(true);
     setError("");
-    const next: Turn[] = [...turns, { role: "user", content: input.trim() }];
+    const sent = input.trim();
+    const next: Turn[] = [...turns, { role: "user", content: sent }];
+    // Show my message and the typing dots right away; restore it if sending fails.
+    setTurns(next);
+    setInput("");
     try {
       const reply = await communityApi<{ reply: string; draft: Draft | null }>(
         "greeting.draft",
@@ -59,8 +63,9 @@ export default function ProposalChat({
       setTurns([...next, { role: "assistant", content: reply.reply }]);
       setDraft(reply.draft);
       setEditingDraft(false);
-      setInput("");
     } catch (e) {
+      setTurns(turns);
+      setInput(sent);
       setError(e instanceof Error ? e.message : "다시 시도해 주세요.");
     } finally {
       setBusy(false);

@@ -155,3 +155,63 @@ export function ChatArt({ size = 22 }: { size?: number }) {
     </svg>
   );
 }
+
+// 포동이 driving an open-top car: the 출발 step of a ride home.
+export function PodongiDrivingArt({ size = 40 }: { size?: number }) {
+  return (
+    <span
+      className="relative inline-block"
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+    >
+      <img
+        src="/characters/eoulleong.png"
+        alt=""
+        className="absolute"
+        style={{ left: size * 0.2, top: size * 0.02, width: size * 0.62, height: size * 0.62 }}
+      />
+      <svg viewBox="0 0 64 64" width={size} height={size} className="absolute inset-0">
+        <path d="M6 38 q0 -6 7 -6 h38 q7 0 7 6 v6 q0 5 -5 5 h-42 q-5 0 -5 -5z" fill="#315e7d" />
+        <path d="M9 34 h46" stroke="#7cabc6" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="18" cy="49" r="6" fill="#4a3a52" />
+        <circle cx="18" cy="49" r="2.4" fill="#c5dbea" />
+        <circle cx="46" cy="49" r="6" fill="#4a3a52" />
+        <circle cx="46" cy="49" r="2.4" fill="#c5dbea" />
+        <rect x="7" y="38" width="4" height="3" rx="1.5" fill="#f5bf68" />
+        <rect x="53" y="38" width="4" height="3" rx="1.5" fill="#e8846b" />
+      </svg>
+    </span>
+  );
+}
+
+// 포동이 home in front of a small house: the 하차/도착 step.
+export function PodongiHomeArt({ size = 40 }: { size?: number }) {
+  return (
+    <span
+      className="relative inline-block"
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 64 64" width={size} height={size} className="absolute inset-0">
+        <ellipse cx="32" cy="58" rx="24" ry="3.5" fill="#dfe6df" />
+        <path
+          d="M18 26 L38 10 L58 26 Z"
+          fill="#e8846b"
+          stroke="#e8846b"
+          strokeWidth="5"
+          strokeLinejoin="round"
+        />
+        <rect x="22" y="24" width="32" height="32" rx="5" fill="#fff4da" />
+        <rect x="44" y="30" width="7" height="7" rx="2" fill="#a9cfe0" />
+        <rect x="34" y="38" width="10" height="18" rx="5" fill="#c99be0" opacity=".55" />
+        <ellipse cx="57" cy="53" rx="4" ry="3.5" fill="#8fae8b" />
+      </svg>
+      <img
+        src="/characters/eoulleong.png"
+        alt=""
+        className="absolute"
+        style={{ left: -size * 0.04, top: size * 0.3, width: size * 0.62, height: size * 0.62 }}
+      />
+    </span>
+  );
+}

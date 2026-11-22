@@ -2349,7 +2349,6 @@
   padding: 10px 20px 8px;
   border-radius: 24px 24px 0 0;
   background: #fff;
-  min-height: calc(100dvh - 64px - 96px);
   box-shadow: 0 -6px 20px rgb(30 40 50 / 8%);
 }
 .ride-sheet:before {

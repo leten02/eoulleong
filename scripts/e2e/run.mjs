@@ -50,9 +50,9 @@ await scenario('S3 모임지기 알림 → 답변',async()=>{
  await waitFor("document.querySelector('.a-form input')?'y':''",'y');
  fill('.a-form input','네! 라켓 빌려 드려요');click('.a-form button');
  check('답변 표시',await waitFor(text('.detail-questions'),'빌려 드려요'),'빌려 드려요');
- fill('.live-chat-form input,.live-chat textarea,.live-chat input','내일 7시 반에 봬요!');
- click('.live-chat-form button[type=submit],.live-chat button[type=submit]');
- check('대화 보내기',await waitFor(text('.live-chat'),'7시 반에 봬요'),'7시 반에 봬요');
+ await open('chat/'+id.ex);await waitFor("document.querySelector('#kchat-text')?'y':''",'y');
+ fill('#kchat-text','내일 7시 반에 봬요!');click('.kchat-send');
+ check('대화방에서 보내기 (내 말풍선)',await waitFor(text('.kchat-row.is-mine'),'7시 반에 봬요'),'7시 반에 봬요');
 });
 
 await scenario('S4 질문자 답변 알림',async()=>{
@@ -60,6 +60,18 @@ await scenario('S4 질문자 답변 알림',async()=>{
  check('내 어울렁 종 숫자 = 1',await waitFor(bell('.my-bell'),'1',{exact:true}),'1',{exact:true});
  check('답변 알림',await inbox('.my-bell'),'모임지기가 질문에 답했어요');
  closeSheet();
+});
+
+await scenario('S4b 대화방 · 안 읽은 메시지',async()=>{
+ await open('room/'+id.ex);
+ check('대화 탭 배지 = 1',await waitFor("document.querySelector('.live-room-switch .chat-badge')?.textContent||'0'",'1',{exact:true}),'1',{exact:true});
+ check('대기실의 대화방 입구에 마지막 메시지',await waitFor(text('.room-chat-entry'),'7시 반에 봬요'),'마루: 내일 7시 반에 봬요!');
+ click('.room-chat-entry');
+ check('상대 말풍선은 왼쪽',await waitFor(text('.kchat-row.is-other'),'7시 반에 봬요'),'7시 반에 봬요');
+ check('대화방에서는 하단 바 숨김',js("getComputedStyle(document.querySelector('.mobile-dock-area')).display"),'none',{exact:true});
+ await sleep(1500);await open('room/'+id.ex);
+ check('읽은 뒤 배지 사라짐',await waitFor("document.querySelector('.live-room-switch .chat-badge')?.textContent||'0'",'0',{exact:true}),'0',{exact:true});
+ shot('s4b-chat');
 });
 
 await scenario('S5 메뉴 고르는 함께 주문',async()=>{
@@ -132,12 +144,14 @@ await scenario('S9 신고 → 운영 관리',async()=>{
 });
 
 await scenario('S10 차단',async()=>{
- await login('guest');await open('room/'+id.ex);
- check('차단 전 모임지기 대화 보임',await waitFor(text('.live-chat'),'7시 반에 봬요'),'7시 반에 봬요');
+ await login('guest');await open('chat/'+id.ex);
+ check('차단 전 모임지기 대화 보임',await waitFor(text('.kchat-log'),'7시 반에 봬요'),'7시 반에 봬요');
+ await open('room/'+id.ex);
  click('.member-tap');
  await waitFor(text('dialog[open]'),'차단하기');click('dialog[open] button','차단하기');
  await waitFor(text('dialog[open]'),'차단할게요');click('dialog[open] button','차단할게요');
- check('차단 후 대화 숨김',await waitFor("document.querySelector('.live-chat')?.textContent.includes('7시 반에 봬요')?'visible':'hidden'",'hidden',{exact:true}),'hidden',{exact:true});
+ await open('chat/'+id.ex);
+ check('차단 후 대화 숨김',await waitFor("(document.querySelector('.kchat-log')?.textContent||'').includes('7시 반에 봬요')?'visible':'hidden'",'hidden',{exact:true}),'hidden',{exact:true});
  await open('evening');
  click('.my-settings button','차단한 이웃');
  check('차단 목록',await waitFor(text('.blocked-list'),'마루'),'마루');
@@ -200,7 +214,7 @@ await scenario('S15 화면·팝업 넘침 (320/390/768/1280)',async()=>{
  await login('admin');
  for(const size of ['320x700','390x844','768x1024','1280x800']){
   browse('viewport',size);
-  for(const page of ['today','evening','community','ride','room/'+id.ex,'room/'+id.ord,'admin','privacy']){await open(page);await sleep(400);probe(`${size} ${page}`)}
+  for(const page of ['today','evening','community','ride','room/'+id.ex,'chat/'+id.ex,'room/'+id.ord,'admin','privacy']){await open(page);await sleep(400);probe(`${size} ${page}`)}
   // Sheets: meeting detail, join, create.
   await open('meet/'+id.ex);await waitFor(text('dialog[open]'),'배드민턴');probe(`${size} 상세`);
   click('dialog[open] .guided-actions button','참여');await waitFor("document.querySelector('dialog[open] .live-join-flow')?'y':''",'y');probe(`${size} 참여 창`);

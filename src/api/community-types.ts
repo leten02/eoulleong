@@ -4,7 +4,7 @@ import type {Gathering} from '../meetings/planning';
 import type {AvatarTone} from '../characters/characters';
 import type {ParticipationPersona,CharacterAccessory} from '../characters/persona';
 export type MeetingFace={name:string;avatar:string;accessory?:string;isHost:boolean};
-export type CommunityEvent=Gathering&{faces?:MeetingFace[];questionCount?:number;order?:SharedOrder|null;source:'member';isExample?:boolean;description:string;count:number;hostAlias:string;status:'open'|'cancelled';startsAt:string;endsAt:string};
+export type CommunityEvent=Gathering&{unread?:number;faces?:MeetingFace[];questionCount?:number;order?:SharedOrder|null;source:'member';isExample?:boolean;description:string;count:number;hostAlias:string;status:'open'|'cancelled';startsAt:string;endsAt:string};
 export type CommunityUser={id:string;role:'member'|'admin';workplace:string;verification:'none'|'pending'|'verified'|'rejected';verificationNote:string;lastPersona:ParticipationPersona|null;activityInterests:string[];grapes?:number;unread?:number;dropPoint?:DropPoint|null;gender?:''|'여성'|'남성'};
 export type ReturnPlan={mode:'self'|'driver'|'passenger';area:string;time:string;gender:string;sameGender:boolean;seats:number};
 export type CommunityMember={id:string;name:string;avatar:AvatarTone;accessory:CharacterAccessory;mood:string;intro:string;interests:string[];isMe:boolean;isHost:boolean;verified:boolean;returnMode:ReturnPlan['mode'];area:string;time:string};
@@ -14,7 +14,7 @@ export type CommunityProposal={id:string;status:'pending'|'accepted';myRole:'dri
 export type MeetingFeeling='happy'|'sad';
 export type ParticipationRecord={gatheringId:string;avatar:AvatarTone;name:string;feeling:MeetingFeeling|null;recordedAt:string|null};
 export type CommunityBoot={greetingEnabled?:boolean;coordinationEnabled?:boolean;boardEnabled?:boolean;ordersEnabled?:boolean;me:CommunityUser|null;events:CommunityEvent[];mine:CommunityEvent[];cancelledMine?:CommunityEvent[];participationRecords:ParticipationRecord[]};
-export type CommunityRoom={event:CommunityEvent;isHost:boolean;me:{id:string;persona:ParticipationPersona;card:{intro:string;interests:string[];visible:boolean};plan:ReturnPlan};members:CommunityMember[];messages:CommunityMessage[];neighbors:CommunityNeighbor[];proposals:CommunityProposal[]};
+export type CommunityRoom={event:CommunityEvent;isHost:boolean;me:{chatReadAt?:string|null;id:string;persona:ParticipationPersona;card:{intro:string;interests:string[];visible:boolean};plan:ReturnPlan};members:CommunityMember[];messages:CommunityMessage[];neighbors:CommunityNeighbor[];proposals:CommunityProposal[]};
 export type ReviewRequest={id:string;name:string;workplace:string;status:string};
 
 export type PostCategory='story'|'wish'|'policy';

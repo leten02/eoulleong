@@ -99,7 +99,7 @@ export function validateOperation(op,v={}){
  if(op==='order.confirm')return {...base,supplierAgreed:boolean(v.supplierAgreed)};
  if(op==='order.schedule'){const pattern=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\+09:00$/;const startsAt=text(v.startsAt,25,25,'받는 시간'),endsAt=text(v.endsAt,25,25,'끝나는 시간');if(!pattern.test(startsAt)||!pattern.test(endsAt)||!(Date.parse(endsAt)>Date.parse(startsAt))||Date.parse(endsAt)-Date.parse(startsAt)>12*3600000||Date.parse(startsAt)<Date.now()+3600000)fail('받는 날짜와 시간을 다시 확인해 주세요.');return {...base,startsAt,endsAt}}
  if(op==='reflection.set')return {...base,feeling:v.feeling===null?null:one(v.feeling,['happy','sad'],'그날의 느낌')};
- if(['snapshot','event.cancel','event.leave'].includes(op))return base;
+ if(['snapshot','event.cancel','event.leave','chat.read'].includes(op))return base;
  if(op==='event.join')return {...base,persona:persona(v.persona),plan:plan(v.plan)};
  if(op==='persona.update'){const card=v.card||{};if(card.interests!==undefined&&(!Array.isArray(card.interests)||card.interests.length>8||card.interests.some(x=>!['밥 한 끼','보드게임','산책','커피','책','음악'].includes(x))))fail('관심사를 다시 골라 주세요.');return {...base,persona:persona(v.persona),card:{intro:text(card.intro||'',0,160,'한마디'),interests:card.interests||[],visible:card.visible===true}}}
  if(op==='plan.update')return {...base,plan:plan(v.plan)};

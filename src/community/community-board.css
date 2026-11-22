@@ -3,27 +3,6 @@
   margin: 0 auto;
   color: #20262e;
 }
-.board-composer-prompt {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  min-height: 80px;
-  padding: 14px 0;
-  text-align: left;
-  color: #46515e;
-  background: transparent;
-}
-.board-composer-prompt > .friend-avatar {
-  width: 44px;
-  height: 48px;
-  flex: 0 0 44px;
-}
-.board-composer-prompt > span:not(.friend-avatar) {
-  flex: 1;
-  font-size: 17px;
-  line-height: 1.5;
-}
 .board-tools {
   display: flex;
   align-items: center;
@@ -232,27 +211,6 @@
 .board-manage button:hover {
   background: #f5f6f7;
 }
-.board-policy-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-.board-policy-heading h2 {
-  font-family: var(--font-display);
-  font-size: 29px;
-  margin: 0 0 10px;
-}
-.board-policy-heading p {
-  font-size: 15px;
-  line-height: 1.7;
-  color: #46515e;
-  margin: 0;
-}
-.board-policy-heading > .btn {
-  flex-shrink: 0;
-}
 .board-policy-info {
   display: grid;
   gap: 10px;
@@ -262,7 +220,7 @@
   color: #303944;
 }
 .board-policy-info p {
-  font-size: 15px !important;
+  font-size: 15px;
   line-height: 1.7;
   margin: 0;
   overflow-wrap: anywhere;
@@ -401,9 +359,9 @@
   margin-top: -16px;
 }
 .board-editor-note {
-  font-size: 14px !important;
-  line-height: 1.7 !important;
-  color: #46515e !important;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #46515e;
   margin: 10px 0;
 }
 .board-share-link {
@@ -418,24 +376,11 @@
   border-radius: 12px;
   font-size: 16px;
 }
-.community-hub-tabs.is-board-tabs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-.community-hub-tabs.is-board-tabs > button {
-  justify-content: center;
-  padding: 10px 6px;
-  font-size: 15px;
-}
 .community-hub .community-board,
 .community-hub .board-thread {
   padding-bottom: 24px;
 }
 @media (max-width: 600px) {
-  .board-composer-prompt > span:not(.friend-avatar) {
-    font-size: 16px;
-  }
   .board-post {
     gap: 10px;
     padding: 18px 0;
@@ -463,12 +408,6 @@
   .board-post-main h2,
   .board-post-main h3 {
     font-size: 18px;
-  }
-  .board-policy-heading {
-    flex-direction: column;
-  }
-  .community-hub-tabs.is-board-tabs > button {
-    font-size: 14px;
   }
   .board-replies-heading > span {
     font-size: 11px;
@@ -509,10 +448,6 @@
 .live-app .main[data-page="community"]:has(.community-hub.is-feed) > .ambient-weather,
 .app-body:has(.community-hub.is-feed) > .weather-precipitation {
   display: none;
-}
-.community-hub.is-feed > .community-hub-tabs {
-  max-width: 680px;
-  margin-inline: auto;
 }
 .community-hub.is-feed .board-thread .board-thread-toolbar {
   padding-top: 8px;
@@ -693,42 +628,6 @@
   margin-top: 16px;
 }
 /* One feed: pick what to write, filter with chips, the latest policy pinned on top. */
-.board-start {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin: -4px 0 18px;
-  padding: 2px;
-}
-.board-start::-webkit-scrollbar {
-  display: none;
-}
-.board-start button {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid #e3e7ea;
-  font-size: 14px;
-  font-weight: 600;
-  color: #20262e;
-}
-.board-start button .friend-avatar {
-  width: 22px;
-  height: 24px;
-  flex: 0 0 22px;
-}
-.board-start-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #8fae8b;
-}
 .board-tools .board-filters {
   display: flex;
   gap: 8px;
@@ -859,9 +758,9 @@
 }
 .thread-post {
   margin-left: auto;
-  min-height: 38px !important;
-  padding: 0 18px !important;
-  font-size: 14px !important;
+  min-height: 38px;
+  padding: 0 18px;
+  font-size: 14px;
 }
 .thread-photo {
   position: relative;

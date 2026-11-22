@@ -84,10 +84,6 @@
 .calendar-week .is-selected .calendar-day-number {
   text-decoration-color: var(--primary-foreground);
 }
-.calendar-emoji {
-  font-size: 25px;
-  line-height: 1.1;
-}
 .has-meeting .calendar-day-number {
   font-size: 13px;
   font-weight: 650;
@@ -150,9 +146,6 @@
   .calendar-week button {
     min-height: 54px;
   }
-  .calendar-emoji {
-    font-size: 24px;
-  }
   .calendar-weekdays,
   .calendar-week {
     gap: 2px;
@@ -168,10 +161,6 @@
   place-items: center;
   width: 44px;
   height: 44px;
-}
-.calendar-token > .calendar-emoji {
-  font-size: 36px;
-  line-height: 1;
 }
 .calendar-token > :is(.feeling-character, svg, .friend-avatar) {
   width: 42px;
@@ -220,9 +209,6 @@
   .calendar-token {
     width: 36px;
     height: 36px;
-  }
-  .calendar-token > .calendar-emoji {
-    font-size: 29px;
   }
   .calendar-token > :is(.feeling-character, svg, .friend-avatar) {
     width: 34px;

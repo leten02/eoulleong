@@ -14,31 +14,10 @@
   column-gap: 40px;
   align-items: start;
 }
-.home-discovery {
-  display: contents;
-}
 .home-overview .home-mascot-hero {
   grid-area: hero;
 }
-.home-overview .shared-discovery {
-  grid-area: list;
-  min-width: 0;
-}
 /* On wide screens the order ideas fill the space under Podongi and stay in view while the list scrolls. */
-.home-overview .shared-ideas {
-  grid-area: ideas;
-  min-width: 0;
-  position: sticky;
-  top: 24px;
-  width: min(100%, 460px);
-  justify-self: center;
-}
-.home-overview .shared-ideas .order-template-grid {
-  gap: 14px;
-}
-.home-overview .shared-ideas .order-template-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
 .home-mascot-hero {
   position: sticky;
   top: 24px;
@@ -156,18 +135,6 @@
   gap: 12px;
   border-radius: 99px;
 }
-.home-create-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 8px 12px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-community-ink);
-  white-space: normal;
-}
 @media (min-width: 1600px) {
   .home-overview {
     column-gap: 56px;
@@ -198,14 +165,6 @@
     grid-template-areas: "hero" "meet" "list" "ideas";
     gap: 10px;
   }
-  .home-overview .shared-ideas {
-    position: static;
-    width: auto;
-    justify-self: stretch;
-  }
-  .home-overview .shared-ideas .order-template-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .home-mascot-hero {
     position: relative;
     top: auto;
@@ -215,9 +174,6 @@
   }
   .home-mascot-copy {
     padding-bottom: 24px;
-  }
-  .home-discovery {
-    width: 100%;
   }
 }
 @media (max-width: 600px) {
@@ -305,66 +261,5 @@
     padding: 9px 20px;
   }
 }
-@media (max-width: 640px) {
-  .home-overview .shared-ideas .order-template-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.home-overview .shared-ideas .shared-ideas-heading {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-}
-@media (max-width: 1279px) and (min-width: 1024px) {
-  .home-overview .shared-order-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 
 /* Meetings come first on home; group orders follow. */
-.home-overview .home-meetings {
-  grid-area: meet;
-  min-width: 0;
-  padding-top: 8px;
-}
-.home-meeting-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-.home-meetings .live-event-card {
-  margin: 0;
-}
-.home-meetings-empty {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  padding: 28px 16px;
-  border-radius: 24px;
-  background: #fff;
-  text-align: center;
-}
-.home-meetings-empty > span {
-  font-size: 40px;
-}
-.home-meetings-empty p {
-  margin: 0;
-  color: #46515e;
-}
-.home-meetings-map {
-  margin-top: 12px;
-}
-.home-overview .shared-discovery {
-  margin-top: 36px;
-}
-@media (max-width: 1279px) and (min-width: 1024px) {
-  .home-meeting-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (max-width: 640px) {
-  .home-meeting-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-}

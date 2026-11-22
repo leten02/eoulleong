@@ -26,8 +26,8 @@
 }
 .coordination-note {
   color: #46515e;
-  font-size: 14px !important;
-  line-height: 1.7 !important;
+  font-size: 14px;
+  line-height: 1.7;
 }
 .coordination-count {
   display: flex;

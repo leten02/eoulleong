@@ -1,7 +1,7 @@
 .modal.guided-modal {
   --guided-height: min(900px, 92dvh);
-  padding: 0 !important;
-  overflow: hidden !important;
+  padding: 0;
+  overflow: hidden;
   background: #f5f6f5;
   max-height: var(--guided-height);
   width: min(620px, calc(100vw - 32px));
@@ -243,9 +243,9 @@
 }
 @media (max-width: 600px) {
   .modal.guided-modal {
-    margin: 0 !important;
-    inset: auto 0 0 !important;
-    width: 100% !important;
+    margin: 0;
+    inset: auto 0 0;
+    width: 100%;
     height: calc(100dvh - max(12px, env(safe-area-inset-top)));
     max-height: calc(100dvh - max(12px, env(safe-area-inset-top)));
     border-radius: 28px 28px 0 0;

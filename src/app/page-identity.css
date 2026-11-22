@@ -1,11 +1,11 @@
 /* Each tab reads differently at first glance: 홈 keeps the sky, 함께 귀가 shows the road home, 내 어울렁 is a personal diary header. */
 .live-app .app-body:has(.main:is([data-page="evening"], [data-page="ride"])):before {
-  background-image: none !important;
-  background-color: var(--scene-surface) !important;
-  transform: none !important;
+  background-image: none;
+  background-color: var(--scene-surface);
+  transform: none;
 }
 .live-app .app-body:has(.main:is([data-page="evening"], [data-page="ride"])) .topbar {
-  background-color: var(--scene-surface) !important;
+  background-color: var(--scene-surface);
   color: var(--text-strong);
 }
 .live-app
@@ -18,7 +18,7 @@
   display: none;
 }
 .live-app .app-body:has(.main[data-page="evening"]) .topbar {
-  background-color: transparent !important;
+  background-color: transparent;
 }
 
 /* Ride home (함께 귀가) */

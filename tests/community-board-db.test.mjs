@@ -98,6 +98,9 @@ test(
         const feed = await request(null, "board.feed", { category: "policy" });
         assert.equal(feed.posts.length, 1);
         assert.equal(feed.posts[0].policy.sourceUrl, "https://www.oc.go.kr/");
+        // 전체 피드에도 정책이 일반 글처럼 섞여 나온다.
+        const all = await request(null, "board.feed", { category: "all" });
+        assert.ok(all.posts.some((post) => post.id === policyId));
         await request("qa:board:admin", "board.update", {
           ...policy,
           postId: policyId,
@@ -179,7 +182,7 @@ test(
         assert.equal(first.posts.length, 20);
         assert.ok(first.nextCursor);
         const next = await request(null, "board.feed", { cursor: first.nextCursor });
-        assert.equal(new Set([...first.posts, ...next.posts].map((p) => p.id)).size, 25);
+        assert.equal(new Set([...first.posts, ...next.posts].map((p) => p.id)).size, 26); // 24 + 이야기 1 + 정책 1
         assert.equal(
           (await request(null, "board.feed", { category: "wish", query: "테스트 23" })).posts
             .length,

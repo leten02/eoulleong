@@ -42,13 +42,12 @@ export default function SelectField({
   const controlled = props.value !== undefined;
   const value = String(controlled ? props.value : internalValue);
   const selected = options.find((o) => o.value === value);
+  const ariaLabel = props["aria-label"];
   useEffect(() => {
     setLabel(
-      props["aria-label"] ||
-        native.current?.closest("label")?.firstChild?.textContent?.trim() ||
-        "선택",
+      ariaLabel || native.current?.closest("label")?.firstChild?.textContent?.trim() || "선택",
     );
-  }, [props["aria-label"]]);
+  }, [ariaLabel]);
   useEffect(() => {
     if (!open) return;
     const close = (e: PointerEvent) => {
@@ -66,6 +65,7 @@ export default function SelectField({
       const items = root.current?.querySelectorAll<HTMLButtonElement>("[role=option]");
       items?.[index]?.focus({ preventScroll: true });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- focus the chosen option only when the list opens, not on every value change.
   }, [open]);
   function choose(option: Option) {
     if (option.disabled) return;

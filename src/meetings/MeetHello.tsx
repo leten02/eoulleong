@@ -5,25 +5,28 @@ import { FriendAvatar } from "../characters/FriendAvatar";
 import { type Gathering } from "./planning";
 import type { ParticipationPersona } from "../characters/persona";
 import type { AvatarTone } from "../characters/characters";
+import type { PodongiLook } from "../characters/look";
 import { dateText } from "../lib/time";
 
 export default function MeetHello({
   persona,
   nickname,
   event,
+  look,
   tone = "grape",
 }: {
   persona?: ParticipationPersona;
   nickname: string;
   event: Gathering;
   tone?: AvatarTone;
+  look?: PodongiLook | null;
 }) {
   const [open, setOpen] = useState(false);
   const name = persona?.name || nickname;
   return (
     <>
       <button className="hello-launcher" onClick={() => setOpen(true)}>
-        <FriendAvatar tone={persona?.avatar || tone} accessory={persona?.accessory} />
+        <FriendAvatar tone={persona?.avatar || tone} accessory={persona?.accessory} look={look} />
         <span>
           <strong>현장에서 인사하기</strong>
           <small>{name}</small>
@@ -44,6 +47,7 @@ export default function MeetHello({
               <FriendAvatar
                 tone={persona?.avatar || tone}
                 accessory={persona?.accessory}
+                look={look}
                 className="character-arrive"
               />
             </div>

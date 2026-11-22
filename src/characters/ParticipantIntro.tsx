@@ -4,6 +4,7 @@ import { FriendAvatar } from "./FriendAvatar";
 import type { CharacterAccessory } from "./persona";
 
 import { characters, accessoryOptions } from "./characters";
+import { useMyLook } from "../app/useAppState";
 export default function ParticipantIntro({
   nickname,
   tone,
@@ -21,6 +22,7 @@ export default function ParticipantIntro({
   onNickname: (name: string) => void;
   onTone: (tone: AvatarTone) => void;
 }) {
+  const look = useMyLook();
   return (
     <section className="participant-intro" aria-label="내 캐릭터와 별명">
       <div className="participant-stage">
@@ -28,6 +30,7 @@ export default function ParticipantIntro({
           key={`${tone}-${accessory}`}
           tone={tone}
           accessory={accessory}
+          look={look}
           className="character-arrive"
         />
         <strong aria-live="polite">{nickname.trim() || "오늘의 나"}</strong>
@@ -43,7 +46,7 @@ export default function ParticipantIntro({
               aria-pressed={tone === c.tone}
               onClick={() => onTone(c.tone)}
             >
-              <FriendAvatar tone={c.tone} />
+              <FriendAvatar tone={c.tone} look={look} />
               {tone === c.tone && (
                 <i>
                   <Check size={12} />
@@ -64,7 +67,7 @@ export default function ParticipantIntro({
               aria-label={option.label}
               onClick={() => onAccessory(option.id)}
             >
-              <FriendAvatar tone={tone} accessory={option.id} />
+              <FriendAvatar tone={tone} accessory={option.id} look={look} />
               <span>{option.label}</span>
               {accessory === option.id && (
                 <i>

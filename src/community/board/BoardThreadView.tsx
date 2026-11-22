@@ -102,6 +102,7 @@ export default function BoardThreadView({
     return () => {
       clearInterval(timer);
       flight.current?.abort();
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- a request-counter ref, not a DOM node: bumping the live value cancels late replies.
       version.current++;
     };
   }, [load]);

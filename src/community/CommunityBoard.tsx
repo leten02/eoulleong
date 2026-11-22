@@ -113,6 +113,7 @@ export default function CommunityBoard({
         if (n === sequence.current) setLoading(false);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload the feed when the person logs in or out (liked/canEdit change).
     [enabled, category, search, user?.id],
   );
   useEffect(() => {
@@ -121,6 +122,7 @@ export default function CommunityBoard({
     void load();
     return () => {
       flight.current?.abort();
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- a request-counter ref, not a DOM node: bumping the live value cancels late replies.
       sequence.current++;
     };
   }, [load]);
@@ -144,6 +146,7 @@ export default function CommunityBoard({
         if (pending.category !== "policy" || user.role === "admin") setCompose(pending.category);
       }
     } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- resume a pending compose once per login, not on every user object refresh.
   }, [user?.id, enabled]);
   const visible =
     filter === "proposal"

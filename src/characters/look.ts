@@ -1,3 +1,4 @@
+import type { AvatarTone } from "./characters";
 // 포동이 꾸미기: what a person dresses their Podongi in. Stored once per account (users.look) and
 // drawn wherever that person's character shows up. Ids must match server/community-validation.mjs.
 
@@ -8,7 +9,7 @@ export type LookTop = "" | "stripe" | "knit" | "hoodie" | "overalls";
 export type LookNeck = "" | "scarf" | "bowtie" | "lei";
 export type LookShoes = "" | "sneakers" | "boots" | "loafers";
 
-export type PodongiLook = {
+type LookParts = {
   face: LookFace;
   hat: LookHat;
   glasses: LookGlasses;
@@ -16,9 +17,12 @@ export type PodongiLook = {
   neck: LookNeck;
   shoes: LookShoes;
 };
-export type LookPart = keyof PodongiLook;
+// The server adds the account color ('tone') when it sends someone's look, so every place shows
+// the same Podongi.
+export type PodongiLook = LookParts & { tone?: AvatarTone };
+export type LookPart = keyof LookParts;
 
-export const plainLook: PodongiLook = {
+export const plainLook: LookParts = {
   face: "smile",
   hat: "",
   glasses: "",
@@ -27,7 +31,7 @@ export const plainLook: PodongiLook = {
   shoes: "",
 };
 
-export const lookOptions: { [K in LookPart]: readonly { id: PodongiLook[K]; label: string }[] } = {
+export const lookOptions: { [K in LookPart]: readonly { id: LookParts[K]; label: string }[] } = {
   face: [
     { id: "smile", label: "방긋" },
     { id: "bright", label: "반짝" },
@@ -73,14 +77,14 @@ export const lookOptions: { [K in LookPart]: readonly { id: PodongiLook[K]; labe
   ],
 };
 
-const has = <K extends LookPart>(part: K, value: unknown): value is PodongiLook[K] =>
+const has = <K extends LookPart>(part: K, value: unknown): value is LookParts[K] =>
   lookOptions[part].some((o) => o.id === value);
 
 // Anything unknown (old clients, hand-edited data) falls back to the plain look, part by part.
-export function normalizeLook(value: unknown): PodongiLook {
+export function normalizeLook(value: unknown): LookParts {
   const v = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
-  const pick = <K extends LookPart>(part: K): PodongiLook[K] =>
-    has(part, v[part]) ? (v[part] as PodongiLook[K]) : plainLook[part];
+  const pick = <K extends LookPart>(part: K): LookParts[K] =>
+    has(part, v[part]) ? (v[part] as LookParts[K]) : plainLook[part];
   return {
     face: pick("face"),
     hat: pick("hat"),
@@ -93,11 +97,12 @@ export function normalizeLook(value: unknown): PodongiLook {
 
 export const isPlainLook = (look?: PodongiLook | null) =>
   !look || (Object.keys(plainLook) as LookPart[]).every((k) => look[k] === plainLook[k]);
+export type { LookParts };
 
-export function randomLook(random = Math.random): PodongiLook {
+export function randomLook(random = Math.random): LookParts {
   const pick = <K extends LookPart>(part: K) => {
     const list = lookOptions[part];
-    return list[Math.floor(random() * list.length)].id as PodongiLook[K];
+    return list[Math.floor(random() * list.length)].id as LookParts[K];
   };
   return {
     face: pick("face"),

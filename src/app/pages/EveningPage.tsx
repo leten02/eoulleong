@@ -68,13 +68,14 @@ export default function EveningPage() {
             <PodongiCloset
               tone={me.lastPersona?.avatar || "grape"}
               look={me.look}
+              accessory={me.lastPersona?.accessory}
               onClose={() => setCloset(false)}
-              onSave={async (avatar, look) => {
+              onSave={async (avatar, look, accessory) => {
                 try {
                   const saved = await communityApi<{
                     look: PodongiLook;
                     lastPersona: ParticipationPersona;
-                  }>("profile.look", { avatar, look });
+                  }>("profile.look", { avatar, accessory, look });
                   setBoot((b) =>
                     b && b.me
                       ? { ...b, me: { ...b.me, look: saved.look, lastPersona: saved.lastPersona } }

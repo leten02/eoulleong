@@ -19,6 +19,7 @@ import type {
 import type { ParticipationPersona } from "../characters/persona";
 import { Screen, Intent, intentKey, route, savedIntent } from "./routing";
 import { createContext, useContext } from "react";
+import type { PodongiLook } from "../characters/look";
 export default function useAppState(config: KakaoConfig) {
   const ambient = useAmbientWeather();
   useMobileChrome(ambient.scene);
@@ -152,6 +153,7 @@ export default function useAppState(config: KakaoConfig) {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", visible);
       bootFlight.current?.abort();
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- a request-counter ref, not a DOM node: bumping the live value cancels late replies.
       bootRequest.current++;
     };
   }, [refreshBoot]);
@@ -183,6 +185,7 @@ export default function useAppState(config: KakaoConfig) {
     return () => {
       clearInterval(timer);
       roomFlight.current?.abort();
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- a request-counter ref, not a DOM node: bumping the live value cancels late replies.
       roomRequest.current++;
     };
   }, [page, selected, refreshRoom]);
@@ -338,6 +341,7 @@ export default function useAppState(config: KakaoConfig) {
       return;
     }
     go("profile");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- resume the login intent once when boot arrives; the helpers are recreated every render.
   }, [boot, config.identityPending]);
   async function perform<T = Record<string, unknown>>(
     op: string,
@@ -416,6 +420,7 @@ export default function useAppState(config: KakaoConfig) {
     pendingMeet.current = "";
     if (event) details(event);
     else setNotice("모임이 끝났거나 찾을 수 없어요.");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when boot arrives; details() is recreated every render.
   }, [boot]);
   const unread = readAll ? 0 : me?.unread || 0;
   useEffect(() => {
@@ -433,6 +438,7 @@ export default function useAppState(config: KakaoConfig) {
     if (!detail?.order || !boot) return;
     const updated = [...boot.events, ...boot.mine].find((e) => e.id === detail.id);
     if (updated) setDetail(updated);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refresh the open order sheet only when new boot data lands.
   }, [boot]);
   const interests = me?.activityInterests || [];
   const selectedMeetings = [
@@ -685,4 +691,10 @@ export function useApp() {
   const app = useContext(AppContext);
   if (!app) throw Error("useApp must be used inside AppContext");
   return app;
+}
+
+// My saved 포동이 꾸미기 look without its color, for pickers where the color is chosen per meeting.
+export function useMyLook(): PodongiLook | null {
+  const look = useContext(AppContext)?.me?.look;
+  return look ? { ...look, tone: undefined } : null;
 }

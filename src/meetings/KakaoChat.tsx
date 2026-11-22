@@ -99,6 +99,7 @@ export default function KakaoChat({
     };
     s.addEventListener("scroll", on, { passive: true });
     return () => s.removeEventListener("scroll", on);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- nearBottom only reads the scroller; one listener for the life of the chat.
   }, []);
   const questions = conversationQuestions(activity, "");
   async function send(e?: FormEvent) {

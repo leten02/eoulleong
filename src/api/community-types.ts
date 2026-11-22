@@ -23,7 +23,13 @@ import type { Gathering } from "../meetings/planning";
 import type { AvatarTone } from "../characters/characters";
 import type { ParticipationPersona, CharacterAccessory } from "../characters/persona";
 import type { PodongiLook } from "../characters/look";
-export type MeetingFace = { name: string; avatar: string; accessory?: string; isHost: boolean };
+export type MeetingFace = {
+  name: string;
+  avatar: string;
+  accessory?: string;
+  isHost: boolean;
+  look?: PodongiLook | null;
+};
 export type CommunityEvent = Gathering & {
   unread?: number;
   faces?: MeetingFace[];
@@ -93,6 +99,7 @@ export type CommunityNeighbor = {
   name: string;
   avatar: AvatarTone;
   accessory: CharacterAccessory;
+  look?: PodongiLook | null;
   mode: "driver" | "passenger";
   area: string;
   time: string;
@@ -105,7 +112,13 @@ export type CommunityProposal = {
   myRole: "driver" | "passenger";
   myAccepted: boolean;
   peerAccepted: boolean;
-  peer: { id: string; name: string; avatar: AvatarTone; accessory: CharacterAccessory };
+  peer: {
+    id: string;
+    name: string;
+    avatar: AvatarTone;
+    accessory: CharacterAccessory;
+    look?: PodongiLook | null;
+  };
   area: string;
   time: string;
   createdAt: string;

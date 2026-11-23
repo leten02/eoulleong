@@ -23,6 +23,7 @@ export async function communityApi<T>(
     "question.list",
     "block.list",
     "admin.reports",
+    "admin.stats",
     "notify.list",
   ].includes(op);
   const params = new URLSearchParams({

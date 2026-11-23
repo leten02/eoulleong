@@ -283,6 +283,33 @@ test(
           );
         },
       );
+      await t.test("only operators see the member dashboard, with nicknames only", async () => {
+        await assert.rejects(() => request(null, "admin.stats"), /AUTH/);
+        await assert.rejects(() => request("qa:board:bob", "admin.stats"), /운영자만/);
+        const stats = await request("qa:board:admin", "admin.stats");
+        assert.ok(stats.members.total >= 3);
+        assert.equal(stats.members.today, stats.members.total);
+        assert.ok(stats.week.posts >= 26);
+        assert.ok(stats.week.comments >= 32);
+        assert.equal(stats.recent.length, Math.min(stats.members.total, 30));
+        const alice = stats.recent.find((m) => m.name === "포동");
+        assert.deepEqual(Object.keys(alice).sort(), [
+          "avatar",
+          "id",
+          "joinedAt",
+          "lastSeen",
+          "name",
+          "verified",
+        ]);
+        assert.equal(JSON.stringify(stats).includes("qa:board"), false);
+        // Live data and test data never mix.
+        const live = (
+          await pool.query(
+            "SELECT eoulleong.request('qa:board:admin',true,false,'admin.stats','{}') AS result",
+          )
+        ).rows[0].result;
+        assert.equal(live.members.total, 0);
+      });
       await t.test("test scope is private and deleting a post hides its thread", async () => {
         const publicFeed = (
           await pool.query("SELECT eoulleong.request(NULL,false,false,'board.feed','{}') AS result")

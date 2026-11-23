@@ -1,4 +1,5 @@
 import { AdminReports } from "../../safety/Safety";
+import AdminStats from "./AdminStats";
 import { useApp } from "../useAppState";
 import { Empty, ReviewCard } from "../AppParts";
 export default function AdminPage() {
@@ -8,6 +9,7 @@ export default function AdminPage() {
       {page === "admin" &&
         (me?.role === "admin" ? (
           <>
+            <AdminStats />
             <AdminReports />
             <section className="panel live-review">
               <div className="section-title">

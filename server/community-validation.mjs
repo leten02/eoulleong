@@ -164,6 +164,7 @@ export const readOperations = new Set([
   "greeting.read",
   "block.list",
   "admin.reports",
+  "admin.stats",
   "notify.list",
 ]);
 function safeUrl(v, required = false) {
@@ -458,7 +459,7 @@ export function validateOperation(op, v = {}) {
     };
   if (op === "block.add") return { participationId: uuid(v.participationId) };
   if (op === "block.remove") return { userId: uuid(v.userId) };
-  if (op === "block.list" || op === "admin.reports") return {};
+  if (op === "block.list" || op === "admin.reports" || op === "admin.stats") return {};
   if (op === "admin.report.resolve")
     return { reportId: uuid(v.reportId), note: text(v.note || "", 0, 300, "처리 메모") };
   if (op === "question.answer")

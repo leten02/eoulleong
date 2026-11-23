@@ -1,4 +1,5 @@
 // All app-wide state, data loading, polling and actions. Pages read what they need through useApp().
+import { trackEvent } from "../lib/analytics";
 import { orderTemplate, type OrderTemplateId } from "../orders/shared-orders";
 import useMobileChrome from "./useMobileChrome";
 import { useAmbientWeather } from "../home/AmbientWeather";
@@ -300,6 +301,7 @@ export default function useAppState(config: KakaoConfig) {
     const result = new URLSearchParams(location.search).get("auth");
     if (!["success", "failed", "retry"].includes(result || "")) return;
     handledReturn.current = true;
+    if (result === "success") trackEvent("login", { method: "kakao" });
     const intent = savedIntent();
     try {
       sessionStorage.removeItem(intentKey);

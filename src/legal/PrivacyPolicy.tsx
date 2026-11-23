@@ -1,10 +1,14 @@
 // 개인정보 처리방침 (개인정보 보호법 제30조). Keep in step with what the server actually stores.
 export const legalUpdated = "2026년 11월 20일";
+// Google Analytics was added on this date; the terms keep their own date.
+const privacyUpdated = "2026년 11월 30일";
 export default function PrivacyPolicy() {
   return (
     <article className="legal-page">
       <h1>개인정보 처리방침</h1>
-      <p className="legal-meta">시행일 {legalUpdated} · 개인정보처리자 어울렁더울렁 팀</p>
+      <p className="legal-meta">
+        시행일 {privacyUpdated} (이전 방침 {legalUpdated}) · 개인정보처리자 어울렁더울렁 팀
+      </p>
       <p>
         어울렁더울렁 팀(이하 "어울렁")은 옥천 청년의 모임·함께 주문·함께 귀가·커뮤니티 서비스를
         운영하면서 이용자의 개인정보를 「개인정보 보호법」에 따라 처리해요. 이 방침은 어떤 정보를 왜
@@ -161,6 +165,12 @@ export default function PrivacyPolicy() {
             <td>대한민국</td>
           </tr>
           <tr>
+            <td>Google LLC</td>
+            <td>방문 통계(Google Analytics)</td>
+            <td>7번의 방문·이용 기록</td>
+            <td>미국</td>
+          </tr>
+          <tr>
             <td>OpenAI, L.L.C.</td>
             <td>포동이 약속 초안·시간 추천</td>
             <td>포동이에게 보낸 메시지, 시간별 가능 인원 수</td>
@@ -194,8 +204,18 @@ export default function PrivacyPolicy() {
         <li>
           오프라인용 저장(서비스 워커): 화면 파일과 그림만 저장하고 개인정보는 저장하지 않아요.
         </li>
+        <li>
+          방문 통계(Google Analytics): 어디서 들어왔는지(카카오톡·검색·공유 링크), 본 화면, 모임
+          참여·글쓰기 같은 주요 행동 횟수, 기기·브라우저 종류, 대략적인 지역을 쿠키(_ga)로 모아
+          서비스 개선에만 써요. 이름·별명·카카오 회원번호·글 내용은 보내지 않고, 광고 기능은 꺼
+          두었어요. 기록은 14개월 뒤 지워져요.
+        </li>
       </ul>
-      <p>광고나 분석을 위한 추적 도구는 쓰지 않아요.</p>
+      <p>
+        방문 통계를 원하지 않으면 브라우저 설정에서 쿠키를 막거나 Google Analytics 차단 부가 기능
+        (tools.google.com/dlpage/gaoptout)을 쓰면 돼요. 막아도 서비스는 그대로 쓸 수 있어요. 광고를
+        위한 추적 도구는 쓰지 않아요.
+      </p>
 
       <h2>8. 안전성 확보 조치</h2>
       <ul>

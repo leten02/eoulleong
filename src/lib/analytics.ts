@@ -10,6 +10,8 @@ declare global {
 }
 
 const id = import.meta.env.VITE_GA_ID as string | undefined;
+// The privacy policy that discloses analytics takes effect on this date (announced 7 days ahead).
+export const analyticsStart = Date.parse("2026-11-30T00:00:00+09:00");
 const names: Record<string, string> = {
   today: "홈",
   community: "커뮤니티",
@@ -43,8 +45,8 @@ function pageView() {
   });
 }
 
-export function initAnalytics() {
-  if (!id || !/^G-[A-Z0-9]+$/.test(id) || window.gtag) return;
+export function initAnalytics(now = Date.now()) {
+  if (now < analyticsStart || !id || !/^G-[A-Z0-9]+$/.test(id) || window.gtag) return;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag() {
     // gtag.js reads the arguments object itself, so it must be pushed as-is.

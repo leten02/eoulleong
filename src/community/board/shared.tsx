@@ -1,3 +1,4 @@
+import { trackEvent } from "../../lib/analytics";
 import { gatheringImage } from "../../meetings/planning";
 import { Heart, MessageCircle, MoreHorizontal, Share2 } from "lucide-react";
 import type { BoardPost, YouthPolicy } from "../../api/community-types";
@@ -177,8 +178,9 @@ export function Manage({
   ) : null;
 }
 // /p/<id> carries a link preview for messengers and then opens the post in the app.
+// utm_* lets the analytics tell a shared post apart from other visits (KakaoTalk often hides the referrer).
 function shareLink(id: string) {
-  return location.origin + "/p/" + id;
+  return location.origin + "/p/" + id + "?utm_source=share&utm_medium=link&utm_campaign=post";
 }
 export async function copyPost(
   id: string,
@@ -187,6 +189,7 @@ export async function copyPost(
   title = "",
 ) {
   const link = shareLink(id);
+  trackEvent("share", { content_type: "post" });
   // Phones get the system share sheet (KakaoTalk, messages); computers copy the link.
   if (navigator.share && matchMedia("(pointer: coarse)").matches) {
     try {

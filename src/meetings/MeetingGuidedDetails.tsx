@@ -1,3 +1,4 @@
+import { trackEvent } from "../lib/analytics";
 import { useState } from "react";
 import { ArrowRight, Car, Clock, MapPin, Share2, Users, Wallet } from "lucide-react";
 import { CharacterPrompt } from "../ui/GuidedSheet";
@@ -48,7 +49,8 @@ export default function MeetingGuidedDetails({
     [copied, setCopied] = useState(false);
   // A meeting link opens these details directly (#meet/<id>); phones get the share sheet, computers copy.
   async function share() {
-    const url = `${location.origin}/#meet/${event.id}`;
+    const url = `${location.origin}/?utm_source=share&utm_medium=link&utm_campaign=meeting#meet/${event.id}`;
+    trackEvent("share", { content_type: "meeting" });
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       try {
         await navigator.share({

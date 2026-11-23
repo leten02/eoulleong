@@ -1,7 +1,7 @@
 // 개인정보 처리방침 (개인정보 보호법 제30조). Keep in step with what the server actually stores.
 export const legalUpdated = "2026년 11월 20일";
 // Google Analytics was added on this date; the terms keep their own date.
-const privacyUpdated = "2026년 11월 30일";
+const privacyUpdated = "2026년 11월 23일";
 export default function PrivacyPolicy() {
   return (
     <article className="legal-page">

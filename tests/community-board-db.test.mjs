@@ -226,6 +226,63 @@ test(
         const policy = (await request(null, "board.feed", { category: "policy" })).posts[0];
         assert.equal(policy.author.look, undefined);
       });
+      await t.test(
+        "a balance-game poll counts one vote per person and shows everywhere",
+        async () => {
+          const created = await request("qa:board:admin", "board.create", {
+            ...postData("story", "토요일 보드게임, 뭐부터 할까요?"),
+            poll: { options: ["할리갈리", "루미큐브"] },
+          });
+          assert.deepEqual(
+            created.poll.options.map((o) => o.label),
+            ["할리갈리", "루미큐브"],
+          );
+          await assert.rejects(
+            () => request(null, "board.vote", { postId: created.id, choice: 0 }),
+            /AUTH/,
+          );
+          await assert.rejects(
+            () => request("qa:board:alice", "board.vote", { postId: created.id, choice: 2 }),
+            /고를 수 있는/,
+          );
+          await request("qa:board:alice", "board.vote", { postId: created.id, choice: 0 });
+          await request("qa:board:bob", "board.vote", { postId: created.id, choice: 1 });
+          // Changing your mind moves the vote rather than adding one.
+          const changed = await request("qa:board:alice", "board.vote", {
+            postId: created.id,
+            choice: 1,
+          });
+          assert.deepEqual(
+            changed.options.map((o) => o.count),
+            [0, 2],
+          );
+          assert.equal(changed.total, 2);
+          assert.equal(changed.mine, 1);
+          const guest = (await request(null, "board.feed")).posts.find((p) => p.id === created.id);
+          assert.equal(guest.poll.total, 2);
+          assert.equal(guest.poll.mine, null);
+          const thread = await request("qa:board:bob", "board.thread", { postId: created.id });
+          assert.equal(thread.post.poll.mine, 1);
+          const plain = (await request(null, "board.feed")).posts.find((p) => !p.poll);
+          assert.equal(plain.poll, undefined);
+          assert.throws(
+            () =>
+              validateOperation("board.create", {
+                ...postData(),
+                poll: { options: ["같은 답", "같은 답"] },
+              }),
+            /겹쳐요/,
+          );
+          await assert.rejects(
+            () =>
+              request("qa:board:admin", "board.create", {
+                ...postData(),
+                poll: { options: ["가", "나"], gatheringId: crypto.randomUUID() },
+              }),
+            /연결할 모임/,
+          );
+        },
+      );
       await t.test("test scope is private and deleting a post hides its thread", async () => {
         const publicFeed = (
           await pool.query("SELECT eoulleong.request(NULL,false,false,'board.feed','{}') AS result")

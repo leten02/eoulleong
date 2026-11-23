@@ -51,6 +51,8 @@ export default function ThreadComposer({
     [photo, setPhoto] = useState<Awaited<ReturnType<typeof shrink>> | null>(null),
     [recap, setRecap] = useState<string | null>(initialRecap || null),
     [wish, setWish] = useState(false),
+    // 밸런스 게임: null = no poll; otherwise the 2–4 choices being typed.
+    [choices, setChoices] = useState<string[] | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [open, setOpen] = useState(!!initialRecap);
@@ -92,9 +94,12 @@ export default function ThreadComposer({
       setError(e instanceof Error ? e.message : "사진을 읽지 못했어요.");
     }
   }
+  const pollOptions = choices?.map((c) => c.trim()).filter(Boolean) || [];
+  const pollReady =
+    !choices || (pollOptions.length >= 2 && new Set(pollOptions).size === pollOptions.length);
   async function post() {
     const text = body.trim();
-    if (!text || busy || !persona) return;
+    if (!text || busy || !persona || !pollReady) return;
     setBusy(true);
     setError("");
     try {
@@ -120,11 +125,13 @@ export default function ThreadComposer({
         },
         ...(image ? { imageId: image.id } : {}),
         ...(recap ? { recapOf: recap } : {}),
+        ...(choices ? { poll: { options: pollOptions } } : {}),
       });
       setBody("");
       setPhoto(null);
       setRecap(null);
       setWish(false);
+      setChoices(null);
       setOpen(false);
       onPosted(result.id);
     } catch (e) {
@@ -200,6 +207,43 @@ export default function ThreadComposer({
             </button>
           </div>
         )}
+        {open && choices && (
+          <div className="mt-2 flex flex-col gap-2" aria-label="투표 선택지">
+            {choices.map((choice, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <input
+                  value={choice}
+                  maxLength={20}
+                  aria-label={`선택지 ${i + 1}`}
+                  placeholder={["예: 짜장", "예: 짬뽕", "선택지 3", "선택지 4"][i]}
+                  onChange={(e) =>
+                    setChoices(choices.map((c, j) => (j === i ? e.target.value : c)))
+                  }
+                  className="h-11 min-w-0 flex-1 rounded-control border border-line bg-white px-3 text-[15px]"
+                />
+                {choices.length > 2 && (
+                  <button
+                    type="button"
+                    aria-label={`선택지 ${i + 1} 빼기`}
+                    onClick={() => setChoices(choices.filter((_, j) => j !== i))}
+                    className="grid size-9 place-items-center rounded-full text-[#747b85]"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+            ))}
+            {choices.length < 4 && (
+              <button
+                type="button"
+                className="text-link self-start p-0"
+                onClick={() => setChoices([...choices, ""])}
+              >
+                선택지 더하기
+              </button>
+            )}
+          </div>
+        )}
         {open && (
           <>
             <div className="thread-tools">
@@ -240,8 +284,16 @@ export default function ThreadComposer({
               </button>
               <button
                 type="button"
+                className={`thread-chip${choices ? " is-on" : ""}`}
+                aria-pressed={!!choices}
+                onClick={() => setChoices((c) => (c ? null : ["", ""]))}
+              >
+                투표
+              </button>
+              <button
+                type="button"
                 className="btn primary thread-post"
-                disabled={!body.trim() || busy}
+                disabled={!body.trim() || busy || !pollReady}
                 onClick={() => void post()}
               >
                 {busy ? "올리는 중…" : "게시"}

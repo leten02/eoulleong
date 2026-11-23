@@ -445,6 +445,138 @@ await scenario("S14 입력 안내는 한국어", async () => {
   );
 });
 
+await scenario(
+  "S16 처음 온 사람 한 바퀴: 공유 링크 → 로그인 → 참여 → 대화 → 현장 인사 → 함께 주문",
+  async () => {
+    // Signed out, with the in-app login button set to log in as an account that has never saved a profile.
+    js("fetch('/api/logout',{method:'POST'})");
+    await sleep(300);
+    js("document.cookie='qa_actor=newcomer; path=/'");
+    await open("meet/" + id.ex);
+    check("공유 링크 상세", await waitFor(text("dialog[open] h3"), "배드민턴"), "배드민턴");
+    click("dialog[open] .guided-actions button", "참여");
+    check(
+      "로그인 안내",
+      await waitFor("document.querySelector('dialog[open] .kakao-login')?'y':''", "y"),
+      "y",
+      { exact: true },
+    );
+    shot("s16-login");
+    click("dialog[open] .kakao-login");
+    await sleep(1500);
+    check(
+      "로그인 후 참여 화면으로 복귀",
+      await waitFor("document.querySelector('dialog[open] .live-join-flow')?'y':''", "y", {
+        timeout: 10000,
+      }),
+      "y",
+      { exact: true },
+    );
+    shot("s16-join");
+    const nameField = 'dialog[open] input[placeholder^="예: 느긋"]';
+    check("처음이면 이름 입력칸", js(`document.querySelector('${nameField}')?'y':''`), "y", {
+      exact: true,
+    });
+    fill(nameField, "새봄");
+    click("dialog[open] button", "참여하고 대기실로");
+    check("참여 후 대기실", await waitFor("location.hash", "room/" + id.ex), "#room/" + id.ex, {
+      exact: true,
+    });
+    check("대기실에 새봄", await waitFor(text(".live-member-scene"), "새봄"), "새봄");
+    shot("s16-room");
+    click(".hello-launcher");
+    check("현장에서 인사하기", await waitFor(text("dialog[open]"), "새봄"), "새봄");
+    shot("s16-hello");
+    closeSheet();
+    await open("chat/" + id.ex);
+    await waitFor("document.querySelector('#kchat-text')?'y':''", "y");
+    fill("#kchat-text", "처음 왔어요, 잘 부탁해요!");
+    click(".kchat-send");
+    check("대화 보내기", await waitFor(text(".kchat-row.is-mine"), "잘 부탁해요"), "잘 부탁해요");
+    await open("meet/" + id.ord);
+    check("함께 주문 상세", await waitFor(text("dialog[open]"), "도시락"), "도시락");
+    click("dialog[open] button", "메뉴 고르기");
+    await waitFor(
+      "document.querySelectorAll('dialog[open] .menu-stepper button').length>1?'y':''",
+      "y",
+    );
+    js("document.querySelectorAll('dialog[open] .menu-stepper button')[1].click()");
+    await sleep(300);
+    click("dialog[open] .guided-actions .btn.primary");
+    await sleep(800);
+    js(
+      "const c=document.querySelector('dialog[open] .checkbox-row input');if(c&&!c.checked)c.click()",
+    );
+    click("dialog[open] .guided-actions .btn.primary");
+    check("함께 주문 신청", await waitFor("location.hash", "room/" + id.ord), "#room/" + id.ord, {
+      exact: true,
+    });
+    shot("s16-order");
+    js("document.cookie='qa_actor=; path=/; max-age=0'");
+    await login("other");
+    await open("today");
+    check("모임지기에게 새 참여 알림", await inbox(), "새봄 님이 참여했어요");
+    closeSheet();
+  },
+);
+
+await scenario("S17 밸런스 게임 투표: 올리기 → 고르기 → 바꾸기", async () => {
+  await login("host");
+  await open("community");
+  js("document.querySelector('.thread-main textarea').click()");
+  fill(".thread-main textarea", "퇴근하고 한 잔, 뭐가 좋아요?");
+  click(".thread-tools .thread-chip", "투표");
+  fill('input[aria-label="선택지 1"]', "커피");
+  fill('input[aria-label="선택지 2"]', "맥주");
+  shot("s17-compose");
+  await waitFor("document.querySelector('.thread-post:not([disabled])')?'y':''", "y");
+  click(".thread-post");
+  const card =
+    "[...document.querySelectorAll('.board-post-main')].find(p=>p.textContent.includes('퇴근하고 한 잔'))";
+  check("투표 글 게시", await waitFor(`${card}?.querySelector('.post-poll')?'y':''`, "y"), "y", {
+    exact: true,
+  });
+  check(
+    "밸런스 게임 표시",
+    js(`${card}.querySelector('.board-category').textContent`),
+    "밸런스 게임",
+  );
+  js(`${card}.querySelectorAll('.post-poll button')[0].click()`);
+  check(
+    "고르면 비율",
+    await waitFor(`${card}.querySelector('.post-poll').textContent`, "100%"),
+    "100%",
+  );
+  await login("guest");
+  await open("community");
+  await waitFor(`${card}?.querySelector('.post-poll')?'y':''`, "y");
+  js(`${card}.querySelectorAll('.post-poll button')[1].click()`);
+  check(
+    "두 명이면 반반",
+    await waitFor(`${card}.querySelector('.post-poll').textContent`, "50%"),
+    "50%",
+  );
+  js(`${card}.querySelectorAll('.post-poll button')[0].click()`);
+  check(
+    "다른 쪽 누르면 바뀜",
+    await waitFor(
+      `${card}.querySelector('.post-poll button[aria-pressed=true]').textContent`,
+      "커피",
+    ),
+    "커피",
+  );
+  check("2명 그대로", js(`${card}.querySelector('.post-poll p').textContent`), "2명이 골랐어요");
+  shot("s17-voted");
+  // A poll's meeting card is a #meet link inside the app; it must open the meeting, not just change the URL.
+  js(`location.hash='meet/${id.ex}'`);
+  check(
+    "앱 안 모임 링크로 상세 열림",
+    await waitFor(text("dialog[open] h3"), "배드민턴"),
+    "배드민턴",
+  );
+  closeSheet();
+});
+
 await scenario("S15 화면·팝업 넘침 (320/390/768/1280)", async () => {
   const bad = [];
   const probe = (label) => {

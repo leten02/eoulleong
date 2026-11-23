@@ -22,14 +22,14 @@ export function sharePage(origin, id, post) {
 <title>${escape(title)} · 어울렁더울렁</title>
 <meta property="og:type" content="article"><meta property="og:site_name" content="어울렁더울렁">
 <meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}">
-<meta property="og:image" content="${origin}/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image" content="${origin}/og.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="${origin}/p/${id || ""}"><meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="refresh" content="0;url=${target}"><script>location.replace(${JSON.stringify(target)})</script>
 </head><body><a href="${target}">어울렁더울렁에서 보기</a></body></html>`;
 }
 
 export default async function handler(req, res) {
-  const origin = process.env.APP_ORIGIN || "https://eoulleong.vercel.app";
+  const origin = process.env.APP_ORIGIN || "https://eoulleong.kr";
   const id = new URL(req.url, origin).searchParams.get("id") || "";
   let post = null;
   if (/^[0-9a-f-]{36}$/i.test(id))

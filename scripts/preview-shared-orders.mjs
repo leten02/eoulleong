@@ -184,9 +184,11 @@ createServer(async (req, res) => {
       return json(res, { user: session ? { id: session.id } : null });
     }
     if (url.pathname === "/api/kakao-login" || url.pathname === "/__test/login") {
-      const actor = ["guest", "host", "other", "admin"].includes(url.searchParams.get("actor"))
-        ? url.searchParams.get("actor")
-        : "guest";
+      // "newcomer" has no saved profile; a qa_actor cookie lets the in-app login button pick the actor.
+      const actors = ["guest", "host", "other", "admin", "newcomer"];
+      const fromCookie = (req.headers.cookie || "").match(/(?:^|; )qa_actor=(\w+)/)?.[1];
+      const asked = url.searchParams.get("actor") || fromCookie;
+      const actor = actors.includes(asked) ? asked : "guest";
       const subject = "qa:preview:" + actor;
       await request(subject, "bootstrap");
       res.setHeader(

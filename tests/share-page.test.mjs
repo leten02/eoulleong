@@ -9,7 +9,7 @@ test("shared post links carry escaped preview tags and open the post in the app"
     body: '<b>퇴근하고</b> "커피"\n두 번째 줄',
   });
   assert.match(html, /og:title" content="&lt;b&gt;퇴근하고&lt;\/b&gt; &quot;커피&quot;"/);
-  assert.match(html, /og:image" content="https:\/\/eoulleong.vercel.app\/og.jpg"/);
+  assert.match(html, /og:image" content="https:\/\/eoulleong.vercel.app\/og.jpg\?v=2"/);
   assert.ok(html.includes(`location.replace("/#community/${id}")`));
   assert.ok(!html.includes("<b>"));
 });

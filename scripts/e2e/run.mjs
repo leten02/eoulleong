@@ -445,6 +445,81 @@ await scenario("S14 입력 안내는 한국어", async () => {
   );
 });
 
+await scenario(
+  "S16 처음 온 사람 한 바퀴: 공유 링크 → 로그인 → 참여 → 대화 → 현장 인사 → 함께 주문",
+  async () => {
+    // Signed out, with the in-app login button set to log in as an account that has never saved a profile.
+    js("fetch('/api/logout',{method:'POST'})");
+    await sleep(300);
+    js("document.cookie='qa_actor=newcomer; path=/'");
+    await open("meet/" + id.ex);
+    check("공유 링크 상세", await waitFor(text("dialog[open] h3"), "배드민턴"), "배드민턴");
+    click("dialog[open] .guided-actions button", "참여");
+    check(
+      "로그인 안내",
+      await waitFor("document.querySelector('dialog[open] .kakao-login')?'y':''", "y"),
+      "y",
+      { exact: true },
+    );
+    shot("s16-login");
+    click("dialog[open] .kakao-login");
+    await sleep(1500);
+    check(
+      "로그인 후 참여 화면으로 복귀",
+      await waitFor("document.querySelector('dialog[open] .live-join-flow')?'y':''", "y", {
+        timeout: 10000,
+      }),
+      "y",
+      { exact: true },
+    );
+    shot("s16-join");
+    const nameField = 'dialog[open] input[placeholder^="예: 느긋"]';
+    check("처음이면 이름 입력칸", js(`document.querySelector('${nameField}')?'y':''`), "y", {
+      exact: true,
+    });
+    fill(nameField, "새봄");
+    click("dialog[open] button", "참여하고 대기실로");
+    check("참여 후 대기실", await waitFor("location.hash", "room/" + id.ex), "#room/" + id.ex, {
+      exact: true,
+    });
+    check("대기실에 새봄", await waitFor(text(".live-member-scene"), "새봄"), "새봄");
+    shot("s16-room");
+    click(".hello-launcher");
+    check("현장에서 인사하기", await waitFor(text("dialog[open]"), "새봄"), "새봄");
+    shot("s16-hello");
+    closeSheet();
+    await open("chat/" + id.ex);
+    await waitFor("document.querySelector('#kchat-text')?'y':''", "y");
+    fill("#kchat-text", "처음 왔어요, 잘 부탁해요!");
+    click(".kchat-send");
+    check("대화 보내기", await waitFor(text(".kchat-row.is-mine"), "잘 부탁해요"), "잘 부탁해요");
+    await open("meet/" + id.ord);
+    check("함께 주문 상세", await waitFor(text("dialog[open]"), "도시락"), "도시락");
+    click("dialog[open] button", "메뉴 고르기");
+    await waitFor(
+      "document.querySelectorAll('dialog[open] .menu-stepper button').length>1?'y':''",
+      "y",
+    );
+    js("document.querySelectorAll('dialog[open] .menu-stepper button')[1].click()");
+    await sleep(300);
+    click("dialog[open] .guided-actions .btn.primary");
+    await sleep(800);
+    js(
+      "const c=document.querySelector('dialog[open] .checkbox-row input');if(c&&!c.checked)c.click()",
+    );
+    click("dialog[open] .guided-actions .btn.primary");
+    check("함께 주문 신청", await waitFor("location.hash", "room/" + id.ord), "#room/" + id.ord, {
+      exact: true,
+    });
+    shot("s16-order");
+    js("document.cookie='qa_actor=; path=/; max-age=0'");
+    await login("other");
+    await open("today");
+    check("모임지기에게 새 참여 알림", await inbox(), "새봄 님이 참여했어요");
+    closeSheet();
+  },
+);
+
 await scenario("S15 화면·팝업 넘침 (320/390/768/1280)", async () => {
   const bad = [];
   const probe = (label) => {

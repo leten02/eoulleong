@@ -1,3 +1,4 @@
+import { trackOperation } from "../lib/analytics";
 export class CommunityError extends Error {
   constructor(
     message: string,
@@ -47,6 +48,7 @@ export async function communityApi<T>(
       throw new CommunityError(result.error || "요청을 처리하지 못했어요.", response.status);
     if (!("data" in result))
       throw new CommunityError("서버 응답을 확인하지 못했어요. 다시 시도해 주세요.", 503);
+    if (!read) trackOperation(op);
     return result.data as T;
   } catch (error) {
     if (error instanceof CommunityError || signal?.aborted) throw error;

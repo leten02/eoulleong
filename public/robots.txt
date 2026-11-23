@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /__test/
+
+Sitemap: https://eoulleong.kr/sitemap.xml

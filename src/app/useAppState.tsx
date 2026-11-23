@@ -67,6 +67,8 @@ export default function useAppState(config: KakaoConfig) {
   const [showInbox, setShowInbox] = useState(false),
     [readAll, setReadAll] = useState(false);
   const pendingMeet = useRef(location.hash.startsWith("#meet/") ? location.hash.slice(6) : "");
+  // A #meet/<id> link tapped inside the app (e.g. a poll's meeting card) opens that meeting too.
+  const [meetLink, setMeetLink] = useState(0);
   const [reportTarget, setReportTarget] = useReportRequests(),
     [memberAction, setMemberAction] = useState<MemberTarget | null>(null),
     [showBlocked, setShowBlocked] = useState(false);
@@ -170,6 +172,10 @@ export default function useAppState(config: KakaoConfig) {
       setError("");
       if (location.hash.slice(1) !== ownHash.current) setNotice("");
       ownHash.current = "";
+      if (location.hash.startsWith("#meet/")) {
+        pendingMeet.current = location.hash.slice(6);
+        setMeetLink((n) => n + 1);
+      }
     };
     window.addEventListener("hashchange", listener);
     return () => window.removeEventListener("hashchange", listener);
@@ -420,8 +426,8 @@ export default function useAppState(config: KakaoConfig) {
     pendingMeet.current = "";
     if (event) details(event);
     else setNotice("모임이 끝났거나 찾을 수 없어요.");
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when boot arrives; details() is recreated every render.
-  }, [boot]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when boot arrives or a meet link is tapped; details() is recreated every render.
+  }, [boot, meetLink]);
   const unread = readAll ? 0 : me?.unread || 0;
   useEffect(() => {
     setReadAll(false);

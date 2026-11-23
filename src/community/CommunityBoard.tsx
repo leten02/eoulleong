@@ -25,6 +25,7 @@ import {
   copyPost,
   PostMedia,
 } from "./board/shared";
+import PostPoll from "./board/PostPoll";
 import TeongEmpty from "../ui/TeongEmpty";
 import "./community-board.css";
 import { relativeTime } from "../lib/time";
@@ -361,7 +362,13 @@ export default function CommunityBoard({
                 ) : post.category === "wish" ? (
                   <BasketArt size={16} />
                 ) : null}
-                {post.proposal ? "모임 제안" : post.recap ? "모임 후기" : labels[post.category]}
+                {post.proposal
+                  ? "모임 제안"
+                  : post.recap
+                    ? "모임 후기"
+                    : post.poll
+                      ? "밸런스 게임"
+                      : labels[post.category]}
               </span>
               <button
                 className="board-post-content"
@@ -383,6 +390,20 @@ export default function CommunityBoard({
                 )}
                 {post.body.length > 240 && <span className="board-more">더 보기</span>}
               </button>
+              {post.poll && (
+                <PostPoll
+                  postId={post.id}
+                  poll={post.poll}
+                  signedIn={!!user}
+                  onLogin={onLogin}
+                  onChange={(poll) =>
+                    setFeed((previous) => ({
+                      ...previous,
+                      posts: previous.posts.map((p) => (p.id === post.id ? { ...p, poll } : p)),
+                    }))
+                  }
+                />
+              )}
               {post.policy && <PolicyInfo policy={post.policy} compact />}
               <PostActions
                 post={post}

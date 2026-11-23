@@ -14,6 +14,7 @@ import PostEditor from "./PostEditor";
 import ReplyComposer from "./ReplyComposer";
 import EditComment from "./EditComment";
 import { labels, errorText, PostMedia, PolicyInfo, PostActions, Manage, copyPost } from "./shared";
+import PostPoll from "./PostPoll";
 import { fullDate, relativeTime } from "../../lib/time";
 export default function BoardThreadView({
   coordination,
@@ -163,11 +164,30 @@ export default function BoardThreadView({
                 />
               </header>
               <span className={"board-category category-" + post!.category}>
-                {post!.proposal ? "모임 제안" : post!.recap ? "모임 후기" : labels[post!.category]}
+                {post!.proposal
+                  ? "모임 제안"
+                  : post!.recap
+                    ? "모임 후기"
+                    : post!.poll
+                      ? "밸런스 게임"
+                      : labels[post!.category]}
               </span>
               {post!.title && <h2>{post!.title}</h2>}
               <p className="board-body">{post!.body}</p>
               <PostMedia post={post!} />
+              {post!.poll && (
+                <PostPoll
+                  postId={post!.id}
+                  poll={post!.poll}
+                  signedIn={!!user}
+                  onLogin={onLogin}
+                  onChange={(poll) =>
+                    setThread((current) =>
+                      current ? { ...current, post: { ...current.post, poll } } : current,
+                    )
+                  }
+                />
+              )}
               {post!.policy && (
                 <>
                   <PolicyInfo policy={post!.policy} />

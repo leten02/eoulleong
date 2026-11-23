@@ -177,6 +177,15 @@ function safeUrl(v, required = false) {
     fail("https로 시작하는 공식 링크를 입력해 주세요.");
   }
 }
+// 밸런스 게임: 2–4 short, different choices; it may point at an open meeting to join after voting.
+function poll(v) {
+  if (!v || typeof v !== "object" || !Array.isArray(v.options))
+    fail("투표 선택지를 확인해 주세요.");
+  const options = v.options.map((o) => text(o, 1, 20, "투표 선택지"));
+  if (options.length < 2 || options.length > 4) fail("투표 선택지는 2~4개로 적어 주세요.");
+  if (new Set(options).size !== options.length) fail("투표 선택지가 겹쳐요.");
+  return { options, ...(v.gatheringId ? { gatheringId: uuid(v.gatheringId) } : {}) };
+}
 function postFields(v) {
   const category = one(v.category, ["story", "wish", "policy"], "글 종류");
   let policy = null;
@@ -335,6 +344,7 @@ export function validateOperation(op, v = {}) {
       clientId: uuid(v.clientId),
       ...(v.imageId ? { imageId: uuid(v.imageId) } : {}),
       ...(v.recapOf ? { recapOf: uuid(v.recapOf) } : {}),
+      ...(v.poll ? { poll: poll(v.poll) } : {}),
     };
   if (op === "image.upload") {
     const data =
@@ -351,6 +361,7 @@ export function validateOperation(op, v = {}) {
   if (op === "board.update") return { ...postFields(v), postId: uuid(v.postId) };
   if (op === "board.delete") return { postId: uuid(v.postId) };
   if (op === "board.like") return { postId: uuid(v.postId), liked: boolean(v.liked) };
+  if (op === "board.vote") return { postId: uuid(v.postId), choice: integer(v.choice, 0, 3) };
   if (op === "board.comment.create")
     return {
       postId: uuid(v.postId),

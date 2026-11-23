@@ -520,6 +520,63 @@ await scenario(
   },
 );
 
+await scenario("S17 밸런스 게임 투표: 올리기 → 고르기 → 바꾸기", async () => {
+  await login("host");
+  await open("community");
+  js("document.querySelector('.thread-main textarea').click()");
+  fill(".thread-main textarea", "퇴근하고 한 잔, 뭐가 좋아요?");
+  click(".thread-tools .thread-chip", "투표");
+  fill('input[aria-label="선택지 1"]', "커피");
+  fill('input[aria-label="선택지 2"]', "맥주");
+  shot("s17-compose");
+  await waitFor("document.querySelector('.thread-post:not([disabled])')?'y':''", "y");
+  click(".thread-post");
+  const card =
+    "[...document.querySelectorAll('.board-post-main')].find(p=>p.textContent.includes('퇴근하고 한 잔'))";
+  check("투표 글 게시", await waitFor(`${card}?.querySelector('.post-poll')?'y':''`, "y"), "y", {
+    exact: true,
+  });
+  check(
+    "밸런스 게임 표시",
+    js(`${card}.querySelector('.board-category').textContent`),
+    "밸런스 게임",
+  );
+  js(`${card}.querySelectorAll('.post-poll button')[0].click()`);
+  check(
+    "고르면 비율",
+    await waitFor(`${card}.querySelector('.post-poll').textContent`, "100%"),
+    "100%",
+  );
+  await login("guest");
+  await open("community");
+  await waitFor(`${card}?.querySelector('.post-poll')?'y':''`, "y");
+  js(`${card}.querySelectorAll('.post-poll button')[1].click()`);
+  check(
+    "두 명이면 반반",
+    await waitFor(`${card}.querySelector('.post-poll').textContent`, "50%"),
+    "50%",
+  );
+  js(`${card}.querySelectorAll('.post-poll button')[0].click()`);
+  check(
+    "다른 쪽 누르면 바뀜",
+    await waitFor(
+      `${card}.querySelector('.post-poll button[aria-pressed=true]').textContent`,
+      "커피",
+    ),
+    "커피",
+  );
+  check("2명 그대로", js(`${card}.querySelector('.post-poll p').textContent`), "2명이 골랐어요");
+  shot("s17-voted");
+  // A poll's meeting card is a #meet link inside the app; it must open the meeting, not just change the URL.
+  js(`location.hash='meet/${id.ex}'`);
+  check(
+    "앱 안 모임 링크로 상세 열림",
+    await waitFor(text("dialog[open] h3"), "배드민턴"),
+    "배드민턴",
+  );
+  closeSheet();
+});
+
 await scenario("S15 화면·팝업 넘침 (320/390/768/1280)", async () => {
   const bad = [];
   const probe = (label) => {

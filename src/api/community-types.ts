@@ -172,6 +172,21 @@ export type YouthPolicy = {
   deadline: string;
   contact: string;
 };
+// 포동이의 밸런스 게임: counts are public; mine is the index I picked (null before voting or when signed out).
+export type PostPoll = {
+  options: { label: string; count: number }[];
+  total: number;
+  mine: number | null;
+  meeting: {
+    id: string;
+    title: string;
+    activity: string;
+    startsAt: string;
+    place: string;
+    count: number;
+    capacity: number;
+  } | null;
+};
 export type BoardAuthor = { name: string; avatar: AvatarTone; look?: PodongiLook | null };
 export type BoardPost = {
   image?: { url: string; width: number | null; height: number | null } | null;
@@ -197,6 +212,7 @@ export type BoardPost = {
   likes: number;
   liked: boolean;
   commentCount: number;
+  poll?: PostPoll;
 };
 export type BoardComment = {
   id: string;

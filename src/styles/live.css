@@ -1319,7 +1319,8 @@
   src: url("/fonts/Eoulleong-Handwriting.woff") format("woff");
 }
 :root {
-  --font-display: "Eoulleong Handwriting", var(--font-brand);
+  /* The main file holds 411 common syllables; the Names file holds the other 1,939 of the 2,350. */
+  --font-display: "Eoulleong Handwriting", "Eoulleong Handwriting Names", var(--font-brand);
   --brand-suffix-scale: 0.42;
 }
 .live-app .brand-wordmark,

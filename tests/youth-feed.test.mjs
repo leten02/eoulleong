@@ -9,6 +9,7 @@ import {
   eligibilityOf,
   isOpen,
   numbersMatch,
+  politeEverywhere,
   policyCandidates,
   postFor,
   runYouthFeed,
@@ -178,4 +179,16 @@ test("a run posts up to the limit, skips what was posted, and respects the windo
     posted.filter((p) => p.author === "system:policy-editorial").map((p) => p.clientId),
     [clientIdFor("policy", "c")],
   );
+});
+
+test("a rewrite that slips out of 해요체 is dropped", () => {
+  assert.equal(politeEverywhere("거점공간이에요. 모임을 지원해요."), true);
+  assert.equal(politeEverywhere("이용할 수 있는 거점공간이야. 지원을 받을 수 있어요."), false);
+  assert.equal(politeEverywhere("지원합니다."), false);
+  assert.equal(politeEverywhere("신청해 보세요!"), true);
+  const c = [policy()];
+  const picks = [
+    { id: c[0].plcyNo, title: "충북 청년 월세", body: "월세를 월 20만 원씩 받는 사업이야." },
+  ];
+  assert.equal(draftsFrom("policy", c, picks, 2).length, 0);
 });

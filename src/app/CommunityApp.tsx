@@ -1,6 +1,6 @@
 import AmbientWeather from "../home/AmbientWeather";
 import WeatherPrecipitation from "../home/WeatherPrecipitation";
-import { Bell, ChevronLeft, MapPin, Settings2 } from "lucide-react";
+import { Bell, ChevronLeft, MapPin } from "lucide-react";
 import { type KakaoConfig } from "../api/Kakao";
 import { FriendAvatar } from "../characters/FriendAvatar";
 import CreateSheet from "./CreateSheet";
@@ -86,12 +86,6 @@ export default function CommunityApp({ config }: { config: KakaoConfig }) {
                   {unread > 0 && <b>{unread > 9 ? "9+" : unread}</b>}
                 </span>
                 알림
-              </button>
-            )}
-            {me?.role === "admin" && (
-              <button onClick={() => go("admin")}>
-                <Settings2 size={18} />
-                운영 관리
               </button>
             )}
           </div>

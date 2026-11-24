@@ -227,15 +227,6 @@ export default function EveningPage() {
                     <ChevronRight size={18} />
                   </button>
                 </li>
-                {me.role === "admin" && (
-                  <li>
-                    <button type="button" onClick={() => go("admin")}>
-                      <span>운영 관리</span>
-                      <em>회원 현황·신고</em>
-                      <ChevronRight size={18} />
-                    </button>
-                  </li>
-                )}
                 <li>
                   <a href="#terms">
                     <span>이용약관</span>

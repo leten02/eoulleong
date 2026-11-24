@@ -18,7 +18,17 @@ import type {
   ReviewRequest,
 } from "../api/community-types";
 import type { ParticipationPersona } from "../characters/persona";
-import { Screen, Intent, intentKey, route, savedIntent } from "./routing";
+import {
+  Screen,
+  Intent,
+  intentKey,
+  meetFromPath,
+  navigate,
+  onRouteChange,
+  pathOf,
+  route,
+  savedIntent,
+} from "./routing";
 import { createContext, useContext } from "react";
 import type { PodongiLook } from "../characters/look";
 export default function useAppState(config: KakaoConfig) {
@@ -58,7 +68,7 @@ export default function useAppState(config: KakaoConfig) {
   const [recapEvent, setRecapEvent] = useState<CommunityEvent | null>(null);
   const [reflectionEvent, setReflectionEvent] = useState<CommunityEvent | null>(null);
   const [homeQuery, setHomeQuery] = useState("");
-  const ownHash = useRef("");
+  const ownPath = useRef("");
   const [mapSearch, setMapSearch] = useState<HTMLLabelElement | null>(null);
   useSceneEdge(mapSearch, page === "map");
   const [roomHeading, setRoomHeading] = useState<HTMLDivElement | null>(null);
@@ -67,8 +77,8 @@ export default function useAppState(config: KakaoConfig) {
   const [myTab, setMyTab] = useState<"next" | "past">("next");
   const [showInbox, setShowInbox] = useState(false),
     [readAll, setReadAll] = useState(false);
-  const pendingMeet = useRef(location.hash.startsWith("#meet/") ? location.hash.slice(6) : "");
-  // A #meet/<id> link tapped inside the app (e.g. a poll's meeting card) opens that meeting too.
+  const pendingMeet = useRef(meetFromPath());
+  // A /meet/<id> link tapped inside the app (e.g. a poll's meeting card) opens that meeting too.
   const [meetLink, setMeetLink] = useState(0);
   const [reportTarget, setReportTarget] = useReportRequests(),
     [memberAction, setMemberAction] = useState<MemberTarget | null>(null),
@@ -165,21 +175,24 @@ export default function useAppState(config: KakaoConfig) {
       go("room", selected);
   }, [page, selected, room]);
   useEffect(() => {
-    const listener = () => {
+    let last = location.pathname;
+    return onRouteChange(() => {
+      // Back after closing a sheet keeps the same address; only a new address changes screens.
+      if (location.pathname === last) return;
+      last = location.pathname;
       const next = route();
       setPage(next.page);
       setSelected(next.id);
       setModal(null);
       setError("");
-      if (location.hash.slice(1) !== ownHash.current) setNotice("");
-      ownHash.current = "";
-      if (location.hash.startsWith("#meet/")) {
-        pendingMeet.current = location.hash.slice(6);
+      if (location.pathname !== ownPath.current) setNotice("");
+      ownPath.current = "";
+      const meet = meetFromPath();
+      if (meet) {
+        pendingMeet.current = meet;
         setMeetLink((n) => n + 1);
       }
-    };
-    window.addEventListener("hashchange", listener);
-    return () => window.removeEventListener("hashchange", listener);
+    });
   }, []);
   useEffect(() => {
     setRoom(null);
@@ -228,8 +241,8 @@ export default function useAppState(config: KakaoConfig) {
     setNotice("");
     setPage(next);
     setSelected(id || null);
-    ownHash.current = next + (id ? "/" + id : "");
-    location.hash = ownHash.current;
+    ownPath.current = pathOf(next, id);
+    navigate(ownPath.current);
     document.querySelector(".app-body")?.scrollTo({ top: 0, behavior: "instant" });
     window.scrollTo({ top: 0, behavior: "instant" });
   }
@@ -306,7 +319,7 @@ export default function useAppState(config: KakaoConfig) {
     try {
       sessionStorage.removeItem(intentKey);
     } catch {}
-    history.replaceState(history.state, "", location.pathname + location.hash);
+    history.replaceState(history.state, "", location.pathname);
     if (!intent) return;
     loginIntent.current = intent;
     if (!boot.me || result === "failed") {
@@ -502,7 +515,7 @@ export default function useAppState(config: KakaoConfig) {
     terms: "이용약관",
   };
   const rideDetail = page === "ride" && !!selected;
-  // A post opened from the community feed (#community/<id>) goes back to the feed from the top bar.
+  // A post opened from the community feed (/community/<id>) goes back to the feed from the top bar.
   const postDetail = page === "community" && !!selected;
   const showMobileBack =
     (page !== "community" || postDetail) && page !== "evening" && (page !== "ride" || rideDetail);
@@ -624,7 +637,7 @@ export default function useAppState(config: KakaoConfig) {
     setReflectionEvent,
     homeQuery,
     setHomeQuery,
-    ownHash,
+    ownPath,
     mapSearch,
     setMapSearch,
     roomHeading,

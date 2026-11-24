@@ -84,7 +84,7 @@ export default function PostPoll({
       )}
       {meeting && (
         <a
-          href={"#meet/" + meeting.id}
+          href={"/meet/" + meeting.id}
           className="mt-1 flex items-center gap-3 rounded-control bg-grape-100 px-4 py-3 text-ink no-underline"
         >
           <span className="flex flex-1 flex-col">

@@ -228,13 +228,13 @@ export default function EveningPage() {
                   </button>
                 </li>
                 <li>
-                  <a href="#terms">
+                  <a href="/terms">
                     <span>이용약관</span>
                     <ChevronRight size={18} />
                   </a>
                 </li>
                 <li>
-                  <a href="#privacy">
+                  <a href="/privacy">
                     <span>개인정보 처리방침</span>
                     <ChevronRight size={18} />
                   </a>

@@ -47,9 +47,9 @@ export default function MeetingGuidedDetails({
 }) {
   const left = Math.max(0, event.capacity - event.count),
     [copied, setCopied] = useState(false);
-  // A meeting link opens these details directly (#meet/<id>); phones get the share sheet, computers copy.
+  // A meeting link opens these details directly (/meet/<id>); phones get the share sheet, computers copy.
   async function share() {
-    const url = `${location.origin}/?utm_source=share&utm_medium=link&utm_campaign=meeting#meet/${event.id}`;
+    const url = `${location.origin}/meet/${event.id}?utm_source=share&utm_medium=link&utm_campaign=meeting`;
     trackEvent("share", { content_type: "meeting" });
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       try {

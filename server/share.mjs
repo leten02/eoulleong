@@ -18,7 +18,7 @@ export function sharePage(origin, id, post, query = "") {
     ? (post.body || "").replace(/\s+/g, " ").trim().slice(0, 110) || defaults.description
     : defaults.description;
   // Campaign tags (utm_*) ride along so analytics can credit the shared link.
-  const target = "/" + query + (id ? `#community/${id}` : "");
+  const target = (id ? `/community/${id}` : "/") + query;
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escape(title)} · 어울렁더울렁</title>
 <meta property="og:type" content="article"><meta property="og:site_name" content="어울렁더울렁">

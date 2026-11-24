@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import SelectField from "../../ui/SelectField";
 import DisabledHint from "../../ui/DisabledHint";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { FriendAvatar } from "../../characters/FriendAvatar";
@@ -164,7 +165,7 @@ export default function PostEditor({
               {!recap && (
                 <label>
                   글 종류
-                  <select
+                  <SelectField
                     value={draft.category}
                     onChange={(e) =>
                       setDraft({
@@ -175,7 +176,7 @@ export default function PostEditor({
                   >
                     <option value="story">{labels.story}</option>
                     <option value="wish">{labels.wish}</option>
-                  </select>
+                  </SelectField>
                 </label>
               )}
               <label>
@@ -282,7 +283,7 @@ export default function PostEditor({
           </label>
           <label>
             안내 사진 · 선택
-            <select
+            <SelectField
               value={draft.policy.cover || ""}
               onChange={(e) => {
                 const cover = e.target.value;
@@ -302,7 +303,7 @@ export default function PostEditor({
               <option value="youth-center">공유 공간</option>
               <option value="jobs">취업 상담</option>
               <option value="rent">주거</option>
-            </select>
+            </SelectField>
           </label>
           <label>
             신청 안내 링크 · 선택

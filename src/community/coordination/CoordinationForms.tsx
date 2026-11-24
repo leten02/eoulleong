@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import SelectField from "../../ui/SelectField";
 import { ArrowRight, Plus, X } from "lucide-react";
 import { CharacterPrompt, SheetSteps } from "../../ui/GuidedSheet";
 import { MeetingPlacePicker } from "../../map/MeetingMap";
@@ -91,14 +92,14 @@ export function StartCoordination({
             )}
             <label>
               같이 할 일
-              <select required value={activity} onChange={(e) => setActivity(e.target.value)}>
+              <SelectField required value={activity} onChange={(e) => setActivity(e.target.value)}>
                 <option value="" disabled>
                   골라 주세요
                 </option>
                 {activityChoices.map((a) => (
                   <option key={a}>{a}</option>
                 ))}
-              </select>
+              </SelectField>
             </label>
             <div className="coordination-number-row">
               <label>
@@ -125,13 +126,13 @@ export function StartCoordination({
               </label>
               <label>
                 함께할 시간
-                <select value={duration} onChange={(e) => setDuration(Number(e.target.value))}>
+                <SelectField value={duration} onChange={(e) => setDuration(Number(e.target.value))}>
                   {[60, 90, 120].map((m) => (
                     <option key={m} value={m}>
                       {m}분
                     </option>
                   ))}
-                </select>
+                </SelectField>
               </label>
             </div>
           </>

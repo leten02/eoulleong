@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { navigate, pathFromHash } from "../app/routing";
 import {
   Bell,
   Car,
@@ -79,7 +80,7 @@ export function NotificationInbox({
     onClose();
     if (item.link)
       requestAnimationFrame(() => {
-        location.hash = item.link.replace(/^#/, "");
+        navigate(pathFromHash(item.link) || (item.link.startsWith("/") ? item.link : "/"));
       });
   };
   return (

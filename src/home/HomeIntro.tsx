@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { navigate } from "../app/routing";
 import { ArrowRight, Car, MessageCircle, Utensils } from "lucide-react";
 import BrandWordmark from "../app/BrandWordmark";
 import Modal from "../ui/Modal";
@@ -109,7 +110,7 @@ export default function HomeIntro({
   }
   function seeGathering() {
     closeIntro();
-    if (location.hash && location.hash !== "#today") location.hash = "today";
+    if (location.pathname !== "/") navigate("/");
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         document

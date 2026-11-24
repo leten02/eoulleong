@@ -194,7 +194,7 @@ export default function DropPointForm({
             지우기
           </button>
         )}
-        <a className="text-link" href="#privacy">
+        <a className="text-link" href="/privacy">
           개인정보 처리방침
         </a>
       </div>

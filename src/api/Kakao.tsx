@@ -41,7 +41,7 @@ export function KakaoAccount({
             try {
               const r = await fetch("/api/logout", { method: "POST" });
               if (!r.ok) throw Error();
-              history.replaceState(null, "", "/#profile");
+              history.replaceState(null, "", "/evening");
               location.reload();
             } catch {
               setError("로그아웃하지 못했어요. 다시 시도해 주세요.");
@@ -75,9 +75,9 @@ export function KakaoAccount({
       {error && <p role="alert">{error}</p>}
       <p className="legal-links">
         {!user && "시작하면 "}
-        <a href="#terms">이용약관</a>
+        <a href="/terms">이용약관</a>
         {!user ? "과 " : " · "}
-        <a href="#privacy">개인정보 처리방침</a>
+        <a href="/privacy">개인정보 처리방침</a>
         {!user && "에 동의하게 돼요."}
       </p>
     </section>

@@ -24,9 +24,9 @@ const names: Record<string, string> = {
   meet: "모임 상세",
 };
 
-/** "#community/<uuid>" → "/community/post"; "#meet/<uuid>" → "/meet". Keeps reports grouped by screen. */
-export function screenPath(hash: string) {
-  const [raw = "", rest] = hash.replace(/^#/, "").split("/");
+/** "/community/<uuid>" → "/community/post"; "/meet/<uuid>" → "/meet". Keeps reports grouped by screen. */
+export function screenPath(path: string) {
+  const [raw = "", rest] = path.replace(/^[#/]/, "").split("/");
   const page = raw in names ? raw : "today";
   return "/" + page + (page === "community" && rest ? "/post" : "");
 }
@@ -35,7 +35,7 @@ function send(...args: unknown[]) {
   window.gtag?.(...args);
 }
 function pageView() {
-  const path = screenPath(location.hash);
+  const path = screenPath(location.pathname);
   send("event", "page_view", {
     page_location: location.origin + path + location.search,
     page_path: path,
@@ -60,7 +60,15 @@ export function initAnalytics() {
   });
   // The first view carries the landing query (utm_*), before the app tidies the address bar.
   pageView();
-  window.addEventListener("hashchange", pageView);
+  // Screens change through history (in-app moves, back and forward).
+  let last = location.pathname;
+  const changed = () => {
+    if (location.pathname === last) return;
+    last = location.pathname;
+    pageView();
+  };
+  window.addEventListener("popstate", changed);
+  window.addEventListener("eoulleong:route", changed);
   const script = document.createElement("script");
   script.async = true;
   script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;

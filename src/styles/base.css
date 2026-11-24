@@ -2687,3 +2687,81 @@ button:disabled {
   font-size: 14px;
   min-height: 46px;
 }
+
+/* Dropdowns in the 포동이 style: handwritten values, a lavender chevron bubble, and Podongi marking the choice. */
+.select-field .select-field-trigger {
+  height: 52px;
+  padding: 10px 10px 10px 16px;
+  border: 1.5px solid #e6dcec;
+  border-radius: var(--radius-control);
+  background: #fff;
+  color: #3b2a45;
+  font: 700 21px/1.2 var(--font-display);
+}
+.select-field .select-field-trigger.placeholder {
+  color: #9a88a3;
+}
+.select-field .select-field-trigger > svg {
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: 50%;
+  background: #f3eaf6;
+  color: #7b3694;
+  transition:
+    transform 0.18s,
+    background 0.16s;
+}
+.select-field .select-field-trigger:hover:not(:disabled) {
+  border-color: #cfb7da;
+}
+.select-field.is-open .select-field-trigger {
+  border-color: #7b3694;
+  box-shadow: 0 0 0 4px #7b369414;
+}
+.select-field.is-open .select-field-trigger > svg {
+  background: #7b3694;
+  color: #fff;
+}
+.select-field .select-field-options {
+  margin-top: 8px;
+  padding: 6px;
+  border: 1.5px solid #ece2f1;
+  border-radius: 18px;
+  box-shadow: 0 12px 28px #5a2a6f1c;
+  transform-origin: top center;
+  animation: select-pop 0.16s ease-out;
+}
+.select-field .select-field-options > button {
+  min-height: 48px;
+  padding: 10px 12px 10px 14px;
+  border-radius: 12px;
+  color: #3b2a45;
+  font: 700 20px/1.25 var(--font-display);
+}
+.select-field .select-field-options > button:hover,
+.select-field .select-field-options > button:focus {
+  background: #faf5fc;
+}
+.select-field .select-field-options > button[aria-selected="true"] {
+  background: #f3eaf6;
+  color: #6a2d82;
+}
+.select-field-podongi {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  margin: -4px 0;
+}
+@keyframes select-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .select-field .select-field-options {
+    animation: none;
+  }
+}

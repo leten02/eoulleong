@@ -10,7 +10,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 type Option = { value: string; label: string; disabled: boolean };
 export default function SelectField({
@@ -160,23 +160,28 @@ export default function SelectField({
             items[next]?.focus();
           }}
         >
-          {options.map((o) => (
-            <button
-              key={o.value}
-              role="option"
-              aria-selected={value === o.value}
-              type="button"
-              tabIndex={-1}
-              disabled={o.disabled}
-              onClick={(e) => {
-                e.preventDefault();
-                choose(o);
-              }}
-            >
-              <span>{o.label}</span>
-              {value === o.value && <Check size={17} />}
-            </button>
-          ))}
+          {/* A disabled empty option is only the prompt ("골라 주세요"), not a choice. */}
+          {options
+            .filter((o) => !(o.disabled && o.value === ""))
+            .map((o) => (
+              <button
+                key={o.value}
+                role="option"
+                aria-selected={value === o.value}
+                type="button"
+                tabIndex={-1}
+                disabled={o.disabled}
+                onClick={(e) => {
+                  e.preventDefault();
+                  choose(o);
+                }}
+              >
+                <span>{o.label}</span>
+                {value === o.value && (
+                  <img className="select-field-podongi" src="/characters/eoulleong.png" alt="" />
+                )}
+              </button>
+            ))}
         </div>
       )}
     </div>

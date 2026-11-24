@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /__test/
+Disallow: /admin
 
 Sitemap: https://eoulleong.kr/sitemap.xml
 

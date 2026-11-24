@@ -231,7 +231,7 @@ export default function EveningPage() {
                   <li>
                     <button type="button" onClick={() => go("admin")}>
                       <span>운영 관리</span>
-                      <em>신고·참여자 확인</em>
+                      <em>회원 현황·신고</em>
                       <ChevronRight size={18} />
                     </button>
                   </li>

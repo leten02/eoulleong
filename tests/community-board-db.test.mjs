@@ -302,6 +302,11 @@ test(
           "verified",
         ]);
         assert.equal(JSON.stringify(stats).includes("qa:board"), false);
+        // Editorial accounts that post policies are not members.
+        await pool.query("SELECT eoulleong.request('system:feed',true,true,'bootstrap','{}')");
+        const again = await request("qa:board:admin", "admin.stats");
+        assert.equal(again.members.total, stats.members.total);
+        assert.equal(again.recent.length, stats.recent.length);
         // Live data and test data never mix.
         const live = (
           await pool.query(

@@ -46,6 +46,13 @@ const policyCovers = {
 };
 const releaseUrl = (no: number) =>
   `https://www.oc.go.kr/www/selectBbsNttView.do?key=252&bbsNo=44&nttNo=${no}`;
+/** Name the source so people know where the link goes (온통청년, 옥천군, or another office). */
+export function sourceLabel(url: string) {
+  const host = URL.canParse(url) ? new URL(url).hostname : "";
+  if (host.endsWith("youthcenter.go.kr")) return "온통청년 원문 보기";
+  if (host.endsWith("oc.go.kr")) return "옥천군 공식 안내";
+  return "공식 안내";
+}
 export function PolicyInfo({
   policy,
   compact = false,
@@ -79,7 +86,7 @@ export function PolicyInfo({
       <span className={expired(policy) ? "policy-ended" : "policy-deadline"}>
         {policy.deadline
           ? (expired(policy) ? "신청 마감 · " : "신청 기한 · ") + policy.deadline
-          : "이용·신청 일정은 공식 안내에서 확인"}
+          : "이용·신청 일정은 원문에서 확인"}
       </span>
       <p>
         <strong>대상</strong> {policy.eligibility}
@@ -87,7 +94,7 @@ export function PolicyInfo({
       {!compact && (
         <>
           <a href={policy.sourceUrl} target="_blank" rel="noopener noreferrer">
-            옥천군 공식 안내 ↗
+            {sourceLabel(policy.sourceUrl)} ↗
           </a>
           {policy.applyUrl && (
             <a href={policy.applyUrl} target="_blank" rel="noopener noreferrer">

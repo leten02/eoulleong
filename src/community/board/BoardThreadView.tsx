@@ -192,7 +192,10 @@ export default function BoardThreadView({
                 <>
                   <PolicyInfo policy={post!.policy} />
                   <p className="board-editor-note">
-                    운영자가 정리한 정책 · 최종 수정 {fullDate(post!.updatedAt)}
+                    {post!.author?.name === "포동이"
+                      ? "포동이가 정리한 정책"
+                      : "운영자가 정리한 정책"}{" "}
+                    · 최종 수정 {fullDate(post!.updatedAt)}
                   </p>
                 </>
               )}

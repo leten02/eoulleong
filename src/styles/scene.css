@@ -789,12 +789,7 @@
   :is(.live-room-plan, .live-verification, .live-proposal, .live-neighbor, .live-return-route) {
   border-color: var(--border);
 }
-.modal
-  :is(
-    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-    textarea,
-    .select-field-trigger
-  ) {
+.modal :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea) {
   border-color: var(--control-line);
   border-radius: var(--radius-control);
   font-family: var(--font-body);

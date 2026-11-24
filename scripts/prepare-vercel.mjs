@@ -15,11 +15,12 @@ for (const name of [
   "share",
   "route",
   "cron/reminders",
+  "cron/youth",
   "image",
 ]) {
   const dir = `.vercel/output/functions/api/${name}.func`;
   await mkdir(dir, { recursive: true });
-  if (name === "community" || name === "share" || name === "cron/reminders" || name === "image")
+  if (["community", "share", "cron/reminders", "cron/youth", "image"].includes(name))
     await cp("server/supabase-ca.crt", dir + "/supabase-ca.crt");
   await build({
     entryPoints: [
@@ -33,9 +34,11 @@ for (const name of [
               ? "server/ride-route.mjs"
               : name === "cron/reminders"
                 ? "server/push.mjs"
-                : name === "image"
-                  ? "server/image.mjs"
-                  : "server/kakao.mjs",
+                : name === "cron/youth"
+                  ? "server/youth-feed.mjs"
+                  : name === "image"
+                    ? "server/image.mjs"
+                    : "server/kakao.mjs",
     ],
     outfile: dir + "/handler.mjs",
     bundle: true,
@@ -62,7 +65,11 @@ await writeFile(
   JSON.stringify(
     {
       version: 3,
-      crons: [{ path: "/api/cron/reminders", schedule: "0 0 * * *" }],
+      crons: [
+        { path: "/api/cron/reminders", schedule: "0 0 * * *" },
+        // 08:30 KST, before the 09:00 reminders.
+        { path: "/api/cron/youth", schedule: "30 23 * * *" },
+      ],
       routes: [
         { src: "^/p/([0-9a-fA-F-]{36})/?$", dest: "/api/share?id=$1" },
         { handle: "filesystem" },

@@ -71,6 +71,10 @@ export default function useAppState(config: KakaoConfig) {
   const ownPath = useRef("");
   const [mapSearch, setMapSearch] = useState<HTMLLabelElement | null>(null);
   useSceneEdge(mapSearch, page === "map");
+  // Only the map has a search box; a query typed there must not quietly filter home later.
+  useEffect(() => {
+    if (page !== "map") setHomeQuery("");
+  }, [page]);
   const [roomHeading, setRoomHeading] = useState<HTMLDivElement | null>(null);
   useSceneEdge(roomHeading, page === "room" && room?.event.id === selected, 12, true);
   const [calendarDate, setCalendarDate] = useState<string | null>(null);

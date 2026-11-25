@@ -94,15 +94,6 @@
   padding: 12px 0 24px;
   gap: 24px 14px;
 }
-.live-app .hello-launcher {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  padding: 18px 0;
-  border-top: 1px solid var(--scene-line);
-  border-bottom: 1px solid var(--scene-line);
-}
 .live-app .live-chat {
   top: 100px;
 }
@@ -191,10 +182,7 @@
   background: transparent;
   border-radius: 0;
 }
-.modal .participant-intro .participant-stage,
-.modal .meeting-hello,
-.modal .hello-character,
-.modal .hello-meeting {
+.modal .participant-intro .participant-stage {
   background: transparent;
   border: 0;
   box-shadow: none;
@@ -203,12 +191,10 @@
 .modal .participant-stage {
   padding-inline: 0;
 }
-.modal:not(.intro-modal):has(.participant-stage),
-.modal.greeting-modal {
+.modal:not(.intro-modal):has(.participant-stage) {
   background: var(--color-community-surface);
 }
-.modal:not(.intro-modal):has(.participant-stage) .modal-head,
-.modal.greeting-modal .modal-head {
+.modal:not(.intro-modal):has(.participant-stage) .modal-head {
   background: var(--color-community-surface);
 }
 .modal .participant-intro input,
@@ -1080,7 +1066,6 @@
 }
 /* Space separates scene sections; decorative rules must not cross the landscape. */
 .live-app .gathering-calendar > footer,
-.live-app .hello-launcher,
 .live-app .ride-map-entry {
   border-top: 0;
   border-bottom: 0;
@@ -1585,7 +1570,7 @@
   }
 }
 @media (max-width: 767px) and (display-mode: standalone) {
-  .modal:is(.intro-modal, .greeting-modal)[open]::after {
+  .modal.intro-modal[open]::after {
     content: "";
     position: fixed;
     inset: 0 0 auto;
@@ -3408,20 +3393,17 @@
 
 /* ---- Meeting details: faces, place booking, questions, similar ---- */
 .detail-faces,
-.detail-questions,
 .detail-similar {
   margin-top: 22px;
 }
 .detail-faces h3,
-.detail-questions h3,
 .detail-similar h3 {
   margin: 0 0 10px;
   font-size: 16px;
   font-weight: 700;
   color: #20262e;
 }
-.detail-faces h3 b,
-.detail-questions h3 b {
+.detail-faces h3 b {
   color: var(--primary);
 }
 .detail-faces ul {
@@ -3500,13 +3482,7 @@
   font-size: 14px;
   color: #6b7480;
 }
-.detail-questions ul {
-  list-style: none;
-  margin: 0 0 10px;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-}
+
 .q-line {
   display: flex;
   align-items: flex-start;
@@ -3736,8 +3712,7 @@
   flex: none;
   color: var(--primary);
 }
-.meeting-detail .detail-faces,
-.meeting-detail .detail-questions {
+.meeting-detail .detail-faces {
   margin-top: 0;
 }
 .meeting-place .meeting-map {
@@ -4286,4 +4261,57 @@
     max-width: 640px;
     padding-inline: 20px;
   }
+}
+/* The hill at the bottom of the home scene fades into the page instead of stopping at a hard edge. */
+.live-app {
+  --scene-ground: var(--scene-surface);
+}
+.live-app:is([data-scene="clear"], [data-scene="snow"]) {
+  --scene-ground: #86ab90;
+}
+.live-app[data-scene="cloudy"] {
+  --scene-ground: #8aaf93;
+}
+.live-app[data-scene="rain"] {
+  --scene-ground: #8caa9c;
+}
+.live-app[data-scene="sunset"] {
+  --scene-ground: #bfadc3;
+}
+.live-app[data-scene="night"] {
+  --scene-ground: #31445d;
+}
+.live-app[data-scene="night"] {
+  --scene-ground-soft: color-mix(in srgb, var(--scene-ground) 18%, #fff);
+}
+.live-app .app-body:has(.main[data-page="today"]) {
+  --scene-ground-at: var(--home-scene-height, 480px);
+}
+.live-app .app-body:has(.main[data-page="room"]) {
+  --scene-ground-at: var(--page-scene-height, 400px);
+}
+.live-app
+  .app-body:has(
+    .main:is(
+      [data-page="today"],
+      [data-page="evening"],
+      [data-page="ride"],
+      [data-page="map"],
+      [data-page="room"]
+    )
+  ) {
+  background: linear-gradient(
+    to bottom,
+    var(--scene-ground) 0,
+    var(--scene-ground) calc(var(--scene-ground-at) - 24px),
+    var(--scene-ground-soft, color-mix(in srgb, var(--scene-ground) 45%, #fff))
+      calc(var(--scene-ground-at) + 36px),
+    color-mix(in srgb, var(--scene-ground) 12%, #fff) calc(var(--scene-ground-at) + 120px),
+    #fff calc(var(--scene-ground-at) + 260px)
+  );
+}
+/* Home's top row holds only the bell now, on the right. */
+.live-app .main[data-page="today"] > .home-tools {
+  display: flex;
+  justify-content: flex-end;
 }

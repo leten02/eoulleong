@@ -47,7 +47,6 @@ export default function AppModals() {
     refreshRoom,
     go,
     openRoom,
-    showModal,
     begin,
     beforeLogin,
     perform,
@@ -315,7 +314,6 @@ export default function AppModals() {
             entry={detailEntry}
             onJoin={() => begin("join", detail)}
             user={me || null}
-            onNeedLogin={() => showModal("login")}
             events={boot?.events || []}
             onOpen={details}
             onCreate={() => begin("create")}

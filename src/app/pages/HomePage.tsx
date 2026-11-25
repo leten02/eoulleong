@@ -1,5 +1,4 @@
 import AmbientWeather from "../../home/AmbientWeather";
-import { Search, X } from "lucide-react";
 import HomeIntro from "../../home/HomeIntro";
 import HomeHero from "../../home/HomeHero";
 import HomeDiscover from "../../home/HomeDiscover";
@@ -10,8 +9,6 @@ export default function HomePage() {
     ambient,
     page,
     boot,
-    homeQuery,
-    setHomeQuery,
     setShowInbox,
     me,
     openRoom,
@@ -26,24 +23,11 @@ export default function HomePage() {
       {page === "today" && (
         <>
           <HomeIntro />
-          <div className="home-tools">
-            <label className="home-search">
-              <Search size={21} />
-              <span className="sr-only">모임과 함께 주문 검색</span>
-              <input
-                type="search"
-                placeholder="모임이나 함께 주문 찾기"
-                value={homeQuery}
-                onChange={(e) => setHomeQuery(e.target.value)}
-              />
-              {homeQuery && (
-                <button type="button" aria-label="검색 지우기" onClick={() => setHomeQuery("")}>
-                  <X size={18} />
-                </button>
-              )}
-            </label>
-            {me && <NotificationBell unread={unread} onOpen={() => setShowInbox(true)} />}
-          </div>
+          {me && (
+            <div className="home-tools">
+              <NotificationBell unread={unread} onOpen={() => setShowInbox(true)} />
+            </div>
+          )}
           <AmbientWeather value={ambient} />
           <div className="home-overview">
             <HomeHero

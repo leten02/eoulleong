@@ -13,7 +13,6 @@ import PageScene from "../PageScene";
 import { RideRoute } from "../PageIdentity";
 import TeongEmpty from "../../ui/TeongEmpty";
 import { FriendAvatar } from "../../characters/FriendAvatar";
-import MeetHello from "../../meetings/MeetHello";
 import KakaoChat from "../../meetings/KakaoChat";
 import CommunityReturns from "../../meetings/RideHome";
 import RideTripMap from "../../map/RideTripMap";
@@ -22,7 +21,7 @@ import RideTripMap from "../../map/RideTripMap";
 const OKCHEON_CENTER = { id: "okcheon", name: "옥천읍", address: "", lat: 36.3035, lng: 127.5705 };
 import RideLanding from "../../meetings/RideLanding";
 import OrderSchedule from "../../orders/OrderSchedule";
-import { PlaceActions, MeetingQuestions } from "../../meetings/MeetingDetailExtras";
+import { PlaceActions } from "../../meetings/MeetingDetailExtras";
 import { hasMenu, itemsText } from "../../orders/shared-orders";
 import { GrapeArt, CarArt } from "../../ui/Illustrations";
 import { parsePublicPlace } from "../../map/places";
@@ -373,12 +372,6 @@ export default function RoomArea() {
                       );
                     })}
                   </div>
-                  <MeetHello
-                    persona={roomData.me.persona}
-                    nickname={roomData.me.persona.name}
-                    event={roomData.event}
-                    look={me?.look}
-                  />
                   <ul className="room-info" aria-label="이번 모임의 나">
                     <li>
                       <button type="button" onClick={() => showModal("persona")}>
@@ -407,13 +400,6 @@ export default function RoomArea() {
                     place={roomData.event.meetingLocation}
                   />
                   <PlaceActions place={parsePublicPlace(roomData.event.meetingLocation)} />
-                  {!roomData.event.order && (
-                    <MeetingQuestions
-                      event={roomData.event}
-                      user={me || null}
-                      onNeedLogin={() => showModal("login")}
-                    />
-                  )}
                   <button
                     className="text-link live-leave"
                     onClick={() => showModal(roomData.isHost ? "cancelEvent" : "leave")}

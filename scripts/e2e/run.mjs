@@ -58,7 +58,7 @@ await scenario("S1 홈 둘러보기", async () => {
   shot("s1-home");
 });
 
-await scenario("S2 상세 → 질문 → 참여", async () => {
+await scenario("S2 상세 → 참여", async () => {
   click(".discover-kinds button", "운동");
   click(".hot-card,.schedule-list button", "배드민턴");
   check("상세: 주최 배지", await waitFor(text("dialog[open] .detail-faces"), "주최"), "주최");
@@ -66,13 +66,6 @@ await scenario("S2 상세 → 질문 → 참여", async () => {
     "상세: 정보 칩",
     await waitFor(text("dialog[open] .meeting-chips"), "옥천체육센터"),
     "옥천체육센터",
-  );
-  fill("dialog[open] .q-form input", "처음인데 라켓 없어도 돼요?");
-  click("dialog[open] .q-form button");
-  check(
-    "질문 등록",
-    await waitFor(text("dialog[open] .detail-questions"), "라켓 없어도"),
-    "라켓 없어도",
   );
   click("dialog[open] .guided-actions button", "참여");
   await waitFor("document.querySelector('dialog[open] .live-join-flow')?'y':''", "y");
@@ -87,20 +80,16 @@ await scenario("S2 상세 → 질문 → 참여", async () => {
   shot("s2-room");
 });
 
-await scenario("S3 모임지기 알림 → 답변", async () => {
+await scenario("S3 모임지기 알림 → 대화", async () => {
   await login("other");
   await open("today");
-  check(
-    "종 숫자 = 2 (참여 + 질문)",
-    await waitFor(bell(".notify-bell"), "2", { exact: true }),
-    "2",
-    { exact: true },
-  );
+  check("종 숫자 = 1 (참여)", await waitFor(bell(".notify-bell"), "1", { exact: true }), "1", {
+    exact: true,
+  });
   const list = await inbox();
   check("참여 알림", list, "동동 님이 참여했어요");
-  check("질문 알림", list, "새 질문이 왔어요");
   shot("s3-inbox");
-  click(".notify-list button", "새 질문");
+  click(".notify-list button", "참여했어요");
   check(
     "알림 누르면 대기실",
     await waitFor("location.pathname", "/room/" + id.ex),
@@ -109,10 +98,6 @@ await scenario("S3 모임지기 알림 → 답변", async () => {
       exact: true,
     },
   );
-  await waitFor("document.querySelector('.a-form input')?'y':''", "y");
-  fill(".a-form input", "네! 라켓 빌려 드려요");
-  click(".a-form button");
-  check("답변 표시", await waitFor(text(".detail-questions"), "빌려 드려요"), "빌려 드려요");
   await open("chat/" + id.ex);
   await waitFor("document.querySelector('#kchat-text')?'y':''", "y");
   fill("#kchat-text", "내일 7시 반에 봬요!");
@@ -124,17 +109,8 @@ await scenario("S3 모임지기 알림 → 답변", async () => {
   );
 });
 
-await scenario("S4 질문자 답변 알림", async () => {
-  await login("guest");
-  await open("evening");
-  check("내 어울렁 종 숫자 = 1", await waitFor(bell(".my-bell"), "1", { exact: true }), "1", {
-    exact: true,
-  });
-  check("답변 알림", await inbox(".my-bell"), "모임지기가 질문에 답했어요");
-  closeSheet();
-});
-
 await scenario("S4b 대화방 · 안 읽은 메시지", async () => {
+  await login("guest");
   await open("room/" + id.ex);
   check(
     "대화 탭 배지 = 1",
@@ -496,10 +472,6 @@ await scenario(
     );
     check("대기실에 새봄", await waitFor(text(".live-member-scene"), "새봄"), "새봄");
     shot("s16-room");
-    click(".hello-launcher");
-    check("현장에서 인사하기", await waitFor(text("dialog[open]"), "새봄"), "새봄");
-    shot("s16-hello");
-    closeSheet();
     await open("chat/" + id.ex);
     await waitFor("document.querySelector('#kchat-text')?'y':''", "y");
     fill("#kchat-text", "처음 왔어요, 잘 부탁해요!");

@@ -208,7 +208,9 @@ export async function login(actor) {
   browse("goto", `${U}/__test/login?actor=${actor}`);
 }
 export async function open(hash) {
-  browse("goto", `${U}/?r=${Math.random().toString(36).slice(2)}#${hash}`);
+  // `hash` is the screen path without the leading slash ("room/<id>"); the name is historical.
+  const path = hash === "today" ? "" : hash;
+  browse("goto", `${U}/${path}?r=${Math.random().toString(36).slice(2)}`);
   await waitFor(
     "document.querySelector('.dock-tab,.home-search,.live-room-layout,dialog[open]')?'ready':''",
     "ready",

@@ -53,7 +53,7 @@ export default function CommunityApp({ config }: { config: KakaoConfig }) {
         data-weather={ambient.mood || "unknown"}
       >
         <aside className="sidebar">
-          <a href="#today" className="logo" aria-label="어울렁더울렁 홈">
+          <a href="/" className="logo" aria-label="어울렁더울렁 홈">
             <Brand />
           </a>
           <span className="town-label">
@@ -90,7 +90,7 @@ export default function CommunityApp({ config }: { config: KakaoConfig }) {
             )}
           </div>
           <p className="legal-links sidebar-legal">
-            <a href="#terms">이용약관</a> · <a href="#privacy">개인정보 처리방침</a>
+            <a href="/terms">이용약관</a> · <a href="/privacy">개인정보 처리방침</a>
           </p>
         </aside>
         <div className="app-body">

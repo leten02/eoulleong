@@ -80,7 +80,7 @@ await scenario("S2 상세 → 질문 → 참여", async () => {
   if (js(`document.querySelector('dialog[open] input[placeholder^="예: 느긋"]')?'y':''`) === "y")
     fill('dialog[open] input[placeholder^="예: 느긋"]', "동동");
   click("dialog[open] button", "참여하고 대기실로");
-  check("참여 후 대기실", await waitFor("location.hash", "room/" + id.ex), "#room/" + id.ex, {
+  check("참여 후 대기실", await waitFor("location.pathname", "/room/" + id.ex), "/room/" + id.ex, {
     exact: true,
   });
   check("대기실에 내가 보임", await waitFor(text(".live-member-scene"), "동동"), "동동");
@@ -101,9 +101,14 @@ await scenario("S3 모임지기 알림 → 답변", async () => {
   check("질문 알림", list, "새 질문이 왔어요");
   shot("s3-inbox");
   click(".notify-list button", "새 질문");
-  check("알림 누르면 대기실", await waitFor("location.hash", "room/" + id.ex), "#room/" + id.ex, {
-    exact: true,
-  });
+  check(
+    "알림 누르면 대기실",
+    await waitFor("location.pathname", "/room/" + id.ex),
+    "/room/" + id.ex,
+    {
+      exact: true,
+    },
+  );
   await waitFor("document.querySelector('.a-form input')?'y':''", "y");
   fill(".a-form input", "네! 라켓 빌려 드려요");
   click(".a-form button");
@@ -195,8 +200,8 @@ await scenario("S5 메뉴 고르는 함께 주문", async () => {
   click("dialog[open] .guided-actions .btn.primary");
   check(
     "신청 후 주문 대기실",
-    await waitFor("location.hash", "room/" + id.ord),
-    "#room/" + id.ord,
+    await waitFor("location.pathname", "/room/" + id.ord),
+    "/room/" + id.ord,
     { exact: true },
   );
   check(
@@ -262,7 +267,7 @@ await scenario("S8 모임 후기 → 커뮤니티", async () => {
   click(".my-tabs button", "지난");
   await waitFor(text(".live-event-grid"), "어제 함께한 보드게임");
   click(".live-recap-button");
-  check("커뮤니티로 이동", await waitFor("location.hash", "community"), "#community");
+  check("커뮤니티로 이동", await waitFor("location.pathname", "/community"), "/community");
   check(
     "후기 모임 붙음",
     await waitFor(text(".thread-recap"), "어제 함께한 보드게임"),
@@ -384,7 +389,9 @@ await scenario("S12 모임 취소 → 참여자 알림 · 지난 탭", async () 
   click(".live-leave", "모임 취소");
   await waitFor(text("dialog[open]"), "어울렁을 취소할까요");
   click("dialog[open] .btn.danger");
-  check("취소 후 홈으로", await waitFor("location.hash", "today"), "#today");
+  check("취소 후 홈으로", await waitFor("location.pathname", "/", { exact: true }), "/", {
+    exact: true,
+  });
   await login("guest");
   await open("evening");
   check("취소 알림", await inbox(".my-bell"), "모임이 취소됐어요");
@@ -479,9 +486,14 @@ await scenario(
     });
     fill(nameField, "새봄");
     click("dialog[open] button", "참여하고 대기실로");
-    check("참여 후 대기실", await waitFor("location.hash", "room/" + id.ex), "#room/" + id.ex, {
-      exact: true,
-    });
+    check(
+      "참여 후 대기실",
+      await waitFor("location.pathname", "/room/" + id.ex),
+      "/room/" + id.ex,
+      {
+        exact: true,
+      },
+    );
     check("대기실에 새봄", await waitFor(text(".live-member-scene"), "새봄"), "새봄");
     shot("s16-room");
     click(".hello-launcher");
@@ -508,9 +520,14 @@ await scenario(
       "const c=document.querySelector('dialog[open] .checkbox-row input');if(c&&!c.checked)c.click()",
     );
     click("dialog[open] .guided-actions .btn.primary");
-    check("함께 주문 신청", await waitFor("location.hash", "room/" + id.ord), "#room/" + id.ord, {
-      exact: true,
-    });
+    check(
+      "함께 주문 신청",
+      await waitFor("location.pathname", "/room/" + id.ord),
+      "/room/" + id.ord,
+      {
+        exact: true,
+      },
+    );
     shot("s16-order");
     js("document.cookie='qa_actor=; path=/; max-age=0'");
     await login("other");
@@ -567,8 +584,8 @@ await scenario("S17 밸런스 게임 투표: 올리기 → 고르기 → 바꾸�
   );
   check("2명 그대로", js(`${card}.querySelector('.post-poll p').textContent`), "2명이 골랐어요");
   shot("s17-voted");
-  // A poll's meeting card is a #meet link inside the app; it must open the meeting, not just change the URL.
-  js(`location.hash='meet/${id.ex}'`);
+  // A poll's meeting card is a /meet link inside the app; it must open the meeting, not just change the URL.
+  js(`history.pushState(null,'','/meet/${id.ex}');dispatchEvent(new Event('eoulleong:route'))`);
   check(
     "앱 안 모임 링크로 상세 열림",
     await waitFor(text("dialog[open] h3"), "배드민턴"),

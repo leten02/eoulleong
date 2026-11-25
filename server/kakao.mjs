@@ -93,7 +93,7 @@ export function createHandler(env = process.env, fetcher = fetch) {
         !params.get("code") ||
         params.has("error")
       )
-        return redirect(origin + "/?auth=failed#profile");
+        return redirect(origin + "/evening?auth=failed");
       try {
         const response = await fetcher("https://kauth.kakao.com/oauth/token", {
           method: "POST",
@@ -128,9 +128,9 @@ export function createHandler(env = process.env, fetcher = fetch) {
             ttl,
           ),
         ]);
-        return redirect(origin + "/?auth=success#profile");
+        return redirect(origin + "/evening?auth=success");
       } catch {
-        return redirect(origin + "/?auth=failed#profile");
+        return redirect(origin + "/evening?auth=failed");
       }
     }
     return json(404, { error: "not_found" });

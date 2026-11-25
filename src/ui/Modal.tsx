@@ -12,7 +12,7 @@ export default function Modal({
   children: React.ReactNode;
   onClose: () => void;
   wide?: boolean;
-  variant?: "default" | "intro" | "greeting" | "guided";
+  variant?: "default" | "intro" | "guided";
 }) {
   const ref = useRef<HTMLDialogElement>(null),
     scroll = useRef<HTMLDivElement>(null),
@@ -50,7 +50,7 @@ export default function Modal({
   return (
     <dialog
       ref={ref}
-      className={`modal${wide ? " wide" : ""}${variant === "intro" ? " intro-modal" : variant === "greeting" ? " greeting-modal" : variant === "guided" ? " guided-modal" : ""}`}
+      className={`modal${wide ? " wide" : ""}${variant === "intro" ? " intro-modal" : variant === "guided" ? " guided-modal" : ""}`}
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault();

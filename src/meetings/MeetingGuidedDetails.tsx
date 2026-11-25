@@ -6,12 +6,7 @@ import { askReport } from "../safety/Safety";
 import MeetingMap from "../map/MeetingMap";
 import { parsePublicPlace } from "../map/places";
 import { gatheringImage } from "./planning";
-import {
-  MeetingFaces,
-  PlaceActions,
-  MeetingQuestions,
-  SimilarMeetings,
-} from "./MeetingDetailExtras";
+import { MeetingFaces, PlaceActions, SimilarMeetings } from "./MeetingDetailExtras";
 import type { CommunityEvent, CommunityUser } from "../api/community-types";
 import { dateText } from "../lib/time";
 
@@ -30,7 +25,6 @@ export default function MeetingGuidedDetails({
   entry,
   onJoin,
   user,
-  onNeedLogin,
   events,
   onOpen,
   onCreate,
@@ -40,7 +34,6 @@ export default function MeetingGuidedDetails({
   entry: { label: string; disabled: boolean };
   onJoin: () => void;
   user: CommunityUser | null;
-  onNeedLogin: () => void;
   events: CommunityEvent[];
   onOpen: (e: CommunityEvent) => void;
   onCreate: () => void;
@@ -129,11 +122,6 @@ export default function MeetingGuidedDetails({
           <MeetingMap mapsKey={mapsKey} name={event.meetingPoint} place={event.meetingLocation} />
           <PlaceActions place={parsePublicPlace(event.meetingLocation)} />
         </article>
-        {!event.isExample && (
-          <article className="guided-card">
-            <MeetingQuestions event={event} user={user} onNeedLogin={onNeedLogin} />
-          </article>
-        )}
         <SimilarMeetings event={event} events={events} onOpen={onOpen} onCreate={onCreate} />
         {user && !event.isExample && (
           <button

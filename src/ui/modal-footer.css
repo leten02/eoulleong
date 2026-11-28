@@ -1,0 +1,27 @@
+/* Keep the application action in view while the poster and conditions scroll. */
+.modal.has-footer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.modal.has-footer > .modal-scroll {
+  min-height: 0;
+  max-height: none;
+  flex: 1 1 auto;
+  padding-bottom: 16px;
+}
+.modal-footer {
+  flex: 0 0 auto;
+  padding: 12px var(--modal-pad-x) max(12px, env(safe-area-inset-bottom));
+  background: #fff;
+}
+.modal-footer .official-program-actions {
+  margin: 0;
+  gap: 0;
+}
+.modal-footer .official-program-actions > p {
+  margin: 0;
+}
+.modal-footer .official-program-actions > .btn {
+  white-space: normal;
+  text-align: center;
+}

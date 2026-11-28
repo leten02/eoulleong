@@ -3,7 +3,6 @@ import WeatherPrecipitation from "../home/WeatherPrecipitation";
 import { Bell, ChevronLeft, MapPin } from "lucide-react";
 import { type KakaoConfig } from "../api/Kakao";
 import { FriendAvatar } from "../characters/FriendAvatar";
-import CreateSheet from "./CreateSheet";
 import PrivacyPolicy from "../legal/PrivacyPolicy";
 import Terms from "../legal/Terms";
 import useAppState, { AppContext } from "./useAppState";
@@ -34,7 +33,6 @@ export default function CommunityApp({ config }: { config: KakaoConfig }) {
     refreshRoom,
     go,
     openRoom,
-    begin,
     unread,
     titles,
     rideDetail,
@@ -174,12 +172,6 @@ export default function CommunityApp({ config }: { config: KakaoConfig }) {
             {page === "privacy" && <PrivacyPolicy />}
             {page === "terms" && <Terms />}
             <AdminPage />
-            {me !== undefined && page === "today" && (
-              <CreateSheet
-                onMeet={() => begin("create")}
-                onOrder={() => begin("orderCreate", undefined, "split")}
-              />
-            )}
           </main>
         </div>
         <div className={`mobile-dock-area${page === "chat" ? " is-chat" : ""}`}>

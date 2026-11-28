@@ -50,7 +50,9 @@ export default function CommunityBoard({
   meetings = [],
 }: BoardProps) {
   const [recapFor, setRecapFor] = useState<string | null>(null);
-  const [filter, setFilter] = useState<"all" | "proposal" | "story" | "wish" | "policy">("all"),
+  const [filter, setFilter] = useState<"all" | "proposal" | "story" | "wish" | "policy">(() =>
+      new URLSearchParams(location.search).get("view") === "policy" ? "policy" : "all",
+    ),
     [query, setQuery] = useState(""),
     [search, setSearch] = useState("");
   const policyOnly = filter === "policy";
@@ -188,6 +190,16 @@ export default function CommunityBoard({
     setError("");
     setCompose(category);
   }
+  const composeFromHome = useRef(new URLSearchParams(location.search).get("compose") === "story");
+  useEffect(() => {
+    if (!enabled || !composeFromHome.current) return;
+    composeFromHome.current = false;
+    const url = new URL(location.href);
+    url.searchParams.delete("compose");
+    history.replaceState(history.state, "", url.pathname + url.search);
+    begin("story");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- consume this explicit route intent once after the board is available; begin also preserves it across login.
+  }, [enabled]);
   async function like(post: BoardPost) {
     if (!user) {
       onLogin();

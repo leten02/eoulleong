@@ -1,7 +1,7 @@
 // E2E plumbing: an isolated local database, the preview server and a headless browser (gstack browse).
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
 import { validateOperation } from "../../server/community-validation.mjs";
@@ -12,7 +12,8 @@ const PG = process.env.E2E_PG || "postgres://orders_test@127.0.0.1:55439";
 export const DB = `${PG}/eoulleong_orders_test_e2e`;
 const BROWSE =
   process.env.BROWSE_BIN || join(homedir(), ".claude/skills/gstack/browse/dist/browse");
-export const OUT = join(tmpdir(), "eoulleong-e2e");
+// Browse accepts the workspace and /private/tmp; macOS tmpdir() can point outside both.
+export const OUT = join(process.cwd(), "output", "e2e");
 mkdirSync(OUT, { recursive: true });
 const browserEnv = { ...process.env, BROWSE_STATE_FILE: join(OUT, "browse.json") };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

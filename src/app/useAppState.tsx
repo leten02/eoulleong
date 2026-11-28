@@ -507,7 +507,7 @@ export default function useAppState(config: KakaoConfig) {
   const nextMeeting = nextHomeMeeting(boot?.mine || []);
   const titles: Record<Screen, string> = {
     community: "커뮤니티",
-    today: "함께 주문",
+    today: "홈",
     map: "모임 지도",
     evening: "내 어울렁",
     room: "어울렁 대기실",

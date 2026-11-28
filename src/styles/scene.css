@@ -4315,3 +4315,9 @@
   display: flex;
   justify-content: flex-end;
 }
+
+/* Map information sits below the weather landscape. An unset scene stop must not
+   leave this scroll surface transparent over the mobile night chrome. */
+.live-app .app-body:has(.main[data-page="map"]) {
+  background: var(--background);
+}

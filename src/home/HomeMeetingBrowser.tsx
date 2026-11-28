@@ -25,7 +25,7 @@ export default function HomeMeetingBrowser({
       matchesHomeSearch(query, [e.title, e.activity, e.meetingPoint, e.description, e.hostAlias]),
   );
   return (
-    <Modal title="같이 할 약속 찾기" onClose={onClose}>
+    <Modal wide title="같이 할 약속 찾기" onClose={onClose}>
       <div className="home-browser-tools">
         <label>
           어떤 약속을 찾으세요?

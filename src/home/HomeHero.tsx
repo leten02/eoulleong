@@ -1,8 +1,7 @@
-import { ArrowRight } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import MascotMotion from "../characters/MascotMotion";
 import type { CommunityEvent } from "../api/community-types";
-import { dateText } from "../lib/time";
+import HomeNextMeeting from "./HomeNextMeeting";
 
 export default function HomeHero({
   next,
@@ -62,20 +61,7 @@ export default function HomeHero({
           </div>
         </div>
       </section>
-      {next && (
-        <button type="button" className="home-resume" onClick={onNext}>
-          <span>
-            <small>
-              내 다음 어울렁 ·{" "}
-              {next.order?.scheduleTbd ? "날짜 조율 중" : `${dateText(next.date)} ${next.start}`}
-            </small>
-            <strong>{next.title}</strong>
-          </span>
-          <span>
-            대기실 <ArrowRight size={17} />
-          </span>
-        </button>
-      )}
+      {next && <HomeNextMeeting event={next} onOpen={onNext} />}
     </>
   );
 }

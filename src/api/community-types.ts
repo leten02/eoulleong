@@ -30,12 +30,25 @@ export type MeetingFace = {
   isHost: boolean;
   look?: PodongiLook | null;
 };
+export type OfficialProgram = {
+  publisher: string;
+  sourceUrl: string;
+  applyUrl: string;
+  registrationStart: string | null;
+  registrationEnd: string | null;
+  eligibility: string;
+  selection: string;
+  cancellation: string;
+  contact: string;
+  checkedAt: string;
+};
 export type CommunityEvent = Gathering & {
   unread?: number;
   faces?: MeetingFace[];
   questionCount?: number;
   order?: SharedOrder | null;
-  source: "member";
+  source: "member" | "external";
+  external?: OfficialProgram;
   isExample?: boolean;
   description: string;
   count: number;
@@ -136,6 +149,10 @@ export type ParticipationRecord = {
   recordedAt: string | null;
 };
 export type CommunityBoot = {
+  externalEvents?: (Omit<CommunityEvent, "count" | "source" | "external"> & {
+    source: "external";
+    external: OfficialProgram;
+  })[];
   greetingEnabled?: boolean;
   coordinationEnabled?: boolean;
   boardEnabled?: boolean;

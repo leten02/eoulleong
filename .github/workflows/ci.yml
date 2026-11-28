@@ -31,6 +31,7 @@ jobs:
       RIDE_TEST_DB: postgres://postgres:postgres@127.0.0.1:5432/eoulleong_orders_test_ride
       ORDER_TEST_DB: postgres://postgres:postgres@127.0.0.1:5432/eoulleong_orders_test_order
       COORDINATION_TEST_DB: postgres://postgres:postgres@127.0.0.1:5432/eoulleong_orders_test_coordination
+      PROGRAM_TEST_DB: postgres://postgres:postgres@127.0.0.1:5432/eoulleong_orders_test_program
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: pnpm/action-setup@v6.1.1
@@ -46,7 +47,7 @@ jobs:
       - name: Prepare empty test databases
         run: |
           psql -h 127.0.0.1 -U postgres -c "CREATE ROLE anon NOLOGIN" -c "CREATE ROLE authenticated NOLOGIN"
-          for name in board greeting ride order coordination; do
+          for name in board greeting ride order coordination program; do
             psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE eoulleong_orders_test_$name"
           done
       - name: Unit and database tests (none skipped)

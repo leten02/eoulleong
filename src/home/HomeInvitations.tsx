@@ -5,6 +5,7 @@ import { orderTemplate, orderLabels, orderState } from "../orders/shared-orders"
 import { FriendAvatar } from "../characters/FriendAvatar";
 import type { AvatarTone } from "../characters/characters";
 import { dateText } from "../lib/time";
+import { programQuota } from "../meetings/official-programs";
 
 export function InvitationCard({
   event: e,
@@ -20,20 +21,35 @@ export function InvitationCard({
     <article className="home-invitation rounded-card">
       <button type="button" className="home-invitation-open" onClick={onOpen}>
         <span className="home-invitation-tag">
-          {order ? `함께 주문 · ${orderLabels[orderState(order)]}` : e.activity}
+          {e.external
+            ? `${e.external.publisher} · 공식 모집`
+            : order
+              ? `함께 주문 · ${orderLabels[orderState(order)]}`
+              : e.activity}
           {joined && " · 참여 중"}
         </span>
+        {e.external?.registrationEnd && (
+          <span className="home-official-deadline">
+            {e.external.registrationEnd.slice(5).replace("-", ".")}까지 모집 · 대상 확인
+          </span>
+        )}
         <span className="home-invitation-body">
           <span>
             <strong>{e.title}</strong>
             {e.description && <span className="home-invitation-intro">{e.description}</span>}
             {e.cost && <span className="home-invitation-cost">{e.cost}</span>}
           </span>
-          <img
-            src={order ? orderTemplate(order.kind).image : gatheringImage(e)}
-            alt=""
-            loading="lazy"
-          />
+          {e.external ? (
+            <span className="official-preview-art">
+              <FriendAvatar tone="grape" accessory="staff" />
+            </span>
+          ) : (
+            <img
+              src={order ? orderTemplate(order.kind).image : gatheringImage(e)}
+              alt=""
+              loading="lazy"
+            />
+          )}
         </span>
         <span className="home-invitation-when">
           {order?.scheduleTbd ? "날짜 조율 중" : `${dateText(e.date)} · ${e.start}–${e.end}`}
@@ -49,14 +65,20 @@ export function InvitationCard({
             ))}
           </span>
           <span>
-            {order ? (
+            {e.external ? (
+              programQuota(e.capacity)
+            ) : order ? (
               `${order.quantity}/${order.maximum}${order.unit} 모였어요`
             ) : (
               <>
                 <Users size={14} /> {e.count}/{e.capacity}명
               </>
             )}
-            <small>{e.faces?.find((f) => f.isHost)?.name || e.hostAlias} 제안</small>
+            <small>
+              {e.external
+                ? "공식 신청·선정 별도"
+                : `${e.faces?.find((f) => f.isHost)?.name || e.hostAlias} 제안`}
+            </small>
           </span>
           <ArrowUpRight size={17} />
         </span>

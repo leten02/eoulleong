@@ -6,6 +6,7 @@ import { groupMeetingPlaces } from "./places";
 import { kakaoPlaceLink, parsePublicPlace } from "./places";
 import type { CommunityEvent } from "../api/community-types";
 import { dateText } from "../lib/time";
+import { programQuota, programStatusLabel } from "../meetings/official-programs";
 export default function HomeMeetingMap({
   mapsKey,
   events,
@@ -184,14 +185,16 @@ export default function HomeMeetingMap({
           {selectedPlace && <p className="discovery-map-address">{selectedPlace.address}</p>}
           <p className="discovery-map-count">
             <Users size={17} />
-            {selected.order
-              ? `${selected.order.quantity}/${selected.order.minimum}${selected.order.unit}`
-              : `${selected.count}/${selected.capacity}명`}
+            {selected.external
+              ? programQuota(selected.capacity)
+              : selected.order
+                ? `${selected.order.quantity}/${selected.order.minimum}${selected.order.unit}`
+                : `${selected.count}/${selected.capacity}명`}
             {joinedIds.includes(selected.id) && <span>참여 중</span>}
           </p>
           <div className="discovery-map-links">
             <button type="button" className="text-link" onClick={() => onDetails(selected)}>
-              {selected.order ? "주문 조건" : "모임 소개"}
+              {selected.external ? "공식 모집 안내" : selected.order ? "주문 조건" : "모임 소개"}
             </button>
             <a
               className="text-link"
@@ -205,10 +208,16 @@ export default function HomeMeetingMap({
           <button
             type="button"
             className="btn primary full"
-            disabled={!selected.order && entry.disabled}
-            onClick={() => (selected.order ? onDetails(selected) : onJoin(selected))}
+            disabled={!selected.external && !selected.order && entry.disabled}
+            onClick={() =>
+              selected.external || selected.order ? onDetails(selected) : onJoin(selected)
+            }
           >
-            {selected.order ? "수량·진행 조건 확인" : entry.label}
+            {selected.external
+              ? programStatusLabel(selected.external) + " · 신청 안내"
+              : selected.order
+                ? "수량·진행 조건 확인"
+                : entry.label}
             <ArrowRight size={16} />
           </button>
         </article>
@@ -228,9 +237,11 @@ export default function HomeMeetingMap({
                     <strong>{event.title}</strong>
                     <small>
                       {event.date.slice(5).replace("-", ".")} · {event.start} ·{" "}
-                      {event.order
-                        ? `${event.order.quantity}/${event.order.minimum}${event.order.unit}`
-                        : `${event.count}/${event.capacity}명`}
+                      {event.external
+                        ? programStatusLabel(event.external)
+                        : event.order
+                          ? `${event.order.quantity}/${event.order.minimum}${event.order.unit}`
+                          : `${event.count}/${event.capacity}명`}
                     </small>
                   </div>
                 </button>

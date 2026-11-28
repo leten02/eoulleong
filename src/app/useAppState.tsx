@@ -49,6 +49,7 @@ export default function useAppState(config: KakaoConfig) {
       | null
       | "login"
       | "details"
+      | "officialDetails"
       | "join"
       | "create"
       | "persona"
@@ -110,6 +111,13 @@ export default function useAppState(config: KakaoConfig) {
       if (request === bootRequest.current) {
         setBoot({
           ...next,
+          // Older clients ignore externalEvents; only this UI adds them to discovery.
+          // External records have no participant counter. The adapter's zero is never shown;
+          // every external card uses the published quota and the official application link.
+          events: [
+            ...next.events,
+            ...(next.externalEvents || []).map((event) => ({ ...event, count: 0 })),
+          ],
           mine: next.mine.filter((e) => e.status !== "cancelled"),
           cancelledMine: next.mine.filter((e) => e.status === "cancelled"),
         });
@@ -258,7 +266,7 @@ export default function useAppState(config: KakaoConfig) {
     setModal(kind);
   }
   function begin(action: Intent["action"], event?: CommunityEvent, recommendation?: string) {
-    if (event?.isExample) {
+    if (event?.isExample || event?.external) {
       details(event);
       return;
     }
@@ -453,7 +461,7 @@ export default function useAppState(config: KakaoConfig) {
   }, [me?.unread]);
   function details(event: CommunityEvent) {
     setDetail(event);
-    showModal(event.order ? "orderDetails" : "details");
+    showModal(event.external ? "officialDetails" : event.order ? "orderDetails" : "details");
   }
   function openVerify() {
     setWorkplace(me?.workplace || "");

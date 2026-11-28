@@ -567,6 +567,55 @@ await scenario("S17 밸런스 게임 투표: 올리기 → 고르기 → 바꾸�
   closeSheet();
 });
 
+await scenario("S18 청년이랑 공식 모집: 홈 검색·상세·지도에서 외부 신청 구분", async () => {
+  await login("guest");
+  await open("today");
+  click(".home-find");
+  fill(".home-browser-tools input", "한 끼 밥상");
+  await waitFor(text(".home-browser-list"), "한 끼 밥상");
+  click(".home-browser-list .home-invitation-open", "한 끼 밥상");
+  check("공식 모집 상세", await waitFor(text(".official-program-details"), "모집 4명"), "모집 4명");
+  check(
+    "어울렁 참여로 오인하지 않음",
+    js(text(".official-program-note")),
+    "개인정보를 대신 받지 않아요",
+  );
+  check(
+    "실제 공식 폼 링크",
+    js("document.querySelector('.official-program-actions .primary').href"),
+    "https://form.naver.com/response/8sqLTNVdSIl",
+    { exact: true },
+  );
+  shot("s18-official-detail");
+  await open("map");
+  fill(".map-page-search input", "청년이랑");
+  await waitFor(text(".home-meeting-map"), "옥가락지");
+  if (!js(text(".discovery-map-detail h3")).includes("옥가락지"))
+    click(".discovery-map-choices button", "옥가락지");
+  check(
+    "지도에서 신청 수를 만들지 않음",
+    await waitFor(text(".discovery-map-count"), "모집 10명"),
+    "모집 10명",
+  );
+  check(
+    "지도에서 내부 참여 버튼 대신 공식 안내",
+    js(text(".discovery-map-detail>.btn")),
+    "공식 모집",
+  );
+  click(".discovery-map-detail>.btn");
+  check(
+    "지도에서 공식 상세로",
+    await waitFor(text(".official-program-details"), "옥가락지"),
+    "옥가락지",
+  );
+  await open("meet/" + id.official[0]);
+  check(
+    "직접 링크도 공식 상세",
+    await waitFor(text(".official-program-details"), "한 끼 밥상"),
+    "한 끼 밥상",
+  );
+});
+
 await scenario("S15 화면·팝업 넘침 (320/390/768/1280)", async () => {
   const bad = [];
   const probe = (label) => {
@@ -605,6 +654,9 @@ await scenario("S15 화면·팝업 넘침 (320/390/768/1280)", async () => {
     await waitFor("document.querySelector('dialog[open]')?'y':''", "y");
     probe(`${size} 만들기`);
     closeSheet();
+    await open("meet/" + id.official[0]);
+    await waitFor(text(".official-program-details"), "한 끼 밥상");
+    probe(`${size} 공식 프로그램 상세`);
   }
   browse("viewport", "390x844");
   check("넘침 없음", bad.join("\n") || "clean", "clean", { exact: true });

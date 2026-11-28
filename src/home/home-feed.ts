@@ -1,12 +1,14 @@
 import type { BoardPost, CommunityEvent } from "../api/community-types";
 import { koreanToday } from "../lib/time";
 import { orderState } from "../orders/shared-orders";
+import { programRecruiting } from "../meetings/official-programs";
 
 // Public home never fills empty slots with sample, cancelled or already-ended activities.
 export function homeInvitations(events: readonly CommunityEvent[], now = Date.now()) {
   return [...events]
     .filter((e) => {
       if (e.isExample || e.status !== "open") return false;
+      if (e.external) return Date.parse(e.endsAt) > now && programRecruiting(e.external, now);
       if (e.order)
         return (
           ["collecting", "ready"].includes(orderState(e.order, false, now)) &&

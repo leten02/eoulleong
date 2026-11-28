@@ -146,7 +146,7 @@
   width: 100%;
 }
 .home-live-content {
-  padding-top: 40px;
+  padding-top: 24px;
 }
 .home-resume {
   display: flex;
@@ -158,7 +158,7 @@
   border-radius: 17px;
   width: 100%;
   text-align: left;
-  margin-top: 45px;
+  margin-top: 28px;
   color: var(--text-strong);
 }
 .home-resume > span:first-child {
@@ -188,7 +188,7 @@
   align-items: center;
   width: 100%;
   padding: 16px 20px;
-  margin-bottom: 35px;
+  margin-bottom: 24px;
   background: var(--apricot-100);
   text-align: left;
   color: var(--text-strong);
@@ -793,12 +793,12 @@
     border-radius: 21px;
   }
   .home-live-content {
-    padding-top: 33px;
+    padding-top: 20px;
   }
   .home-news-notice {
     gap: 11px;
     padding: 14px;
-    margin-bottom: 29px;
+    margin-bottom: 20px;
   }
   .home-news-notice > small {
     font-size: 10px;
@@ -813,7 +813,7 @@
   }
   .home-resume {
     padding: 14px;
-    margin-top: 35px;
+    margin-top: 24px;
     gap: 10px;
   }
   .home-resume small {

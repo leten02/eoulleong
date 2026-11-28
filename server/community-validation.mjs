@@ -465,6 +465,13 @@ export function validateOperation(op, v = {}) {
   if (op === "question.answer")
     return { questionId: uuid(v.questionId), body: text(v.body, 1, 300, "답변") };
   if (op === "question.delete") return { questionId: uuid(v.questionId) };
+  if (op === "program.go")
+    return {
+      programId: uuid(v.programId),
+      persona: persona(v.persona),
+      note: text(v.note || "", 0, 60, "같이 가요 한마디"),
+    };
+  if (op === "program.leave") return { programId: uuid(v.programId) };
   const base = { gatheringId: uuid(v.gatheringId) };
   if (op === "question.list") return base;
   if (op === "question.ask")

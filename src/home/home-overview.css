@@ -11,12 +11,12 @@
 }
 .home-overview-tools {
   display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: 12px;
   position: relative;
   z-index: 3;
 }
-.home-overview-tools .home-find,
 .home-overview-tools .home-schedule {
   display: flex;
   align-items: center;
@@ -30,18 +30,7 @@
   padding: 12px 18px;
   font-size: 15px;
 }
-.home-overview-tools .home-find {
-  flex: 1;
-  max-width: 590px;
-  justify-content: flex-start;
-  color: var(--text-support);
-  min-width: 0;
-}
-.home-find span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+
 .home-overview-tools .home-schedule {
   font-weight: 650;
   flex-shrink: 0;
@@ -97,14 +86,7 @@
   margin: 0;
   color: var(--text-support);
 }
-.home-welcome-propose {
-  min-height: 44px;
-  padding: 10px 0;
-  font-size: 13px;
-  font-weight: 650;
-  margin-top: 12px;
-  color: var(--leaf-700);
-}
+
 .home-welcome-stage {
   height: 265px;
   position: relative;
@@ -166,14 +148,7 @@
   white-space: nowrap;
   flex-shrink: 0;
 }
-.home-map-link {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  font-size: 12px;
-  margin-top: 9px;
-}
+
 .home-neighborhood {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
@@ -190,87 +165,7 @@
 .home-neighborhood .home-kicker {
   font-size: 11px;
 }
-.home-story-list {
-  display: grid;
-  gap: 24px;
-}
-.home-story {
-  display: grid;
-  grid-template-columns: 33px minmax(0, 1fr);
-  gap: 11px;
-}
-.home-story-avatar .friend-avatar {
-  width: 33px;
-  height: 38px;
-}
-.home-story-meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 12px;
-  line-height: 1.6;
-  margin-bottom: 7px;
-}
-.home-story-meta > strong {
-  font-size: 13px;
-  font-weight: 650;
-}
-.home-story-meta > time {
-  font-size: 11px;
-  color: var(--text-support);
-}
-.home-story-meta > small {
-  margin-left: auto;
-  background: var(--leaf-100);
-  color: var(--leaf-700);
-  font-size: 10px;
-  padding: 2px 6px;
-  border-radius: 20px;
-}
-.home-story-open {
-  text-align: left;
-  display: block;
-  width: 100%;
-  padding: 0;
-  color: var(--text-strong);
-}
-.home-story-open > strong {
-  display: block;
-  font-size: 15px;
-  line-height: 1.5;
-  font-weight: 650;
-  margin-bottom: 5px;
-  overflow-wrap: anywhere;
-}
-.home-story-open > span {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 14px;
-  line-height: 1.7;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-.home-story-open > small {
-  display: block;
-  margin-top: 8px;
-  font-size: 11px;
-  color: var(--leaf-700);
-}
-.home-story-stats {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  color: var(--text-support);
-  font-size: 11px;
-  padding: 6px 0;
-}
-.home-story-stats > svg:nth-of-type(2) {
-  margin-left: 12px;
-}
+
 .home-news-list {
   display: grid;
   gap: 13px;
@@ -479,7 +374,6 @@
   .home-overview-tools {
     gap: 9px;
   }
-  .home-overview-tools .home-find,
   .home-overview-tools .home-schedule {
     min-height: 45px;
     padding: 11px 13px;
@@ -532,11 +426,7 @@
     font-size: 12px;
     white-space: nowrap;
   }
-  .home-welcome-propose {
-    font-size: 12px;
-    min-height: 44px;
-    margin-top: 9px;
-  }
+
   .home-welcome-stage {
     position: absolute;
     right: -5px;
@@ -577,9 +467,7 @@
   .home-third-invitation {
     display: none;
   }
-  .home-map-link {
-    font-size: 11px;
-  }
+
   .home-neighborhood {
     grid-template-columns: 1fr;
     gap: 32px;
@@ -591,35 +479,7 @@
   .home-neighborhood .home-kicker {
     font-size: 9px;
   }
-  .home-story {
-    grid-template-columns: 29px minmax(0, 1fr);
-    gap: 10px;
-  }
-  .home-story-avatar .friend-avatar {
-    width: 29px;
-    height: 34px;
-  }
-  .home-story-meta > strong {
-    font-size: 12px;
-  }
-  .home-story-meta > time {
-    font-size: 10px;
-  }
-  .home-story-meta > small {
-    font-size: 9px;
-  }
-  .home-story-open > strong {
-    font-size: 14px;
-  }
-  .home-story-open > span {
-    font-size: 13px;
-  }
-  .home-story-stats {
-    font-size: 10px;
-  }
-  .home-story-list {
-    gap: 19px;
-  }
+
   .home-more {
     font-size: 11px;
   }
@@ -688,8 +548,7 @@
   .home-live-overview .home-welcome-copy .home-kicker {
     font-size: 9px;
   }
-  .home-welcome-copy > p:not(.home-kicker),
-  .home-welcome-propose {
+  .home-welcome-copy > p:not(.home-kicker) {
     font-size: 10px;
   }
   .home-welcome-stage {
@@ -911,4 +770,79 @@
   align-items: center;
   min-height: 36px;
   color: var(--primary);
+}
+
+/* ---- 포동이's question of the week ---- */
+.home-question {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 20px;
+  background: #fff8ec;
+}
+.home-question-art .friend-avatar {
+  width: 64px;
+  height: 64px;
+}
+.home-question h2 {
+  margin: 4px 0 12px;
+  font: 700 22px/1.35 var(--font-display);
+  word-break: keep-all;
+}
+.home-question .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.home-question-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+/* ---- Policy fit (kept in this browser only) ---- */
+.home-fit {
+  display: grid;
+  gap: 12px;
+  margin: -4px 0 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #f6f3f8;
+}
+.home-fit label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+.home-fit input {
+  width: 84px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #e2d6e8;
+  border-radius: 12px;
+  font: inherit;
+}
+.home-fit-homes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.home-fit-homes button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #e4dbe8;
+  border-radius: 99px;
+  background: #fff;
+  font: 600 14px/1 var(--font-body);
+}
+.home-fit-homes button[aria-pressed="true"] {
+  border-color: var(--primary, #7b3694);
+  background: var(--primary, #7b3694);
+  color: #fff;
+}
+.home-fit small {
+  color: #6b6f76;
 }

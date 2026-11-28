@@ -216,7 +216,7 @@ export async function copyPost(
 
 // A post's photo and the meeting it reviews, shown under the text.
 export function PostMedia({ post }: { post: BoardPost }) {
-  if (!post.image && !post.recap) return null;
+  if (!post.image && !post.recap && !post.program) return null;
   return (
     <div className="post-media">
       {post.image && (
@@ -228,6 +228,27 @@ export function PostMedia({ post }: { post: BoardPost }) {
           width={post.image.width || undefined}
           height={post.image.height || undefined}
         />
+      )}
+      {post.program && (
+        <a className="post-recap post-program" href={`/meet/${post.program.id}`}>
+          <img
+            src={gatheringImage({ activity: "같이 저녁 먹기" } as Parameters<
+              typeof gatheringImage
+            >[0])}
+            alt=""
+          />
+          <span>
+            <small>
+              운영 {post.program.publisher}
+              {post.program.companions > 0 && ` · 같이 가요 ${post.program.companions}명`}
+            </small>
+            <strong>{post.program.title}</strong>
+            <em>
+              {post.program.date.slice(5).replace("-", "월 ")}일 {post.program.start} ·{" "}
+              {post.program.place}
+            </em>
+          </span>
+        </a>
       )}
       {post.recap && (
         <span className="post-recap">

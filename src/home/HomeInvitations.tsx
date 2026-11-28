@@ -5,6 +5,7 @@ import { orderTemplate, orderLabels, orderState } from "../orders/shared-orders"
 import { FriendAvatar } from "../characters/FriendAvatar";
 import type { AvatarTone } from "../characters/characters";
 import { dateText } from "../lib/time";
+import OfficialProgramPoster from "../meetings/OfficialProgramPoster";
 import { programQuota } from "../meetings/official-programs";
 
 export function InvitationCard({
@@ -40,9 +41,7 @@ export function InvitationCard({
             {e.cost && <span className="home-invitation-cost">{e.cost}</span>}
           </span>
           {e.external ? (
-            <span className="official-preview-art">
-              <FriendAvatar tone="grape" accessory="staff" />
-            </span>
+            <OfficialProgramPoster program={e.external} preview />
           ) : (
             <img
               src={order ? orderTemplate(order.kind).image : gatheringImage(e)}

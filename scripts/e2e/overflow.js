@@ -20,6 +20,20 @@
       if (k.closest("svg") && k.tagName !== "svg") continue;
       const r = k.getBoundingClientRect();
       if (!r.width || !r.height) continue;
+      // The chat reserves 46px beside a bubble for Podongi. Its absolutely positioned
+      // avatar is allowed outside that bubble only while it stays inside the chat log.
+      const face = k.closest(".friend-avatar"),
+        log = box.closest(".greeting-log");
+      if (face && log && getComputedStyle(face).position === "absolute") {
+        const bounds = log.getBoundingClientRect();
+        if (
+          r.left >= bounds.left - 2 &&
+          r.right <= bounds.right + 2 &&
+          r.top >= bounds.top - 2 &&
+          r.bottom <= bounds.bottom + 2
+        )
+          continue;
+      }
       const kcs = getComputedStyle(k);
       if (kcs.position === "absolute" || kcs.position === "fixed") continue;
       const o = Math.max(b.left - r.left, r.right - b.right, b.top - r.top, r.bottom - b.bottom);

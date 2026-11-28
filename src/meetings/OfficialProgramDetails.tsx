@@ -1,5 +1,6 @@
 import { CalendarDays, MapPin, Users, ExternalLink } from "lucide-react";
 import type { CommunityEvent } from "../api/community-types";
+import OfficialProgramPoster from "./OfficialProgramPoster";
 import { dateText } from "../lib/time";
 import { kakaoPlaceLink } from "../map/places";
 import {
@@ -20,6 +21,7 @@ export default function OfficialProgramDetails({ event }: { event: CommunityEven
       </span>
       <h3>{event.title}</h3>
       <p className="official-program-summary">{event.description}</p>
+      <OfficialProgramPoster program={program} />
       <dl className="official-program-facts">
         <div>
           <dt>

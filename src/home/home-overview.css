@@ -1232,3 +1232,75 @@
     height: 72px;
   }
 }
+
+/* Recruitment posters keep their original page proportions and all printed text.
+   The card remains a compact summary; the detail opens the full-size original. */
+.home-invitation-grid .home-invitation-body {
+  flex: 1;
+}
+.home-invitation:has(.official-preview-art.is-poster) .home-invitation-body {
+  grid-template-columns: minmax(0, 1fr) 108px;
+  gap: 16px;
+}
+.home-invitation-body > .official-preview-art.is-poster {
+  width: 108px;
+  height: auto;
+}
+.official-preview-art.is-poster > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.official-preview-art.is-poster > span {
+  display: block;
+  margin-top: 7px;
+  font: 500 10px/1.6 var(--font-body);
+  text-align: center;
+  color: var(--primary);
+}
+.official-program-poster {
+  margin: 24px 0;
+}
+.official-program-poster > a {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.official-program-poster img {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  object-fit: contain;
+}
+.official-program-poster figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 6px;
+  font: 500 11px/1.6 var(--font-body);
+  color: var(--text-support);
+}
+.official-program-poster figcaption a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--primary);
+}
+@media (max-width: 360px) {
+  .home-invitation:has(.official-preview-art.is-poster) .home-invitation-body {
+    grid-template-columns: minmax(0, 1fr) 86px;
+    gap: 12px;
+  }
+  .home-invitation-body > .official-preview-art.is-poster {
+    width: 86px;
+  }
+  .official-preview-art.is-poster > span {
+    font-size: 9px;
+  }
+}

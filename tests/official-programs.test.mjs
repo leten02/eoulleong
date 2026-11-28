@@ -73,7 +73,9 @@ test("official recruitment uses Korea's calendar and never presents quota as rem
     external: p,
   };
   assert.equal(homeInvitations([event], Date.parse("2026-11-28T12:00:00+09:00")).length, 1);
-  assert.equal(homeInvitations([event], Date.parse("2026-12-04T12:00:00+09:00")).length, 0);
+  // Registration closed, program not started: still listed so people can find companions.
+  assert.equal(homeInvitations([event], Date.parse("2026-12-04T12:00:00+09:00")).length, 1);
+  assert.equal(homeInvitations([event], Date.parse("2026-12-07T19:30:00+09:00")).length, 0);
 });
 
 test("public meeting creation cannot promote itself into an official listing", () => {

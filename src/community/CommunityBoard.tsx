@@ -376,11 +376,13 @@ export default function CommunityBoard({
                 ) : null}
                 {post.proposal
                   ? "모임 제안"
-                  : post.recap
-                    ? "모임 후기"
-                    : post.poll
-                      ? "밸런스 게임"
-                      : labels[post.category]}
+                  : post.program
+                    ? "같이 가요"
+                    : post.recap
+                      ? "모임 후기"
+                      : post.poll
+                        ? "밸런스 게임"
+                        : labels[post.category]}
               </span>
               <button
                 className="board-post-content"

@@ -8,7 +8,7 @@ const output = await build({
   format: "esm",
   platform: "node",
 });
-const { homeInvitations, homeStories, homeNews } = await import(
+const { homeInvitations, homeStories, homeNews, inTimeSlot, homeCompanionList } = await import(
   "data:text/javascript;base64," + Buffer.from(output.outputFiles[0].text).toString("base64")
 );
 
@@ -117,4 +117,79 @@ test("home news prioritizes Okcheon, omits expired deadlines using Korean time, 
   );
   assert.equal(result[1].policy.eligibility, "만 19~39세, 옥천군 거주자");
   assert.equal(input.length, 5);
+});
+
+test("time picks sort meetings into lunch, right after work, weekend and today (Korea time)", () => {
+  const at = (startsAt) => ({ startsAt });
+  const now = Date.parse("2026-12-01T09:00:00+09:00"); // Tuesday
+  assert.equal(inTimeSlot(at("2026-12-02T12:00:00+09:00"), "lunch", now), true);
+  assert.equal(
+    inTimeSlot(at("2026-12-05T12:00:00+09:00"), "lunch", now),
+    false,
+    "Saturday lunch is weekend",
+  );
+  assert.equal(inTimeSlot(at("2026-12-02T18:30:00+09:00"), "after-work", now), true);
+  assert.equal(inTimeSlot(at("2026-12-02T21:30:00+09:00"), "after-work", now), false);
+  assert.equal(inTimeSlot(at("2026-12-06T14:00:00+09:00"), "weekend", now), true);
+  assert.equal(inTimeSlot(at("2026-12-01T19:00:00+09:00"), "today", now), true);
+  assert.equal(
+    inTimeSlot(at("2026-12-01T19:00:00Z"), "today", now),
+    false,
+    "UTC evening is the next Korean day",
+  );
+  assert.equal(
+    inTimeSlot({ ...at("2026-12-02T12:00:00+09:00"), order: { scheduleTbd: true } }, "lunch", now),
+    false,
+  );
+  const meet = {
+    id: "m",
+    status: "open",
+    count: 1,
+    capacity: 4,
+    startsAt: "2026-12-02T19:00:00+09:00",
+    endsAt: "2026-12-02T20:00:00+09:00",
+  };
+  const order = {
+    ...meet,
+    id: "o",
+    order: {
+      deadline: "2026-12-02T10:00:00+09:00",
+      quantity: 1,
+      minimum: 2,
+      maximum: 4,
+      confirmedAt: null,
+    },
+  };
+  assert.deepEqual(
+    homeCompanionList([meet, order], now).map((e) => e.id),
+    ["m"],
+  );
+});
+
+test("policy fit uses the notice's age range and residence, and keeps unclear notices", async () => {
+  const { policyFits, weeklyQuestion } = await import(
+    "data:text/javascript;base64," + Buffer.from(output.outputFiles[0].text).toString("base64")
+  );
+  const post = (title, eligibility) => ({ title, policy: { eligibility } });
+  const rent = post("옥천군 청년 월세 지원", "옥천군 거주 19~39세 청년");
+  const jobs = post("일자리센터 취업 상담", "옥천에서 일자리를 찾는 사람");
+  assert.equal(policyFits(rent, { age: 29, home: "okcheon" }), true);
+  assert.equal(policyFits(rent, { age: 41, home: "okcheon" }), false);
+  assert.equal(
+    policyFits(rent, { age: 29, home: "daejeon" }),
+    false,
+    "Daejeon residents can't get it",
+  );
+  assert.equal(policyFits(jobs, { age: 29, home: "daejeon" }), true);
+  assert.equal(policyFits(post("상담", "청년 누구나"), { age: 52, home: null }), true);
+  const q = (id, title, createdAt) => ({ id, title, createdAt });
+  assert.equal(
+    weeklyQuestion([
+      q("a", "[이번 주 질문] 혼밥하기 좋은 곳", "2026-11-23T00:00:00Z"),
+      q("b", "[이번 주 질문] 퇴근길 산책 코스", "2026-11-30T00:00:00Z"),
+      q("c", "그냥 글", "2026-12-01T00:00:00Z"),
+    ]).id,
+    "b",
+  );
+  assert.equal(weeklyQuestion([q("c", "그냥 글", "2026-12-01T00:00:00Z")]), null);
 });

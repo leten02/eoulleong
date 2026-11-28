@@ -42,7 +42,21 @@ export type OfficialProgram = {
   contact: string;
   checkedAt: string;
 };
+export type CompanionFace = {
+  name: string;
+  avatar: AvatarTone;
+  accessory?: string;
+  note: string;
+};
+/** People who plan to attend an official program together (not an application). */
+export type ProgramCompanions = {
+  count: number;
+  me: { name: string; avatar: AvatarTone; note: string } | null;
+  people: CompanionFace[];
+  threadId: string | null;
+};
 export type CommunityEvent = Gathering & {
+  companions?: ProgramCompanions;
   unread?: number;
   faces?: MeetingFace[];
   questionCount?: number;
@@ -214,6 +228,16 @@ export type BoardPost = {
     date: string;
     place: string;
     count: number;
+  } | null;
+  /** Set on 포동이's "같이 가요" thread for an official program. */
+  program?: {
+    id: string;
+    title: string;
+    publisher: string;
+    date: string;
+    start: string;
+    place: string;
+    companions: number;
   } | null;
   id: string;
   proposal?: { activity: string; status: "open" | "confirmed" | "cancelled" };

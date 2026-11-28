@@ -91,6 +91,49 @@ test(
         ).rows[0].n,
         0,
       );
+      // 같이 가요: companions find each other; 포동이 opens one thread; this is not an application.
+      const go = (who, name, note = "") =>
+        req(who, true, "program.go", {
+          programId: first[0].id,
+          persona: { name, avatar: "grape", accessory: "wave" },
+          note,
+        });
+      await assert.rejects(req(null, true, "program.go", { programId: first[0].id }), /AUTH/);
+      const mine = await go("qa:official", "새봄", "혼자 가기 어색해요");
+      assert.equal(mine.count, 1);
+      assert.equal(mine.me.name, "새봄");
+      assert.ok(mine.threadId);
+      const other = await go("qa:official:2", "마루");
+      assert.equal(other.count, 2);
+      assert.equal(other.threadId, mine.threadId, "one thread per program");
+      assert.equal(
+        (await go("qa:official:2", "마루", "같이 들어가요")).count,
+        2,
+        "retry is an edit",
+      );
+      const seen = (await req("qa:official", true, "bootstrap")).externalEvents[0].companions;
+      assert.deepEqual(
+        seen.people.map((p) => p.name),
+        ["새봄", "마루"],
+      );
+      assert.equal(JSON.stringify(seen).includes("qa:official"), false, "no subjects leak");
+      assert.equal((await req(null, true, "bootstrap")).externalEvents[0].companions.me, null);
+      const thread = await req("qa:official", true, "board.thread", { postId: mine.threadId });
+      assert.equal(thread.post.author.name, "포동이");
+      assert.equal(thread.post.program.companions, 2);
+      assert.match(thread.post.body, /신청은 공식 폼에서 각자/);
+      const bell = await req("qa:official", true, "notify.list");
+      assert.ok(JSON.stringify(bell).includes("마루 님도 같이 가요"));
+      assert.equal(
+        (await req("qa:official:2", true, "program.leave", { programId: first[0].id })).count,
+        1,
+      );
+      // Registration closing does not end companion search; the event ending does.
+      await pool.query(
+        "UPDATE eoulleong.official_programs SET registration_end=current_date-1 WHERE id=$1",
+        [first[0].id],
+      );
+      assert.equal((await go("qa:official:3", "하늘")).count, 2);
       await pool.query("UPDATE eoulleong.official_programs SET status='cancelled' WHERE id=$1", [
         first[0].id,
       ]);

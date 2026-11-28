@@ -236,3 +236,17 @@
   line-height: 1.6;
   font-weight: 600;
 }
+.coordination-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.coordination-quick button {
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid #e4dbe8;
+  border-radius: 99px;
+  background: #fff;
+  font: 600 13px/1 var(--font-body);
+}

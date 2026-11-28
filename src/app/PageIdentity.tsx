@@ -66,6 +66,10 @@ export function MyEoulleongHeader({
     next = mine
       .filter((e) => e.status !== "cancelled" && Date.parse(e.endsAt) > now)
       .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0];
+  // One grape per meeting that actually happened (not cancelled, already over).
+  const met = mine.filter(
+    (e) => !e.external && e.status !== "cancelled" && Date.parse(e.endsAt) <= now,
+  ).length;
   return (
     <header className="my-eoulleong-head">
       <div className="my-eoulleong-me">
@@ -82,9 +86,14 @@ export function MyEoulleongHeader({
         <div className="my-eoulleong-copy">
           <h1>{name || "내 어울렁"}</h1>
           {grapes !== undefined && (
-            <span className="my-grapes">
+            <span className="my-grapes" title="어울렁에서 만난 횟수만큼 포도알이 열려요">
               <GrapeArt size={18} />
-              포도송이 <b>{grapes}</b>
+              포도알 <b>{met}</b>
+              {grapes > 0 && (
+                <>
+                  {" · "}포도송이 <b>{grapes}</b>
+                </>
+              )}
             </span>
           )}
           {children}

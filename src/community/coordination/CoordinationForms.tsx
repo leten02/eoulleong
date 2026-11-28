@@ -7,6 +7,44 @@ import type { BoardPost, PostCoordination, CoordinationSlot } from "../../api/co
 import type { PublicPlace } from "../../map/places";
 import { activityChoices } from "./activities";
 import { nowForInput, timeLabel } from "../../lib/time";
+/** "YYYY-MM-DDTHH:MM" in Korea time, `days` from today. */
+function kstInput(days: number, time: string) {
+  return (
+    new Date(Date.now() + days * 86400000 + 9 * 3600000).toISOString().slice(0, 10) + "T" + time
+  );
+}
+function kstWeekday(days: number) {
+  return new Date(Date.now() + days * 86400000 + 9 * 3600000).getUTCDay();
+}
+const pickLabels = {
+  lunch: "점심",
+  after: "퇴근 직후",
+  weekend: "주말",
+  today: "오늘 번개",
+} as const;
+type QuickPick = keyof typeof pickLabels;
+/** Two candidate times for a quick pick; later edits stay free-form. */
+export function quickSlots(pick: QuickPick): string[] {
+  const days = Array.from({ length: 14 }, (_, i) => i + 1);
+  if (pick === "weekend")
+    return days
+      .filter((d) => [0, 6].includes(kstWeekday(d)))
+      .slice(0, 2)
+      .map((d) => kstInput(d, "14:00"));
+  if (pick === "today") {
+    const now = new Date(Date.now() + 9 * 3600000);
+    const minutes = now.getUTCHours() * 60 + now.getUTCMinutes() + 90;
+    const start = Math.ceil(minutes / 30) * 30;
+    if (start <= 21 * 60) {
+      const hhmm = (m: number) =>
+        `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+      return [kstInput(0, hhmm(start)), kstInput(0, hhmm(Math.min(start + 60, 22 * 60)))];
+    }
+    return [kstInput(1, "18:30"), kstInput(1, "19:30")];
+  }
+  const weekdays = days.filter((d) => ![0, 6].includes(kstWeekday(d))).slice(0, 2);
+  return weekdays.map((d) => kstInput(d, pick === "lunch" ? "12:00" : "18:30"));
+}
 function nextEvening(days: number) {
   const date = new Date(Date.now() + days * 86400000 + 9 * 3600000).toISOString().slice(0, 10);
   return date + "T18:30";
@@ -140,6 +178,13 @@ export function StartCoordination({
           <>
             <fieldset className="coordination-slots">
               <legend>내가 가능한 후보 시간 · 2~5개</legend>
+              <div className="coordination-quick" role="group" aria-label="빠르게 고르기">
+                {(Object.keys(pickLabels) as QuickPick[]).map((pick) => (
+                  <button key={pick} type="button" onClick={() => setSlots(quickSlots(pick))}>
+                    {pickLabels[pick]}
+                  </button>
+                ))}
+              </div>
               {slots.map((slot, i) => (
                 <div key={i}>
                   <label>

@@ -265,6 +265,11 @@ export default function useAppState(config: KakaoConfig) {
     setError("");
     setModal(kind);
   }
+  /** Log in, then come back to this event's detail (used by 같이 가요 on official programs). */
+  function loginFor(eventId: string) {
+    loginIntent.current = { action: "join", eventId, expiresAt: Date.now() + 600000 };
+    showModal("login");
+  }
   function begin(action: Intent["action"], event?: CommunityEvent, recommendation?: string) {
     if (event?.isExample || event?.external) {
       details(event);
@@ -689,6 +694,7 @@ export default function useAppState(config: KakaoConfig) {
     openRoom,
     showModal,
     begin,
+    loginFor,
     beforeLogin,
     perform,
     saveInterest,

@@ -6,11 +6,9 @@ import HomeNextMeeting from "./HomeNextMeeting";
 export default function HomeHero({
   next,
   onNext,
-  onPropose,
 }: {
   next: CommunityEvent | null;
   onNext: () => void;
-  onPropose: () => void;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -44,15 +42,12 @@ export default function HomeHero({
     <>
       <section className="home-welcome" aria-labelledby="home-welcome-title">
         <div className="home-welcome-copy">
-          <p className="home-kicker">옥천에서 일하는 우리들의 일상</p>
+          <p className="home-kicker">옥천에서 일하는 청년의 퇴근길</p>
           <h1 id="home-welcome-title">
             오늘도,
             <br className="home-title-break" /> 같이 어울렁.
           </h1>
-          <p>밥 한 끼든, 잠깐의 수다든.</p>
-          <button type="button" className="home-welcome-propose" onClick={onPropose}>
-            하고 싶은 일 남기기 ＋
-          </button>
+          <p>모임마다 다른 별명으로, 직장은 공개하지 않아요.</p>
         </div>
         <div className="home-welcome-stage" ref={stage}>
           <span className="home-welcome-speech">오늘, 뭐 하고 갈까?</span>

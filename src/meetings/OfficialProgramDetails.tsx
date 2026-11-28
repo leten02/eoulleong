@@ -1,21 +1,15 @@
-import { CalendarDays, MapPin, Users, ExternalLink } from "lucide-react";
+import { CalendarDays, MapPin, Users } from "lucide-react";
 import type { CommunityEvent } from "../api/community-types";
 import OfficialProgramPoster from "./OfficialProgramPoster";
 import MeetingCoverFigure from "./MeetingCoverFigure";
 import { officialProgramPoster } from "./official-program-posters";
 import { dateText } from "../lib/time";
 import { kakaoPlaceLink } from "../map/places";
-import {
-  programRecruiting,
-  programQuota,
-  programRegistration,
-  programStatusLabel,
-} from "./official-programs";
+import { programQuota, programStatusLabel } from "./official-programs";
 
 export default function OfficialProgramDetails({ event }: { event: CommunityEvent }) {
   const program = event.external;
   if (!program) return null;
-  const open = programRecruiting(program);
   return (
     <section className="official-program-details">
       <span className="official-program-label">
@@ -93,27 +87,6 @@ export default function OfficialProgramDetails({ event }: { event: CommunityEven
         청년이랑 공식 신청 후 선정 안내를 받아야 해요. 어울렁에서는 신청서나 개인정보를 대신 받지
         않아요.
       </p>
-      <div className="official-program-actions">
-        {open ? (
-          <a
-            className="btn primary"
-            href={program.applyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            청년이랑 공식 폼에서 신청 <ExternalLink size={16} />
-          </a>
-        ) : (
-          <p>
-            {programRegistration(program) === "upcoming"
-              ? "아직 안내된 모집 기간 전이에요."
-              : "안내된 모집 기한이 지났어요."}
-          </p>
-        )}
-        <a className="text-link" href={program.sourceUrl} target="_blank" rel="noopener noreferrer">
-          모집 원문 보기 ↗
-        </a>
-      </div>
       <small className="official-program-checked">
         {program.checkedAt.slice(0, 10)} 공식 안내 확인 · 실제 접수·선정 여부는 주최 측 안내가
         기준이에요.

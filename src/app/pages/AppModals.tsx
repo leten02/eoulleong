@@ -13,6 +13,7 @@ import { LiveParticipation, EditReturnPlan } from "../../meetings/MeetingForms";
 import ProposalChat from "../../community/greetings/ProposalChat";
 import MeetingGuidedDetails from "../../meetings/MeetingGuidedDetails";
 import OfficialProgramDetails from "../../meetings/OfficialProgramDetails";
+import OfficialProgramActions from "../../meetings/OfficialProgramActions";
 import { NotificationInbox } from "../../notifications/Notifications";
 import { ReportSheet, MemberActions, BlockedList } from "../../safety/Safety";
 import DropPointForm from "../../meetings/DropPointForm";
@@ -308,7 +309,11 @@ export default function AppModals() {
         </Modal>
       )}
       {modal === "officialDetails" && detail?.external && (
-        <Modal title="같이 가요" onClose={() => setModal(null)}>
+        <Modal
+          title="같이 가요"
+          onClose={() => setModal(null)}
+          footer={<OfficialProgramActions event={detail} />}
+        >
           <OfficialProgramDetails event={detail} />
         </Modal>
       )}

@@ -1,0 +1,89 @@
+{
+  "checkedDate": "2026-11-28",
+  "profileUrl": "https://www.instagram.com/ok.youth/",
+  "officialLinksUrl": "https://linktr.ee/ok.youth",
+  "placeSource": "청년이랑 공식 신청 폼 주소, Kakao Geocoder addressSearch 결과 2026-11-28",
+  "programs": [
+    {
+      "slug": "ok-youth-2026-12-07-meal",
+      "publisher": "청년이랑",
+      "title": "한 끼 밥상 · 함께 요리하고 저녁 먹어요",
+      "description": "만두와 이탈리아 요리를 함께 만들고 식사하며 이야기하는 청년이랑의 연말 요리·교류 프로그램이에요.",
+      "activity": "같이 저녁 먹기",
+      "startsAt": "2026-12-07T19:00:00+09:00",
+      "endsAt": "2026-12-07T21:00:00+09:00",
+      "meetingPoint": "청년이랑",
+      "meetingLocation": {
+        "id": "okcheon-youth-center",
+        "name": "청년이랑",
+        "address": "충북 옥천군 옥천읍 중앙로 73",
+        "lat": 36.3037343903894,
+        "lng": 127.570210640611
+      },
+      "capacity": 4,
+      "cost": "참가비는 공식 안내에서 확인해 주세요.",
+      "sourceUrl": "https://www.instagram.com/ok.youth/p/DgOkrKLAZa4/",
+      "applyUrl": "https://form.naver.com/response/8sqLTNVdSIl",
+      "registrationStart": "2026-11-27",
+      "registrationEnd": "2026-12-03",
+      "eligibility": "39세 이하 옥천 청년. 공식 폼은 옥천으로 전입했거나 옥천 회사에 출퇴근하는 생활 청년, 1인 가구, 요리 교류·로컬 식재료에 관심 있는 청년 등을 안내해요. 최종 대상 여부는 주최 측에 확인해 주세요.",
+      "selection": "동반 신청 없이 개별 신청. 신청자가 많으면 랜덤 추첨하며, 12월 4일 개별 연락해요.",
+      "cancellation": "취소는 하루 전까지 연락해 주세요. 당일 취소·노쇼는 이후 프로그램 참여에 불이익이 있을 수 있어요.",
+      "contact": "043-730-3787 (인스타그램 안내) / 043-730-3786~9 (공식 폼)"
+    },
+    {
+      "slug": "ok-youth-2026-12-08-ring",
+      "publisher": "청년이랑",
+      "title": "옥가락지 원데이 클래스 · 옥빛 레진반지 만들기",
+      "description": "옥가루를 활용해 반지의 두께와 색을 정하고 다듬으며 나만의 레진반지를 만드는 취미 프로그램이에요. 제작 과정은 참여자가 직접 진행해요.",
+      "activity": "원데이 클래스",
+      "startsAt": "2026-12-08T19:00:00+09:00",
+      "endsAt": "2026-12-08T21:00:00+09:00",
+      "meetingPoint": "청년이랑",
+      "meetingLocation": {
+        "id": "okcheon-youth-center",
+        "name": "청년이랑",
+        "address": "충북 옥천군 옥천읍 중앙로 73",
+        "lat": 36.3037343903894,
+        "lng": 127.570210640611
+      },
+      "capacity": 10,
+      "cost": "참가비는 공식 안내에서 확인해 주세요.",
+      "sourceUrl": "https://www.instagram.com/ok.youth/p/DgOkRBcAQSg/",
+      "applyUrl": "https://form.naver.com/response/7fAI1ueXKjr",
+      "registrationStart": "2026-11-27",
+      "registrationEnd": "2026-12-03",
+      "eligibility": "39세 이하 옥천 청년. 상세 대상과 참가 조건은 청년이랑 공식 모집 안내를 확인해 주세요.",
+      "selection": "동반 신청 없이 개별 신청. 신청자가 많으면 랜덤 추첨하며, 12월 4일 개별 연락해요.",
+      "cancellation": "취소는 하루 전까지 연락해 주세요. 당일 취소·노쇼는 이후 프로그램 참여에 불이익이 있을 수 있어요.",
+      "contact": "043-730-3787 (인스타그램 안내) / 043-730-3786~9 (공식 폼)"
+    },
+    {
+      "slug": "ok-youth-2026-12-09-party",
+      "publisher": "청년이랑",
+      "title": "BYE, 2026 · 청년이랑 위드 네트워크 파티",
+      "description": "청년이랑의 한 해를 돌아보고 다음 프로그램을 함께 이야기해요. 그룹별 네트워킹 뒤 베이커리 공유와 초코 찹쌀떡을 만드는 연말 교류 프로그램이에요.",
+      "activity": "청년 네트워킹",
+      "startsAt": "2026-12-09T18:40:00+09:00",
+      "endsAt": "2026-12-09T21:00:00+09:00",
+      "meetingPoint": "청년이랑",
+      "meetingLocation": {
+        "id": "okcheon-youth-center",
+        "name": "청년이랑",
+        "address": "충북 옥천군 옥천읍 중앙로 73",
+        "lat": 36.3037343903894,
+        "lng": 127.570210640611
+      },
+      "capacity": 30,
+      "cost": "참가비는 공식 안내에서 확인해 주세요.",
+      "sourceUrl": "https://form.naver.com/response/38WDvQCZG3k",
+      "applyUrl": "https://form.naver.com/response/38WDvQCZG3k",
+      "registrationStart": "2026-11-27",
+      "registrationEnd": "2026-12-03",
+      "eligibility": "39세 이하 청년. 이전에 청년이랑을 이용하지 않은 청년도 신청 유형에 포함돼요. 상세 대상은 공식 폼에서 확인해 주세요.",
+      "selection": "신청자가 많으면 랜덤 추첨하며, 12월 4일 개별 연락해요. 동반 신청은 공식 폼의 동반자 항목을 확인해 주세요.",
+      "cancellation": "취소는 하루 전까지 연락해 주세요. 당일 취소·노쇼는 이후 프로그램 참여에 불이익이 있을 수 있어요.",
+      "contact": "043-730-3786~9"
+    }
+  ]
+}

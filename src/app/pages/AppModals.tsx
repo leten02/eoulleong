@@ -12,6 +12,7 @@ import { FriendAvatar } from "../../characters/FriendAvatar";
 import { LiveParticipation, EditReturnPlan } from "../../meetings/MeetingForms";
 import ProposalChat from "../../community/greetings/ProposalChat";
 import MeetingGuidedDetails from "../../meetings/MeetingGuidedDetails";
+import OfficialProgramDetails from "../../meetings/OfficialProgramDetails";
 import { NotificationInbox } from "../../notifications/Notifications";
 import { ReportSheet, MemberActions, BlockedList } from "../../safety/Safety";
 import DropPointForm from "../../meetings/DropPointForm";
@@ -306,6 +307,11 @@ export default function AppModals() {
           <KakaoAccount config={config} user={null} onBeforeLogin={beforeLogin} />
         </Modal>
       )}
+      {modal === "officialDetails" && detail?.external && (
+        <Modal title={`${detail.external.publisher} 공식 모집`} onClose={() => setModal(null)}>
+          <OfficialProgramDetails event={detail} />
+        </Modal>
+      )}
       {modal === "details" && detail && (
         <Modal variant="guided" title="이번 어울렁" onClose={() => setModal(null)}>
           <MeetingGuidedDetails
@@ -314,7 +320,7 @@ export default function AppModals() {
             entry={detailEntry}
             onJoin={() => begin("join", detail)}
             user={me || null}
-            events={boot?.events || []}
+            events={(boot?.events || []).filter((event) => !event.external)}
             onOpen={details}
             onCreate={() => begin("create")}
           />

@@ -11,7 +11,7 @@ export type Gathering = {
   activity: string;
   capacity: number;
   cost: string;
-  source: "example" | "operator" | "member";
+  source: "example" | "operator" | "member" | "external";
 };
 export function gatheringImage(event: Gathering) {
   return event.activity === "보드게임 한 판"

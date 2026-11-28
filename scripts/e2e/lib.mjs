@@ -5,6 +5,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
 import { validateOperation } from "../../server/community-validation.mjs";
+import { upsertOfficialPrograms } from "../../server/official-programs.mjs";
 
 export const PORT = Number(process.env.E2E_PORT) || 5198;
 export const U = `http://127.0.0.1:${PORT}`;
@@ -70,6 +71,38 @@ function run(cmd, args, env, label) {
 // ---------- data fixtures (local test DB only) ----------
 export async function fixtures() {
   const pool = new pg.Pool({ connectionString: DB, ssl: false });
+  const officialSource = JSON.parse(readFileSync("server/data/ok-youth-20261128.json", "utf8"));
+  const officialSql = {
+    begin: async (work) => {
+      const c = await pool.connect();
+      try {
+        await c.query("BEGIN");
+        const result = await work({
+          unsafe: async (q, args = []) => (await c.query(q, args)).rows,
+        });
+        await c.query("COMMIT");
+        return result;
+      } catch (e) {
+        await c.query("ROLLBACK");
+        throw e;
+      } finally {
+        c.release();
+      }
+    },
+  };
+  const fixtureDay = (n) =>
+    new Date(Date.now() + 9 * 3600000 + n * 86400000).toISOString().slice(0, 10);
+  const official = await upsertOfficialPrograms(
+    officialSql,
+    officialSource.programs.map((p, i) => ({
+      ...p,
+      registrationStart: fixtureDay(-1),
+      registrationEnd: fixtureDay(3),
+      startsAt: fixtureDay(6 + i) + "T19:00:00+09:00",
+      endsAt: fixtureDay(6 + i) + "T21:00:00+09:00",
+    })),
+    true,
+  );
   const r = async (subject, op, data) =>
     (
       await pool.query("SELECT eoulleong.request($1,false,true,$2,$3::jsonb) AS data", [
@@ -192,7 +225,14 @@ export async function fixtures() {
   // Start every scenario with an empty bell: only notifications the scenarios create should count.
   await pool.query("UPDATE eoulleong.notifications SET read_at=now() WHERE read_at IS NULL");
   await pool.end();
-  return { ex: ex.id, ord: ord.id, ride: ride.id, past: past.id, cancel: cancel.id };
+  return {
+    ex: ex.id,
+    ord: ord.id,
+    ride: ride.id,
+    past: past.id,
+    cancel: cancel.id,
+    official: official.map((p) => p.id),
+  };
 }
 
 // ---------- browser ----------

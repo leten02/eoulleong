@@ -57,8 +57,8 @@ export const introSteps: readonly {
     action: "cheer",
     title: "그럼,\n같이 어울렁!",
     speech: "야호, 반가워!",
-    detail: "우선 지금 모이고 있는 함께 주문부터 둘러봐요.",
-    reply: "함께 주문 둘러보기",
+    detail: "함께할 약속과 동네 이야기를 둘러봐요.",
+    reply: "어울렁 둘러보기",
   },
 ];
 const lastStep = introSteps.length - 1;
@@ -113,16 +113,12 @@ export default function HomeIntro({
     if (location.pathname !== "/") navigate("/");
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
+        document.querySelector(".home-invitations")?.scrollIntoView({
+          block: "start",
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        });
         document
-          .querySelector(".home-mascot-hero, .live-feed-heading, .hub-feature")
-          ?.scrollIntoView({
-            block: "start",
-            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-          });
-        document
-          .querySelector<HTMLButtonElement>(
-            ".home-hero-actions .btn, .live-feed-heading .btn, .hub-feature>.btn",
-          )
+          .querySelector<HTMLButtonElement>(".home-invitations .text-link, .home-hero-actions .btn")
           ?.focus({ preventScroll: true });
       }),
     );

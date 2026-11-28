@@ -9,6 +9,7 @@ import "./styles/base.css";
 import "./styles/live.css";
 import "./styles/scene.css";
 import "./styles/tailwind.css";
+import "./home/home-overview.css";
 
 // A shared /p/<id> link that reached the app shell (offline, local preview) still opens the post.
 const shared = /^\/p\/([0-9a-f-]{36})\/?$/i.exec(location.pathname);

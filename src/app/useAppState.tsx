@@ -49,6 +49,7 @@ export default function useAppState(config: KakaoConfig) {
       | null
       | "login"
       | "details"
+      | "officialDetails"
       | "join"
       | "create"
       | "persona"
@@ -71,6 +72,10 @@ export default function useAppState(config: KakaoConfig) {
   const ownPath = useRef("");
   const [mapSearch, setMapSearch] = useState<HTMLLabelElement | null>(null);
   useSceneEdge(mapSearch, page === "map");
+  // Only the map has a search box; a query typed there must not quietly filter home later.
+  useEffect(() => {
+    if (page !== "map") setHomeQuery("");
+  }, [page]);
   const [roomHeading, setRoomHeading] = useState<HTMLDivElement | null>(null);
   useSceneEdge(roomHeading, page === "room" && room?.event.id === selected, 12, true);
   const [calendarDate, setCalendarDate] = useState<string | null>(null);
@@ -106,6 +111,13 @@ export default function useAppState(config: KakaoConfig) {
       if (request === bootRequest.current) {
         setBoot({
           ...next,
+          // Older clients ignore externalEvents; only this UI adds them to discovery.
+          // External records have no participant counter. The adapter's zero is never shown;
+          // every external card uses the published quota and the official application link.
+          events: [
+            ...next.events,
+            ...(next.externalEvents || []).map((event) => ({ ...event, count: 0 })),
+          ],
           mine: next.mine.filter((e) => e.status !== "cancelled"),
           cancelledMine: next.mine.filter((e) => e.status === "cancelled"),
         });
@@ -254,7 +266,7 @@ export default function useAppState(config: KakaoConfig) {
     setModal(kind);
   }
   function begin(action: Intent["action"], event?: CommunityEvent, recommendation?: string) {
-    if (event?.isExample) {
+    if (event?.isExample || event?.external) {
       details(event);
       return;
     }
@@ -449,7 +461,7 @@ export default function useAppState(config: KakaoConfig) {
   }, [me?.unread]);
   function details(event: CommunityEvent) {
     setDetail(event);
-    showModal(event.order ? "orderDetails" : "details");
+    showModal(event.external ? "officialDetails" : event.order ? "orderDetails" : "details");
   }
   function openVerify() {
     setWorkplace(me?.workplace || "");
@@ -503,7 +515,7 @@ export default function useAppState(config: KakaoConfig) {
   const nextMeeting = nextHomeMeeting(boot?.mine || []);
   const titles: Record<Screen, string> = {
     community: "커뮤니티",
-    today: "함께 주문",
+    today: "홈",
     map: "모임 지도",
     evening: "내 어울렁",
     room: "어울렁 대기실",

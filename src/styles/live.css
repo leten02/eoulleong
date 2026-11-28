@@ -132,156 +132,7 @@
   outline: 2px solid #7b3694;
   outline-offset: 3px;
 }
-.hello-launcher {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 86px;
-  padding: 12px 0;
-  margin: 0 0 20px;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid #e2e7e5;
-  text-align: left;
-  color: var(--text-strong);
-}
-.hello-launcher > .friend-avatar {
-  height: 60px;
-  width: 58px;
-  flex-shrink: 0;
-}
-.hello-launcher > span:not(.friend-avatar) {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 4px;
-}
-.hello-launcher strong {
-  font-size: 17px;
-  font-weight: 750;
-}
-.hello-launcher small {
-  font-size: 14px;
-  color: var(--text-support);
-  overflow-wrap: anywhere;
-}
-.hello-launcher > svg {
-  color: #315e48;
-}
-.hello-launcher:hover strong {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.greeting-modal {
-  width: 480px;
-  max-height: calc(100dvh - 40px);
-  border-radius: 26px;
-  --modal-pad-x: 24px;
-  --modal-pad-top: 22px;
-  --modal-pad-bottom: 0px;
-}
-.greeting-modal .modal-scroll {
-  display: flex;
-  flex-direction: column;
-  min-height: min(720px, calc(100dvh - 40px));
-  padding-bottom: 0;
-}
-.greeting-modal .modal-head {
-  flex-shrink: 0;
-  border: 0;
-  margin-bottom: 0;
-}
-.greeting-modal .modal-head h2 {
-  font-size: 16px;
-  font-weight: 600;
-}
-.meeting-hello {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1;
-  min-height: 0;
-  text-align: center;
-  padding-top: 30px;
-}
-.hello-name {
-  position: relative;
-  z-index: 1;
-  max-width: 100%;
-  padding-inline: 8px;
-}
-.hello-name p {
-  font-size: 20px;
-  line-height: 1.5;
-  color: var(--text-body);
-  margin: 0 0 8px;
-}
-.hello-name h3 {
-  font-size: 42px;
-  font-weight: 800;
-  line-height: 1.35;
-  letter-spacing: -1.5px;
-  color: var(--text-strong);
-  overflow-wrap: anywhere;
-  margin: 0;
-}
-.hello-name h3 > span {
-  display: block;
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: -0.5px;
-  margin-top: 6px;
-}
-.hello-character {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  flex: 1;
-  min-height: 240px;
-  width: calc(100% + 48px);
-  margin-top: 15px;
-  overflow: hidden;
-}
-.hello-character:before {
-  content: "";
-  position: absolute;
-  left: -10%;
-  right: -10%;
-  height: 65%;
-  bottom: -22%;
-  background: #e8f0e8;
-  border-radius: 50% 50% 0 0;
-  z-index: -1;
-}
-.hello-character > .friend-avatar {
-  width: 270px;
-  height: 280px;
-  max-width: 88%;
-  margin-top: 10px;
-}
-.hello-meeting {
-  width: calc(100% + 48px);
-  display: grid;
-  justify-items: center;
-  gap: 7px;
-  padding: 20px 24px calc(26px + var(--app-safe-bottom));
-  background: #e8f0e8;
-  color: #314c3c;
-  font-size: 15px;
-  line-height: 1.6;
-}
-.hello-meeting > strong {
-  font-size: 16px;
-  font-weight: 750;
-}
-.hello-meeting > span:last-child {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
+
 @keyframes character-arrive {
   0% {
     translate: 0 14px;
@@ -329,9 +180,6 @@
   .character-roam {
     animation: character-stroll 4.5s ease-in-out 1;
   }
-  .hello-launcher:hover > .friend-avatar {
-    animation: character-arrive 0.6s ease-out;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .character-arrive,
@@ -339,83 +187,13 @@
     animation: none;
   }
 }
-@media (max-width: 767px) {
-  .greeting-modal {
-    position: fixed;
-    inset: 0;
-    margin: 0 auto;
-    top: 0;
-    bottom: 0;
-    width: 100%;
-    max-width: 480px;
-    height: 100dvh;
-    max-height: 100dvh;
-    border-radius: 0;
-    translate: none;
-    transform: none;
-    animation: none;
-    --modal-pad-top: calc(18px + env(safe-area-inset-top, 0px));
-  }
-  .greeting-modal:before {
-    display: none;
-  }
-  .greeting-modal .modal-scroll {
-    height: 100%;
-    min-height: 100%;
-    max-height: 100%;
-  }
-  .greeting-modal .modal-head {
-    position: relative;
-    top: auto;
-  }
-  .meeting-hello {
-    padding-top: 30px;
-  }
-  .hello-character > .friend-avatar {
-    width: 300px;
-    height: 310px;
-  }
-}
-@media (max-width: 370px) {
-  .hello-name h3 {
-    font-size: 36px;
-  }
-}
-@media (max-height: 700px) {
-  .meeting-hello {
-    padding-top: 12px;
-  }
-  .hello-name h3 {
-    font-size: 32px;
-  }
-  .hello-name p {
-    font-size: 17px;
-  }
-  .hello-character {
-    min-height: 160px;
-  }
-  .hello-character > .friend-avatar {
-    width: 205px;
-    height: 215px;
-  }
-  .hello-meeting {
-    padding-block: 12px;
-  }
-  .hello-meeting > strong {
-    font-size: 14px;
-  }
-}
+
 .friend-avatar > .prop-meal {
   top: 32%;
 }
 .modal .participant-stage > .friend-avatar {
   width: 146px;
   height: 146px;
-}
-.greeting-modal .modal-head {
-  position: sticky;
-  top: calc(-1 * var(--modal-pad-top));
-  z-index: 3;
 }
 
 /* ---- journey-flow ---- */

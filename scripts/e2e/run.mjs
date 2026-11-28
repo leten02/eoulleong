@@ -37,42 +37,30 @@ await scenario("S1 홈 둘러보기", async () => {
   await login("guest");
   await open("today");
   check(
-    "종류 동그라미 7개",
-    await waitFor("document.querySelectorAll('.discover-kinds button').length", "7", {
-      exact: true,
-    }),
-    "7",
-    { exact: true },
-  );
-  click(".discover-kinds button", "운동");
-  check(
-    "운동만 보기",
-    await waitFor(
-      "[...document.querySelectorAll('.hot-card strong,.schedule-list strong')].map(e=>e.textContent).join('|')",
-      "배드민턴",
-    ),
+    "실제 모집 약속 표시",
+    await waitFor(text(".home-invitation-grid"), "배드민턴"),
     "배드민턴",
   );
-  click(".discover-kinds button", "커피");
-  check("빈 종류 안내", await waitFor(text(".schedule-empty"), "내가 먼저 열기"), "내가 먼저 열기");
+  click(".home-find");
+  fill(".home-browser-tools input", "배드민턴");
+  check("검색한 약속만 보기", await waitFor(text(".home-browser-list"), "배드민턴"), "배드민턴");
+  fill(".home-browser-tools input", "없는 취미 987");
+  check(
+    "빈 검색 안내",
+    await waitFor(text(".home-browser-count"), "맞는 약속이 없어요"),
+    "맞는 약속이 없어요",
+  );
+  closeSheet();
   shot("s1-home");
 });
 
-await scenario("S2 상세 → 질문 → 참여", async () => {
-  click(".discover-kinds button", "운동");
-  click(".hot-card,.schedule-list button", "배드민턴");
+await scenario("S2 상세 → 참여", async () => {
+  click(".home-invitation-open", "배드민턴");
   check("상세: 주최 배지", await waitFor(text("dialog[open] .detail-faces"), "주최"), "주최");
   check(
     "상세: 정보 칩",
     await waitFor(text("dialog[open] .meeting-chips"), "옥천체육센터"),
     "옥천체육센터",
-  );
-  fill("dialog[open] .q-form input", "처음인데 라켓 없어도 돼요?");
-  click("dialog[open] .q-form button");
-  check(
-    "질문 등록",
-    await waitFor(text("dialog[open] .detail-questions"), "라켓 없어도"),
-    "라켓 없어도",
   );
   click("dialog[open] .guided-actions button", "참여");
   await waitFor("document.querySelector('dialog[open] .live-join-flow')?'y':''", "y");
@@ -87,20 +75,16 @@ await scenario("S2 상세 → 질문 → 참여", async () => {
   shot("s2-room");
 });
 
-await scenario("S3 모임지기 알림 → 답변", async () => {
+await scenario("S3 모임지기 알림 → 대화", async () => {
   await login("other");
   await open("today");
-  check(
-    "종 숫자 = 2 (참여 + 질문)",
-    await waitFor(bell(".notify-bell"), "2", { exact: true }),
-    "2",
-    { exact: true },
-  );
+  check("종 숫자 = 1 (참여)", await waitFor(bell(".notify-bell"), "1", { exact: true }), "1", {
+    exact: true,
+  });
   const list = await inbox();
   check("참여 알림", list, "동동 님이 참여했어요");
-  check("질문 알림", list, "새 질문이 왔어요");
   shot("s3-inbox");
-  click(".notify-list button", "새 질문");
+  click(".notify-list button", "참여했어요");
   check(
     "알림 누르면 대기실",
     await waitFor("location.pathname", "/room/" + id.ex),
@@ -109,10 +93,6 @@ await scenario("S3 모임지기 알림 → 답변", async () => {
       exact: true,
     },
   );
-  await waitFor("document.querySelector('.a-form input')?'y':''", "y");
-  fill(".a-form input", "네! 라켓 빌려 드려요");
-  click(".a-form button");
-  check("답변 표시", await waitFor(text(".detail-questions"), "빌려 드려요"), "빌려 드려요");
   await open("chat/" + id.ex);
   await waitFor("document.querySelector('#kchat-text')?'y':''", "y");
   fill("#kchat-text", "내일 7시 반에 봬요!");
@@ -124,17 +104,8 @@ await scenario("S3 모임지기 알림 → 답변", async () => {
   );
 });
 
-await scenario("S4 질문자 답변 알림", async () => {
-  await login("guest");
-  await open("evening");
-  check("내 어울렁 종 숫자 = 1", await waitFor(bell(".my-bell"), "1", { exact: true }), "1", {
-    exact: true,
-  });
-  check("답변 알림", await inbox(".my-bell"), "모임지기가 질문에 답했어요");
-  closeSheet();
-});
-
 await scenario("S4b 대화방 · 안 읽은 메시지", async () => {
+  await login("guest");
   await open("room/" + id.ex);
   check(
     "대화 탭 배지 = 1",
@@ -180,8 +151,10 @@ await scenario("S4b 대화방 · 안 읽은 메시지", async () => {
 
 await scenario("S5 메뉴 고르는 함께 주문", async () => {
   await open("today");
-  await waitFor(text(".schedule-list"), "도시락");
-  click(".schedule-list button,.hot-card", "도시락");
+  click(".home-find");
+  fill(".home-browser-tools input", "도시락");
+  await waitFor(text(".home-browser-list"), "도시락");
+  click(".home-browser-list .home-invitation-open", "도시락");
   check("상세에 메뉴 목록", await waitFor(text("dialog[open] .menu-list"), "불고기"), "불고기");
   click("dialog[open] button", "메뉴 고르기");
   await waitFor(
@@ -412,16 +385,20 @@ await scenario("S12 모임 취소 → 참여자 알림 · 지난 탭", async () 
 
 await scenario("S13 만들기 · 공유 링크 · 독바", async () => {
   await open("today");
-  click(".create-fab");
   check(
-    "만들기 선택지 = 2",
-    await waitFor("document.querySelectorAll('.create-choices button').length", "2", {
+    "홈 제안 입구 = 모임과 함께 주문",
+    await waitFor("document.querySelectorAll('.home-idea-actions button').length", "2", {
       exact: true,
     }),
     "2",
     { exact: true },
   );
-  closeSheet();
+  check(
+    "떠 있는 버튼이 내용을 가리지 않음",
+    js("document.querySelector('.create-fab')?'shown':'none'"),
+    "none",
+    { exact: true },
+  );
   await open("community");
   check(
     "커뮤니티엔 만들기 버튼 없음",
@@ -496,10 +473,6 @@ await scenario(
     );
     check("대기실에 새봄", await waitFor(text(".live-member-scene"), "새봄"), "새봄");
     shot("s16-room");
-    click(".hello-launcher");
-    check("현장에서 인사하기", await waitFor(text("dialog[open]"), "새봄"), "새봄");
-    shot("s16-hello");
-    closeSheet();
     await open("chat/" + id.ex);
     await waitFor("document.querySelector('#kchat-text')?'y':''", "y");
     fill("#kchat-text", "처음 왔어요, 잘 부탁해요!");
@@ -594,6 +567,55 @@ await scenario("S17 밸런스 게임 투표: 올리기 → 고르기 → 바꾸�
   closeSheet();
 });
 
+await scenario("S18 청년이랑 공식 모집: 홈 검색·상세·지도에서 외부 신청 구분", async () => {
+  await login("guest");
+  await open("today");
+  click(".home-find");
+  fill(".home-browser-tools input", "한 끼 밥상");
+  await waitFor(text(".home-browser-list"), "한 끼 밥상");
+  click(".home-browser-list .home-invitation-open", "한 끼 밥상");
+  check("공식 모집 상세", await waitFor(text(".official-program-details"), "모집 4명"), "모집 4명");
+  check(
+    "어울렁 참여로 오인하지 않음",
+    js(text(".official-program-note")),
+    "개인정보를 대신 받지 않아요",
+  );
+  check(
+    "실제 공식 폼 링크",
+    js("document.querySelector('.official-program-actions .primary').href"),
+    "https://form.naver.com/response/8sqLTNVdSIl",
+    { exact: true },
+  );
+  shot("s18-official-detail");
+  await open("map");
+  fill(".map-page-search input", "청년이랑");
+  await waitFor(text(".home-meeting-map"), "옥가락지");
+  if (!js(text(".discovery-map-detail h3")).includes("옥가락지"))
+    click(".discovery-map-choices button", "옥가락지");
+  check(
+    "지도에서 신청 수를 만들지 않음",
+    await waitFor(text(".discovery-map-count"), "모집 10명"),
+    "모집 10명",
+  );
+  check(
+    "지도에서 내부 참여 버튼 대신 공식 안내",
+    js(text(".discovery-map-detail>.btn")),
+    "공식 모집",
+  );
+  click(".discovery-map-detail>.btn");
+  check(
+    "지도에서 공식 상세로",
+    await waitFor(text(".official-program-details"), "옥가락지"),
+    "옥가락지",
+  );
+  await open("meet/" + id.official[0]);
+  check(
+    "직접 링크도 공식 상세",
+    await waitFor(text(".official-program-details"), "한 끼 밥상"),
+    "한 끼 밥상",
+  );
+});
+
 await scenario("S15 화면·팝업 넘침 (320/390/768/1280)", async () => {
   const bad = [];
   const probe = (label) => {
@@ -628,10 +650,13 @@ await scenario("S15 화면·팝업 넘침 (320/390/768/1280)", async () => {
     await waitFor("document.querySelector('dialog[open] .live-join-flow')?'y':''", "y");
     probe(`${size} 참여 창`);
     await open("today");
-    click(".create-fab");
-    await waitFor("document.querySelectorAll('.create-choices button').length", "2");
+    click(".home-idea-actions .btn");
+    await waitFor("document.querySelector('dialog[open]')?'y':''", "y");
     probe(`${size} 만들기`);
     closeSheet();
+    await open("meet/" + id.official[0]);
+    await waitFor(text(".official-program-details"), "한 끼 밥상");
+    probe(`${size} 공식 프로그램 상세`);
   }
   browse("viewport", "390x844");
   check("넘침 없음", bad.join("\n") || "clean", "clean", { exact: true });

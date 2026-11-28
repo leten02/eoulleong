@@ -1,12 +1,9 @@
-import { MapPin, Users, ArrowUpRight } from "lucide-react";
+import { MapPin } from "lucide-react";
 import type { CommunityEvent } from "../api/community-types";
-import { gatheringImage } from "../meetings/planning";
-import { orderTemplate, orderLabels, orderState } from "../orders/shared-orders";
-import { FriendAvatar } from "../characters/FriendAvatar";
-import type { AvatarTone } from "../characters/characters";
+import { orderLabels, orderState } from "../orders/shared-orders";
 import { dateText } from "../lib/time";
-import OfficialProgramPoster from "../meetings/OfficialProgramPoster";
-import { programQuota } from "../meetings/official-programs";
+import MeetingCoverImage from "../meetings/MeetingCoverImage";
+import "./home-invitations.css";
 
 export function InvitationCard({
   event: e,
@@ -18,68 +15,41 @@ export function InvitationCard({
   onOpen: () => void;
 }) {
   const order = e.order;
+  const schedule = order?.scheduleTbd ? "날짜 조율 중" : `${dateText(e.date)} · ${e.start}`;
+  const label = e.external
+    ? `${e.external.publisher}${e.external.registrationEnd ? ` · ${e.external.registrationEnd.slice(5).replace("-", ".")}까지` : ""}`
+    : order
+      ? `함께 주문 · ${orderLabels[orderState(order)]}`
+      : e.activity;
   return (
-    <article className="home-invitation rounded-card">
-      <button type="button" className="home-invitation-open" onClick={onOpen}>
-        <span className="home-invitation-tag">
-          {e.external
-            ? `${e.external.publisher} · 공식 모집`
-            : order
-              ? `함께 주문 · ${orderLabels[orderState(order)]}`
-              : e.activity}
-          {joined && " · 참여 중"}
+    <article className="home-invitation">
+      <button
+        type="button"
+        className="home-invitation-open"
+        onClick={onOpen}
+        aria-label={`${e.title} · ${schedule} · ${e.meetingPoint} · ${e.external ? "공식 모집 안내 보기" : "약속 상세 보기"}`}
+      >
+        <span className="home-invitation-media">
+          <MeetingCoverImage event={e} />
+          {joined && <span className="home-invitation-badge">참여 중</span>}
         </span>
-        {e.external?.registrationEnd && (
-          <span className="home-official-deadline">
-            {e.external.registrationEnd.slice(5).replace("-", ".")}까지 모집 · 대상 확인
-          </span>
-        )}
-        <span className="home-invitation-body">
-          <span>
-            <strong>{e.title}</strong>
-            {e.description && <span className="home-invitation-intro">{e.description}</span>}
-            {e.cost && <span className="home-invitation-cost">{e.cost}</span>}
-          </span>
-          {e.external ? (
-            <OfficialProgramPoster program={e.external} preview />
-          ) : (
-            <img
-              src={order ? orderTemplate(order.kind).image : gatheringImage(e)}
-              alt=""
-              loading="lazy"
-            />
-          )}
-        </span>
-        <span className="home-invitation-when">
-          {order?.scheduleTbd ? "날짜 조율 중" : `${dateText(e.date)} · ${e.start}–${e.end}`}
-        </span>
-        <span className="home-invitation-place">
-          <MapPin size={13} />
-          {e.meetingPoint}
-        </span>
-        <span className="home-invitation-people">
-          <span className="home-face-stack">
-            {(e.faces || []).slice(0, 2).map((f, i) => (
-              <FriendAvatar key={i} tone={f.avatar as AvatarTone} look={f.look} />
-            ))}
-          </span>
-          <span>
-            {e.external ? (
-              programQuota(e.capacity)
-            ) : order ? (
-              `${order.quantity}/${order.maximum}${order.unit} 모였어요`
-            ) : (
-              <>
-                <Users size={14} /> {e.count}/{e.capacity}명
-              </>
-            )}
-            <small>
+        <span className="home-invitation-copy">
+          <span className="home-invitation-tag">{label}</span>
+          <strong className="home-invitation-title">{e.title}</strong>
+          <span className="home-invitation-when">{schedule}</span>
+          <span className="home-invitation-meta">
+            <span className="home-invitation-place">
+              <MapPin size={13} />
+              {e.meetingPoint}
+            </span>
+            <span>
               {e.external
-                ? "공식 신청·선정 별도"
-                : `${e.faces?.find((f) => f.isHost)?.name || e.hostAlias} 제안`}
-            </small>
+                ? "공식 신청"
+                : order
+                  ? `${order.quantity}/${order.maximum}${order.unit}`
+                  : `${e.count}/${e.capacity}명`}
+            </span>
           </span>
-          <ArrowUpRight size={17} />
         </span>
       </button>
     </article>
@@ -112,12 +82,9 @@ export default function HomeInvitations({
       aria-labelledby="home-invitations-title"
     >
       <div className="home-section-heading">
-        <div>
-          <p className="home-kicker">처음 와도, 혼자 와도 괜찮아요</p>
-          <h2 id="home-invitations-title">함께할 약속, 어울렁</h2>
-        </div>
+        <h2 id="home-invitations-title">지금 모집 중</h2>
         <button type="button" className="text-link" disabled={!ready} onClick={onBrowse}>
-          약속 더 보기 ↗
+          전체 보기 ↗
         </button>
       </div>
       {!ready ? (

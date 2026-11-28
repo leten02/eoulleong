@@ -1,0 +1,33 @@
+{
+  "createdAt": "2026-11-29",
+  "mode": "built-in image_gen",
+  "purpose": "Illustrative activity covers; not photographs of actual participants, venues, or completed events.",
+  "sharedPrompt": "Use case: photorealistic-natural. Asset type: portrait 4:5 cover image for a small Korean local community gathering card. Natural candid editorial photography, soft believable light, modest everyday neighborhood setting, tactile real surfaces, restrained colors, no excessive advertising polish. Create a new illustrative atmosphere photo, not a record of an actual event. No grape mascot, no cartoons, no text, no typography, no logos, no watermarks, no borders. Keep important objects within the central safe area; fill the whole image. ",
+  "conversion": "Generated PNGs retained at their original location; project assets converted to JPEG quality 82 without cropping or changing composition. All JPEGs are 1122×1402.",
+  "assets": [
+    {
+      "path": "public/meetings/covers-v1/mochi-network.jpg",
+      "subjectPrompt": "Warm evening small community cooking table: dark chocolate-filled Korean glutinous rice mochi being shared, one neatly halved piece revealing chocolate on a small ceramic plate, a light cocoa dusting, wooden utensils and two plain cups nearby. A pair of adult hands carefully rolling a mochi at the edge of frame, no faces. Approachable hands-on year-end social workshop; small genuine table rather than a luxury banquet. Focus on the mochi and hands, natural cream and cocoa brown textures."
+    },
+    {
+      "path": "public/meetings/covers-v1/dinner.jpg",
+      "subjectPrompt": "A shared casual Korean supper on a small wooden neighborhood restaurant table: steaming bowls of rice, a modest platter of grilled vegetables and chicken, a few small banchan dishes, chopsticks and four places set close together. Cropped adult hands passing a small dish at the frame edge, no faces. Warm after-work atmosphere, appetizing natural food textures, no lettering on dishes."
+    },
+    {
+      "path": "public/meetings/covers-v1/boardgames.jpg",
+      "subjectPrompt": "Close candid view of a friendly tabletop board-game evening at a modest neighborhood cafe: unbranded wooden game pieces, small colored dice and plain pattern cards spread on a wooden table, two adult hands mid-turn at the edges, no faces. Soft warm indoor light, relaxed everyday setting; no readable words or recognizable commercial board layout."
+    },
+    {
+      "path": "public/meetings/covers-v1/coffee.jpg",
+      "subjectPrompt": "Two ceramic coffee cups on a small round wooden neighborhood cafe table by a window, one latte and one black coffee, a simple closed notebook and pencil, softly blurred empty neighboring seats. Intimate casual after-work conversation atmosphere. Natural daylight fading toward late afternoon, realistic reflections and coffee foam, no people, no visible words or brand names."
+    },
+    {
+      "path": "public/meetings/covers-v1/walk.jpg",
+      "subjectPrompt": "Two young adults in simple casual jackets walking side by side away from the camera along a quiet small-town riverside walking path in Korea, autumn trees, low grassy banks and soft late-afternoon light. Full figures comfortably inside frame, relaxed everyday walking, no faces visible. Generic regional-town scene without identifiable landmarks, no dramatic mountains or tourist imagery, no text or signage."
+    },
+    {
+      "path": "public/meetings/covers-v1/badminton.jpg",
+      "subjectPrompt": "Candid close view at a modest indoor community badminton court: two badminton rackets and a feather shuttlecock in the foreground, two adults' athletic shoes and lower legs at opposite frame edges ready for a friendly game, no faces or upper bodies. Green court surface, realistic slightly worn equipment, soft functional indoor lighting, casual after-work sport, no logos or text."
+    }
+  ]
+}

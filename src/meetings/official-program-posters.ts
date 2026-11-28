@@ -25,5 +25,6 @@ export const officialProgramPosters = {
 
 export function officialProgramPoster(program: OfficialProgram) {
   if (program.publisher !== "청년이랑") return null;
-  return officialProgramPosters[program.applyUrl as keyof typeof officialProgramPosters] || null;
+  const poster = officialProgramPosters[program.applyUrl as keyof typeof officialProgramPosters];
+  return poster?.sourceUrl === program.sourceUrl ? poster : null;
 }

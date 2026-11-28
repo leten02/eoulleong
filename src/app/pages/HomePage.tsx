@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarDays, Search, ArrowUpRight } from "lucide-react";
+import { CalendarDays, Search } from "lucide-react";
 import AmbientWeather from "../../home/AmbientWeather";
 import HomeIntro from "../../home/HomeIntro";
 import HomeHero from "../../home/HomeHero";
@@ -33,9 +33,7 @@ function HomeOverview() {
   const feed = useHomeFeed(!!boot?.boardEnabled, me?.id);
   const events = homeInvitations(boot?.events || []);
   const stories = homeStories(feed.stories.posts);
-  const policies = homeNews(feed.news.posts);
-  const notice = policies.length > 2 ? policies[0] : null;
-  const news = (notice ? policies.slice(1) : policies).slice(0, 2);
+  const news = homeNews(feed.news.posts).slice(0, 3);
   const joinedIds = (boot?.mine || []).map((e) => e.id);
   const open = (event: CommunityEvent) =>
     joinedIds.includes(event.id) && !event.order ? openRoom(event.id) : details(event);
@@ -72,24 +70,6 @@ function HomeOverview() {
         onPropose={() => begin("create")}
       />
       <div className="home-live-content">
-        {notice && (
-          <button
-            type="button"
-            className="home-news-notice rounded-control"
-            onClick={() => go("community", notice.id)}
-          >
-            <small>{notice.policy?.deadline ? "신청 안내" : "옥천 소식"}</small>
-            <span>
-              <strong>{notice.title}</strong>
-              <span>
-                {notice.policy?.deadline
-                  ? `${notice.policy.deadline}까지 · 대상은 공식 안내에서 확인`
-                  : "이용 대상과 운영 안내 확인하기"}
-              </span>
-            </span>
-            <ArrowUpRight size={18} />
-          </button>
-        )}
         <HomeInvitations
           events={events}
           joinedIds={joinedIds}

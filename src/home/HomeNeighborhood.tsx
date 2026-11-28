@@ -58,8 +58,7 @@ export default function HomeNeighborhood({
       <section aria-labelledby="home-stories-title">
         <div className="home-section-heading">
           <div>
-            <p className="home-kicker">궁금한 것도, 같이 하고 싶은 것도</p>
-            <h2 id="home-stories-title">동네에서는 이런 이야기</h2>
+            <h2 id="home-stories-title">동네 이야기</h2>
           </div>
           <button type="button" className="text-link" onClick={onWrite}>
             ＋ 글쓰기
@@ -118,8 +117,7 @@ export default function HomeNeighborhood({
       <section aria-labelledby="home-news-title">
         <div className="home-section-heading">
           <div>
-            <p className="home-kicker">대상과 신청 조건은 공식 안내에서</p>
-            <h2 id="home-news-title">놓치기 아쉬운 옥천 소식</h2>
+            <h2 id="home-news-title">옥천 소식</h2>
           </div>
         </div>
         <HomeFeedState

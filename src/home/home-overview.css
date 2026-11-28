@@ -148,75 +148,6 @@
 .home-live-content {
   padding-top: 24px;
 }
-.home-resume {
-  display: flex;
-  gap: 15px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px;
-  background: var(--leaf-100);
-  border-radius: 17px;
-  width: 100%;
-  text-align: left;
-  margin-top: 28px;
-  color: var(--text-strong);
-}
-.home-resume > span:first-child {
-  min-width: 0;
-  display: grid;
-  gap: 4px;
-}
-.home-resume small {
-  font-size: 12px;
-  color: var(--leaf-700);
-}
-.home-resume strong {
-  font-size: 16px;
-  overflow-wrap: anywhere;
-}
-.home-resume > span:last-child {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 13px;
-  white-space: nowrap;
-  color: var(--primary);
-}
-.home-news-notice {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  width: 100%;
-  padding: 16px 20px;
-  margin-bottom: 24px;
-  background: var(--apricot-100);
-  text-align: left;
-  color: var(--text-strong);
-}
-.home-news-notice > small {
-  font-size: 12px;
-  font-weight: 650;
-  color: var(--apricot-700);
-  white-space: nowrap;
-}
-.home-news-notice > span {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 4px;
-}
-.home-news-notice strong {
-  font-size: 15px;
-  font-weight: 650;
-}
-.home-news-notice > span > span {
-  font-size: 12px;
-  color: var(--text-support);
-}
-.home-news-notice > svg {
-  color: var(--apricot-700);
-  flex-shrink: 0;
-}
 .home-section-heading {
   display: flex;
   align-items: center;
@@ -233,153 +164,6 @@
   min-height: 44px;
   font-size: 13px;
   white-space: nowrap;
-  flex-shrink: 0;
-}
-.home-invitation-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-.home-invitation-grid:has(> div:only-child) {
-  grid-template-columns: 1fr;
-}
-.home-invitation-grid:has(> div:only-child) .home-invitation-body {
-  grid-template-columns: minmax(0, 1fr) 105px;
-}
-.home-invitation-grid > div {
-  min-width: 0;
-}
-.home-invitation {
-  background: var(--background);
-  height: 100%;
-  overflow: hidden;
-}
-.home-invitation-open {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  padding: 21px 20px 13px;
-  text-align: left;
-  gap: 0;
-  color: var(--text-strong);
-}
-.home-invitation-open:hover {
-  color: var(--text-strong);
-  background: var(--leaf-100);
-}
-.home-invitation-tag {
-  font-size: 11px;
-  font-weight: 650;
-  line-height: 1.7;
-  color: var(--leaf-700);
-  margin-bottom: 12px;
-}
-.home-invitation-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 75px;
-  align-items: start;
-  gap: 14px;
-  width: 100%;
-}
-.home-invitation-body > span {
-  min-width: 0;
-}
-.home-invitation-body strong {
-  display: block;
-  font: 720 19px/1.4 var(--font-pretendard);
-  letter-spacing: -0.3px;
-  overflow-wrap: anywhere;
-  word-break: keep-all;
-}
-.home-invitation-body > img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: contain;
-  border-radius: 13px;
-}
-.home-invitation-intro {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 12px;
-  line-height: 1.75;
-  color: var(--text-support);
-  margin-top: 9px;
-  overflow-wrap: anywhere;
-}
-.home-invitation-cost {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 12px;
-  line-height: 1.7;
-  margin-top: 8px;
-  color: var(--leaf-700);
-  overflow-wrap: anywhere;
-}
-.home-invitation-when {
-  display: block;
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--text-support);
-  margin-top: 14px;
-}
-.home-invitation-place {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--text-support);
-  margin-top: 3px;
-  overflow-wrap: anywhere;
-}
-.home-invitation-place svg {
-  flex-shrink: 0;
-}
-.home-invitation-people {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  margin-top: auto;
-  padding-top: 16px;
-  min-height: 55px;
-  font-size: 12px;
-  line-height: 1.6;
-}
-.home-face-stack {
-  display: flex;
-  flex-shrink: 0;
-}
-.home-face-stack .friend-avatar {
-  width: 30px;
-  height: 33px;
-}
-.home-face-stack .friend-avatar + .friend-avatar {
-  margin-left: -7px;
-}
-.home-invitation-people > span:nth-child(2) {
-  flex: 1;
-  display: block;
-  min-width: 0;
-}
-.home-invitation-people > span:nth-child(2) > svg {
-  display: inline;
-  vertical-align: middle;
-}
-.home-invitation-people small {
-  display: block;
-  font-size: 11px;
-  line-height: 1.7;
-  color: var(--text-support);
-}
-.home-invitation-people > svg {
-  color: var(--primary);
   flex-shrink: 0;
 }
 .home-map-link {
@@ -635,17 +419,10 @@
   color: var(--text-strong);
   font-size: 14px;
 }
-.home-browser-list {
-  display: grid;
-  gap: 14px;
-}
 .home-browser-count {
   font-size: 13px;
   color: var(--text-support);
   margin: 17px 0;
-}
-.home-browser-list .home-invitation {
-  border-radius: 20px;
 }
 /* Night text is light only inside the scene, with dark ink retained on white cards. */
 .live-app[data-scene="night"] .home-welcome-copy :is(h1, p, button) {
@@ -668,18 +445,6 @@
   }
   .home-welcome-speech {
     font-size: 24px;
-  }
-  .home-invitation-grid {
-    gap: 15px;
-  }
-  .home-invitation-open {
-    padding: 18px 16px 12px;
-  }
-  .home-invitation-body {
-    grid-template-columns: 1fr;
-  }
-  .home-invitation-body > img {
-    display: none;
   }
   .home-neighborhood {
     gap: 28px;
@@ -795,36 +560,6 @@
   .home-live-content {
     padding-top: 20px;
   }
-  .home-news-notice {
-    gap: 11px;
-    padding: 14px;
-    margin-bottom: 20px;
-  }
-  .home-news-notice > small {
-    font-size: 10px;
-  }
-  .home-news-notice strong {
-    font-size: 12px;
-    line-height: 1.5;
-  }
-  .home-news-notice > span > span {
-    font-size: 10px;
-    line-height: 1.7;
-  }
-  .home-resume {
-    padding: 14px;
-    margin-top: 24px;
-    gap: 10px;
-  }
-  .home-resume small {
-    font-size: 10px;
-  }
-  .home-resume strong {
-    font-size: 14px;
-  }
-  .home-resume > span:last-child {
-    font-size: 11px;
-  }
   .home-section-heading {
     gap: 10px;
     margin-bottom: 16px;
@@ -839,48 +574,8 @@
   .home-section-heading > .text-link {
     font-size: 11px;
   }
-  .home-invitation-grid {
-    grid-template-columns: 1fr;
-    gap: 13px;
-  }
   .home-third-invitation {
     display: none;
-  }
-  .home-invitation-open {
-    padding: 17px 17px 11px;
-  }
-  .home-invitation-tag {
-    font-size: 10px;
-    margin-bottom: 9px;
-  }
-  .home-invitation-body,
-  .home-invitation-grid:has(> div:only-child) .home-invitation-body {
-    grid-template-columns: minmax(0, 1fr) 77px;
-    gap: 15px;
-  }
-  .home-invitation-body strong {
-    font-size: 19px;
-  }
-  .home-invitation-intro,
-  .home-invitation-cost {
-    font-size: 11px;
-    margin-top: 7px;
-  }
-  .home-invitation-when,
-  .home-invitation-place {
-    font-size: 11px;
-  }
-  .home-invitation-people {
-    font-size: 11px;
-    padding-top: 13px;
-    min-height: 49px;
-  }
-  .home-invitation-people small {
-    font-size: 10px;
-  }
-  .home-face-stack .friend-avatar {
-    width: 27px;
-    height: 29px;
   }
   .home-map-link {
     font-size: 11px;
@@ -1021,25 +716,6 @@
   .home-section-heading > .text-link {
     font-size: 10px;
   }
-  .home-invitation-open {
-    padding: 15px 14px 10px;
-  }
-  .home-invitation-body,
-  .home-invitation-grid:has(> div:only-child) .home-invitation-body {
-    grid-template-columns: minmax(0, 1fr) 64px;
-    gap: 12px;
-  }
-  .home-invitation-body strong {
-    font-size: 17px;
-  }
-  .home-invitation-intro,
-  .home-invitation-cost {
-    font-size: 10px;
-  }
-  .home-invitation-when,
-  .home-invitation-place {
-    font-size: 10px;
-  }
   .home-live-overview .home-neighborhood h2 {
     font-size: 25px;
   }
@@ -1097,22 +773,6 @@
   letter-spacing: 0;
   margin: 0;
   gap: 0;
-}
-.home-invitation-body > .official-preview-art {
-  display: block;
-  width: 75px;
-  height: 82px;
-}
-.official-preview-art > .friend-avatar {
-  width: 100%;
-  height: 100%;
-}
-.home-official-deadline {
-  display: block;
-  color: var(--primary);
-  font-size: 11px;
-  line-height: 1.7;
-  margin-bottom: 10px;
 }
 .official-program-label {
   display: inline-block;
@@ -1201,13 +861,6 @@
   margin-top: 12px;
 }
 @media (max-width: 700px) {
-  .home-invitation-body > .official-preview-art {
-    width: 77px;
-    height: 85px;
-  }
-  .home-official-deadline {
-    font-size: 10px;
-  }
   .official-program-facts > div {
     grid-template-columns: 71px minmax(0, 1fr);
     gap: 10px;
@@ -1226,40 +879,7 @@
     font-size: 13px;
   }
 }
-@media (max-width: 360px) {
-  .home-invitation-body > .official-preview-art {
-    width: 64px;
-    height: 72px;
-  }
-}
 
-/* Recruitment posters keep their original page proportions and all printed text.
-   The card remains a compact summary; the detail opens the full-size original. */
-.home-invitation-grid .home-invitation-body {
-  flex: 1;
-}
-.home-invitation:has(.official-preview-art.is-poster) .home-invitation-body {
-  grid-template-columns: minmax(0, 1fr) 108px;
-  gap: 16px;
-}
-.home-invitation-body > .official-preview-art.is-poster {
-  width: 108px;
-  height: auto;
-}
-.official-preview-art.is-poster > img {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  border-radius: 6px;
-}
-.official-preview-art.is-poster > span {
-  display: block;
-  margin-top: 7px;
-  font: 500 10px/1.6 var(--font-body);
-  text-align: center;
-  color: var(--primary);
-}
 .official-program-poster {
   margin: 24px 0;
 }
@@ -1291,16 +911,4 @@
   align-items: center;
   min-height: 36px;
   color: var(--primary);
-}
-@media (max-width: 360px) {
-  .home-invitation:has(.official-preview-art.is-poster) .home-invitation-body {
-    grid-template-columns: minmax(0, 1fr) 86px;
-    gap: 12px;
-  }
-  .home-invitation-body > .official-preview-art.is-poster {
-    width: 86px;
-  }
-  .official-preview-art.is-poster > span {
-    font-size: 9px;
-  }
 }

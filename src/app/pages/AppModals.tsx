@@ -310,7 +310,7 @@ export default function AppModals() {
       )}
       {modal === "officialDetails" && detail?.external && (
         <Modal
-          title="같이 가요"
+          title="공식 모집"
           onClose={() => setModal(null)}
           footer={<OfficialProgramActions event={detail} />}
         >

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { BoardPost, CommunityEvent } from "../api/community-types";
 import { FriendAvatar } from "../characters/FriendAvatar";
+import type { AvatarTone } from "../characters/characters";
+import type { CharacterAccessory } from "../characters/persona";
 import MeetingCoverImage from "../meetings/MeetingCoverImage";
 import { dateText } from "../lib/time";
 import { daysUntil } from "../lib/time";
@@ -41,6 +43,7 @@ export default function HomeBento({
   const deadline = program?.external ? programDeadline(program.external, now) : null;
   const going = program?.companions?.count || 0;
   const nextDays = next ? daysUntil(next.date, now) : null;
+  const nextPlace = next?.meetingLocation?.name || next?.meetingPoint || "";
   return (
     <section className="home-bento" aria-label="오늘의 어울렁">
       {program && (
@@ -86,10 +89,33 @@ export default function HomeBento({
           className={`bento-tile bento-next${workday ? "" : " bento-wide"}`}
           onClick={onNext}
         >
-          <span className="bento-hand">내 다음 약속</span>
-          <strong>{nextDays! <= 0 ? "오늘" : nextDays === 1 ? "내일" : `D-${nextDays}`}</strong>
-          <small>{next.title}</small>
-          <FriendAvatar tone="apricot" accessory="wave" />
+          <span className="bento-hand">
+            내 다음 약속
+            <b>{nextDays! <= 0 ? "오늘" : nextDays === 1 ? "내일" : `D-${nextDays}`}</b>
+          </span>
+          <strong>{next.title}</strong>
+          <small>
+            {dateText(next.date)} {next.start}
+            {nextPlace && ` · ${nextPlace}`}
+          </small>
+          <span className="bento-next-go">
+            <span className="bento-faces" aria-hidden="true">
+              {(next.faces || []).slice(0, 4).map((f, i) => (
+                <FriendAvatar
+                  key={i}
+                  tone={f.avatar as AvatarTone}
+                  accessory={(f.accessory || "wave") as CharacterAccessory}
+                  look={f.look}
+                />
+              ))}
+            </span>
+            <span className="bento-next-count">
+              {next.count}/{next.capacity}명
+            </span>
+            <span className="bento-next-room">
+              {next.unread ? `새 이야기 ${next.unread}` : "대기실 가기"} →
+            </span>
+          </span>
         </button>
       ) : (
         <button

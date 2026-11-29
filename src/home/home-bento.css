@@ -159,23 +159,43 @@ button.bento-tile:focus-visible {
 }
 
 .bento-next {
-  padding-right: 72px;
+  gap: 6px;
   background: var(--apricot-100);
   color: var(--apricot-700);
 }
-.bento-next > .friend-avatar {
-  position: absolute;
-  right: 8px;
-  bottom: -4px;
-  width: 60px;
-  height: 60px;
+.bento-next .bento-hand b {
+  background: var(--apricot-700);
 }
 .bento-next strong {
-  font-size: 28px;
+  font-size: 19px;
   color: var(--text-strong);
 }
-.bento-next small {
-  color: var(--text-strong);
+.home-bento .bento-next small {
+  color: var(--text-body);
+  opacity: 1;
+  font-weight: 600;
+}
+.bento-next-go {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-body);
+}
+.bento-next .bento-faces .friend-avatar {
+  border-color: var(--apricot-100);
+}
+.bento-next-room {
+  margin-left: auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--apricot-700);
+  color: #fff;
+  white-space: nowrap;
 }
 
 /* No plans yet: an invitation, with 포동이 waving from the corner. */
@@ -351,13 +371,11 @@ button.bento-tile:focus-visible {
   .bento-open {
     grid-column: span 2;
   }
-  .bento-next > .friend-avatar,
   .bento-open > .friend-avatar {
     width: 110px;
     height: 110px;
     right: 18px;
   }
-  .bento-next,
   .bento-open,
   .bento-open:not(.bento-wide) {
     padding-right: 140px;

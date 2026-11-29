@@ -14,6 +14,7 @@ export default function ProgramCompanions({ event }: { event: CommunityEvent }) 
   const [name, setName] = useState(state.me?.name || me?.lastPersona?.name || "");
   const [note, setNote] = useState(state.me?.note || "");
   const [editing, setEditing] = useState(false);
+  const [asking, setAsking] = useState(false);
   const ended = Date.parse(event.endsAt) <= Date.now();
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -36,7 +37,7 @@ export default function ProgramCompanions({ event }: { event: CommunityEvent }) 
     const next = await perform<Companions>("program.leave", { programId: event.id });
     if (next) setState(next);
   }
-  const form = !ended && (!state.me || editing);
+  const form = !ended && (editing || (!state.me && asking));
   return (
     <section className="program-companions" aria-labelledby="program-companions-title">
       <div className="program-companions-head">
@@ -56,7 +57,16 @@ export default function ProgramCompanions({ event }: { event: CommunityEvent }) 
           ))}
         </ul>
       ) : (
-        <p className="program-companions-empty">혼자 가기 어색하면 먼저 같이 가요를 남겨 보세요.</p>
+        <p className="program-companions-empty">혼자 가기 어색하면 같이 갈 사람을 찾아요.</p>
+      )}
+      {!ended && !state.me && !asking && (
+        <button
+          type="button"
+          className="btn outlined program-companions-open"
+          onClick={() => setAsking(true)}
+        >
+          나도 같이 가요
+        </button>
       )}
       {state.me && !editing && (
         <div className="program-companions-mine">
@@ -111,13 +121,13 @@ export default function ProgramCompanions({ event }: { event: CommunityEvent }) 
             </p>
           )}
           <button type="submit" className="btn primary" disabled={busy || (!!me && !name.trim())}>
-            {me ? (state.me ? "고친 내용 저장" : "같이 가요") : "로그인하고 같이 가요"}
+            {me ? (state.me ? "고친 내용 저장" : "같이 가요 남기기") : "로그인하고 같이 가요"}
           </button>
+          <small className="program-companions-note">
+            신청은 공식 폼에서 각자 해요. 직장은 보이지 않아요.
+          </small>
         </form>
       )}
-      <small className="program-companions-note">
-        같이 가요는 동행 의사예요. 프로그램 신청·선정은 공식 폼에서 각자 해요. 직장은 보이지 않아요.
-      </small>
     </section>
   );
 }

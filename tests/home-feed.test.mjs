@@ -193,3 +193,61 @@ test("policy fit uses the notice's age range and residence, and keeps unclear no
   );
   assert.equal(weeklyQuestion([q("c", "그냥 글", "2026-12-01T00:00:00Z")]), null);
 });
+
+test("bento clock counts down to 18:00 on weekdays and counts open meetings otherwise", async () => {
+  const { workClock } = await import(
+    "data:text/javascript;base64," + Buffer.from(output.outputFiles[0].text).toString("base64")
+  );
+  const at = (iso) => Date.parse(iso);
+  assert.deepEqual(workClock([], at("2026-11-30T15:20:00+09:00")), {
+    label: "퇴근까지",
+    value: "2h 40m",
+  });
+  assert.deepEqual(workClock([], at("2026-11-30T17:35:00+09:00")), {
+    label: "퇴근까지",
+    value: "25m",
+  });
+  const tonight = { startsAt: "2026-11-30T19:00:00+09:00", endsAt: "2026-11-30T21:00:00+09:00" };
+  const past = { startsAt: "2026-11-30T12:00:00+09:00", endsAt: "2026-11-30T13:00:00+09:00" };
+  assert.deepEqual(workClock([tonight, past], at("2026-11-30T18:10:00+09:00")), {
+    label: "오늘 남은 약속",
+    value: "1개",
+  });
+  const sunday = { startsAt: "2026-12-06T14:00:00+09:00", endsAt: "2026-12-06T16:00:00+09:00" };
+  assert.deepEqual(workClock([sunday], at("2026-12-05T10:00:00+09:00")), {
+    label: "이번 주말 약속",
+    value: "1개",
+  });
+});
+
+test("bento features the program most people go to, counts days in Korea time and only real grapes", async () => {
+  const { featuredProgram, daysUntil, grapesOf } = await import(
+    "data:text/javascript;base64," + Buffer.from(output.outputFiles[0].text).toString("base64")
+  );
+  const prog = (id, count, end, start) => ({
+    id,
+    startsAt: start,
+    external: { registrationEnd: end },
+    companions: { count },
+  });
+  const a = prog("a", 0, "2026-12-03", "2026-12-07T19:00:00+09:00");
+  const b = prog("b", 2, "2026-12-05", "2026-12-08T19:00:00+09:00");
+  const c = prog("c", 0, "2026-12-01", "2026-12-09T19:00:00+09:00");
+  assert.equal(featuredProgram([a, b, c, { id: "meet", startsAt: "x" }]).id, "b");
+  assert.equal(featuredProgram([a, c]).id, "c");
+  assert.equal(featuredProgram([{ id: "meet" }]), null);
+  // 23:30 KST on Nov 29 is still Nov 29 in Korea.
+  assert.equal(daysUntil("2026-12-03", Date.parse("2026-11-29T23:30:00+09:00")), 4);
+  assert.equal(daysUntil("2026-11-29", Date.parse("2026-11-29T00:10:00+09:00")), 0);
+  const now = Date.parse("2026-11-29T12:00:00+09:00");
+  const mine = [
+    { id: "done", status: "open", endsAt: "2026-11-28T20:00:00+09:00" },
+    { id: "cancelled", status: "cancelled", endsAt: "2026-11-28T20:00:00+09:00" },
+    { id: "official", status: "open", external: {}, endsAt: "2026-11-28T20:00:00+09:00" },
+    { id: "later", status: "open", endsAt: "2026-12-01T20:00:00+09:00" },
+  ];
+  assert.deepEqual(
+    grapesOf(mine, now).map((e) => e.id),
+    ["done"],
+  );
+});

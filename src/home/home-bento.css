@@ -1,0 +1,322 @@
+/* Home bento: real numbers in soft tiles, one black pill per action (Pinterest "JAMIE" vibe). */
+.home-bento {
+  --bento-ink: #17151c;
+  --bento-grey: #f2f0f5;
+  --bento-grape: #7d3f9e;
+  --bento-lilac: #e9dcf2;
+  --bento-apricot: #ffd8c2;
+  --bento-sage: #d7e8cc;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.bento-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  min-height: 104px;
+  padding: 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--bento-grey);
+  color: var(--bento-ink);
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+}
+button.bento-tile {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+button.bento-tile:active {
+  transform: scale(0.98);
+}
+button.bento-tile:focus-visible {
+  outline: 3px solid var(--bento-grape);
+  outline-offset: 2px;
+}
+.bento-tile > span:first-child:not(.bento-faces):not(.bento-who):not(.bento-jar-copy) {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b6474;
+}
+.bento-tile strong {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.bento-tile > small {
+  font-size: 13px;
+  line-height: 1.35;
+  color: inherit;
+  opacity: 0.8;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.bento-stat {
+  justify-content: space-between;
+}
+.bento-stat strong {
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bento-go {
+  justify-content: flex-end;
+  min-height: 168px;
+  background: var(--bento-grape);
+  color: #fff;
+}
+.bento-go strong {
+  font-size: 20px;
+}
+.home-bento .bento-go > small {
+  color: rgba(255, 255, 255, 0.86);
+  opacity: 1;
+}
+.bento-wide {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+.bento-faces {
+  display: flex;
+  margin-bottom: auto;
+}
+.bento-faces .friend-avatar {
+  width: 38px;
+  height: 38px;
+  margin-right: -8px;
+  border: 2px solid var(--bento-grape);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.bento-poster {
+  min-height: 168px;
+  padding: 0;
+  background: var(--bento-lilac);
+}
+.bento-poster .meeting-cover-image,
+.bento-poster .meeting-cover-unavailable {
+  position: absolute;
+  inset: 0;
+}
+.bento-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.bento-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--bento-ink);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(23, 21, 28, 0.16);
+}
+
+.bento-question {
+  background: var(--bento-grey);
+}
+.bento-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.bento-who .friend-avatar {
+  width: 26px;
+  height: 26px;
+}
+.bento-question strong {
+  margin-top: 4px;
+  font-size: 16px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.bento-question small {
+  margin-top: auto;
+  color: #6b6474;
+  opacity: 1;
+}
+
+.bento-next {
+  background: var(--bento-apricot);
+}
+.bento-next strong,
+.bento-open strong {
+  font-size: 26px;
+}
+.bento-open {
+  background: var(--bento-ink);
+  color: #fff;
+}
+.bento-open > span:first-child:not(.bento-faces) {
+  color: #c9c2d1 !important;
+}
+
+.bento-jar {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  min-height: 112px;
+  background: var(--bento-sage);
+}
+.bento-jar-copy {
+  display: grid;
+  gap: 2px;
+  flex: none;
+  max-width: 46%;
+}
+.bento-jar-copy > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4f5b49;
+}
+.bento-jar-copy strong {
+  font-size: 32px;
+}
+.bento-grapes {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-content: flex-start;
+  gap: 4px;
+  flex: 1;
+  justify-content: flex-end;
+}
+.bento-grapes i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  animation: bento-drop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+.bento-grapes .is-grape {
+  background: #7d3f9e;
+}
+.bento-grapes .is-apricot {
+  background: #f39a6b;
+}
+.bento-grapes .is-sage {
+  background: #6f9a5b;
+}
+.bento-grapes .is-empty {
+  border: 2px dashed rgba(79, 91, 73, 0.35);
+}
+@keyframes bento-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bento-grapes i {
+    animation: none;
+  }
+}
+
+/* 포동이's prompt cards: swipe sideways, one black pill each. */
+.home-prompts {
+  margin-top: 12px;
+}
+.home-prompts h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 800;
+}
+.home-prompt-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 78%;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.home-prompt-row::-webkit-scrollbar {
+  display: none;
+}
+.home-prompt {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 18px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #f6f3f9 40%, #fde9dc);
+  scroll-snap-align: start;
+}
+.home-prompt:nth-child(2) {
+  background: linear-gradient(160deg, #f6f3f9 40%, #e2efd9);
+}
+.home-prompt:nth-child(3) {
+  background: linear-gradient(160deg, #f6f3f9 40%, #ecdff5);
+}
+.home-prompt > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b6474;
+}
+.home-prompt strong {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #17151c;
+}
+.home-prompt small {
+  color: #6b6474;
+}
+.home-prompt button {
+  justify-self: start;
+  margin-top: 10px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #17151c;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (min-width: 900px) {
+  .home-bento {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .bento-go,
+  .bento-poster {
+    grid-row: span 2;
+  }
+  .bento-jar {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+  .home-prompt-row {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}

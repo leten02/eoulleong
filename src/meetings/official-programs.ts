@@ -1,5 +1,5 @@
 import type { OfficialProgram } from "../api/community-types";
-import { koreanToday } from "../lib/time";
+import { daysUntil, koreanToday } from "../lib/time";
 
 export function programRecruiting(program: OfficialProgram, now = Date.now()) {
   return programRegistration(program, now) === "open";
@@ -26,8 +26,6 @@ export function programQuota(capacity: number) {
 /** "D-3", "오늘 마감" or "마감" for the official application deadline; null when none is announced. */
 export function programDeadline(program: OfficialProgram, now = Date.now()) {
   if (!program.registrationEnd) return null;
-  const days = Math.round(
-    (Date.parse(program.registrationEnd) - Date.parse(koreanToday(now))) / 86400e3,
-  );
+  const days = daysUntil(program.registrationEnd, now);
   return days < 0 ? "마감" : days === 0 ? "오늘 마감" : `D-${days}`;
 }

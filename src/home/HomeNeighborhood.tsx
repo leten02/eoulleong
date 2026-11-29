@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { MessageCircle, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { BoardPost } from "../api/community-types";
 import { FriendAvatar } from "../characters/FriendAvatar";
-import { policyFits, weeklyQuestionPrefix, type PolicyFit } from "./home-feed";
+import { policyFits, type PolicyFit } from "./home-feed";
 
 export function HomeFeedState({
   loading,
@@ -52,14 +52,12 @@ const homes: { id: NonNullable<PolicyFit["home"]>; label: string }[] = [
 ];
 
 export default function HomeNeighborhood({
-  question,
   news,
   loadingNews,
   newsError,
   onRetry,
   onPost,
 }: {
-  question: BoardPost | null;
   news: BoardPost[];
   loadingNews: boolean;
   newsError: string;
@@ -79,28 +77,6 @@ export default function HomeNeighborhood({
   const policies = news.filter((p) => policyFits(p, fit)).slice(0, 2);
   return (
     <div className="home-neighborhood">
-      {question && (
-        <section className="home-question rounded-card" aria-labelledby="home-question-title">
-          <span className="home-question-art" aria-hidden="true">
-            <FriendAvatar tone="grape" accessory="wave" />
-          </span>
-          <div>
-            <p className="home-kicker">포동이의 이번 주 질문</p>
-            <h2 id="home-question-title">
-              {question.title.slice(weeklyQuestionPrefix.length).trim()}
-            </h2>
-            <button type="button" className="btn primary" onClick={() => onPost(question.id)}>
-              한 줄 답하기
-              {question.commentCount > 0 && (
-                <span className="home-question-count">
-                  <MessageCircle size={14} />
-                  {question.commentCount}
-                </span>
-              )}
-            </button>
-          </div>
-        </section>
-      )}
       <section aria-labelledby="home-news-title">
         <div className="home-section-heading">
           <h2 id="home-news-title">{personal ? "나한테 맞는 정책" : "옥천 청년 정책"}</h2>

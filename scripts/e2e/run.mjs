@@ -386,11 +386,11 @@ await scenario("S12 모임 취소 → 참여자 알림 · 지난 탭", async () 
 await scenario("S13 만들기 · 공유 링크 · 독바", async () => {
   await open("today");
   check(
-    "홈 제안 입구 = 약속 열기 하나",
-    await waitFor("document.querySelectorAll('.home-idea-actions button').length", "1", {
+    "홈 포동이 질문 카드 = 약속 열기 3개",
+    await waitFor("document.querySelectorAll('.home-prompt button').length", "3", {
       exact: true,
     }),
-    "1",
+    "3",
     { exact: true },
   );
   check(
@@ -666,7 +666,7 @@ await scenario("S15 화면·팝업 넘침 (320/390/768/1280)", async () => {
     await waitFor("document.querySelector('dialog[open] .live-join-flow')?'y':''", "y");
     probe(`${size} 참여 창`);
     await open("today");
-    click(".home-idea-actions .btn");
+    click(".home-prompt button");
     await waitFor("document.querySelector('dialog[open]')?'y':''", "y");
     probe(`${size} 만들기`);
     closeSheet();

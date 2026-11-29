@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CalendarDays } from "lucide-react";
 import AmbientWeather from "../../home/AmbientWeather";
+import HomeBento, { HomePrompts } from "../../home/HomeBento";
 import HomeHero from "../../home/HomeHero";
 import HomeInvitations from "../../home/HomeInvitations";
 import HomeMeetingBrowser from "../../home/HomeMeetingBrowser";
@@ -9,7 +10,6 @@ import useHomeFeed from "../../home/useHomeFeed";
 import { homeCompanionList, homeInvitations, homeNews, weeklyQuestion } from "../../home/home-feed";
 import { NotificationBell } from "../../notifications/Notifications";
 import type { CommunityEvent } from "../../api/community-types";
-import MascotMotion from "../../characters/MascotMotion";
 import { useApp } from "../useAppState";
 
 function HomeOverview() {
@@ -53,8 +53,20 @@ function HomeOverview() {
       <div className="home-weather-row">
         <AmbientWeather value={ambient} />
       </div>
-      <HomeHero next={nextMeeting} onNext={() => nextMeeting && openRoom(nextMeeting.id)} />
+      <HomeHero />
       <div className="home-live-content">
+        <HomeBento
+          events={companionList}
+          mine={boot?.mine || []}
+          next={nextMeeting}
+          question={question}
+          signedIn={!!me}
+          onOpen={open}
+          onQuestion={(id) => go("community", id)}
+          onNext={() => nextMeeting && openRoom(nextMeeting.id)}
+          onPropose={() => begin("create")}
+          onMine={() => go("evening")}
+        />
         <HomeInvitations
           events={companionList}
           joinedIds={joinedIds}
@@ -64,26 +76,8 @@ function HomeOverview() {
           onBrowse={() => setBrowse(true)}
           onPropose={() => begin("create")}
         />
-        <section
-          className="home-idea-entry rounded-card bg-grape-100"
-          aria-labelledby="home-idea-title"
-        >
-          <div className="home-idea-art" aria-hidden="true">
-            <MascotMotion action="wait" />
-          </div>
-          <div>
-            <p className="home-kicker">찾는 약속이 없다면</p>
-            <h2 id="home-idea-title">점심 한 끼부터 열어봐요</h2>
-            <p>점심, 퇴근 직후, 주말 중 편한 시간으로. 가입도 회비도 없어요.</p>
-          </div>
-          <div className="home-idea-actions">
-            <button type="button" className="btn primary" onClick={() => begin("create")}>
-              포동이랑 약속 열기
-            </button>
-          </div>
-        </section>
+        <HomePrompts onPropose={() => begin("create")} />
         <HomeNeighborhood
-          question={question}
           news={news}
           loadingNews={!boot || (!!boot.boardEnabled && feed.news.loading)}
           newsError={!boot ? bootError : feed.news.error}

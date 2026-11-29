@@ -98,3 +98,52 @@ export function policyFits(post: BoardPost, fit: PolicyFit) {
   if (fit.home && fit.home !== "okcheon" && mustLiveLocal) return false;
   return true;
 }
+
+/**
+ * The home clock tile. Weekdays before 18:00 count down to the usual 퇴근 time;
+ * after that (and on weekends) it counts what is still open today or this weekend.
+ */
+export function workClock(events: readonly CommunityEvent[], now = Date.now()) {
+  const d = new Date(now + 9 * 3600000);
+  const day = d.getUTCDay(),
+    minutes = d.getUTCHours() * 60 + d.getUTCMinutes();
+  const weekend = day === 0 || day === 6;
+  if (!weekend && minutes >= 9 * 60 && minutes < 18 * 60) {
+    const left = 18 * 60 - minutes;
+    return {
+      label: "퇴근까지",
+      value: left >= 60 ? `${Math.floor(left / 60)}h ${left % 60}m` : `${left}m`,
+    };
+  }
+  const slot: TimeSlot = weekend ? "weekend" : "today";
+  const count = events.filter((e) => inTimeSlot(e, slot, now) && Date.parse(e.endsAt) > now).length;
+  return { label: weekend ? "이번 주말 약속" : "오늘 남은 약속", value: `${count}개` };
+}
+
+/** Days from today (Korea) until a YYYY-MM-DD date; 0 means today. */
+export function daysUntil(date: string, now = Date.now()) {
+  return Math.round(
+    (Date.parse(date + "T00:00:00Z") - Date.parse(koreanToday(now) + "T00:00:00Z")) / 86400000,
+  );
+}
+
+/** The official program to feature: most people going, then the soonest deadline, then start. */
+export function featuredProgram(events: readonly CommunityEvent[]) {
+  return (
+    [...events]
+      .filter((e) => e.external)
+      .sort(
+        (a, b) =>
+          (b.companions?.count || 0) - (a.companions?.count || 0) ||
+          (a.external!.registrationEnd || "9999").localeCompare(
+            b.external!.registrationEnd || "9999",
+          ) ||
+          Date.parse(a.startsAt) - Date.parse(b.startsAt),
+      )[0] || null
+  );
+}
+
+/** One grape per meeting that actually happened (not an official program, not cancelled, over). */
+export function grapesOf(mine: readonly CommunityEvent[], now = Date.now()) {
+  return mine.filter((e) => !e.external && e.status !== "cancelled" && Date.parse(e.endsAt) <= now);
+}

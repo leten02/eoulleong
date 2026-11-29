@@ -104,40 +104,47 @@
   background: var(--leaf-100);
   color: var(--leaf-700);
 }
-.bento-grapes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 2px;
+.bento-jar {
+  position: relative;
+  padding-right: 100px;
 }
-.bento-grapes i {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
+.bento-bunch {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 76px;
+  height: 86px;
+  transform: translateY(-50%);
+}
+.bunch-stem {
+  fill: none;
+  stroke: var(--leaf-700);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.bunch-leaf {
+  fill: var(--leaf-500);
+}
+.bento-bunch circle.is-full {
+  fill: var(--grape-500);
+  transform-box: fill-box;
+  transform-origin: center;
   animation: bento-drop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
-  animation-delay: calc(var(--i) * 60ms);
+  animation-delay: calc(var(--i) * 70ms);
 }
-.bento-grapes .is-grape {
-  background: var(--grape-500);
-}
-.bento-grapes .is-apricot {
-  background: var(--apricot-500);
-}
-.bento-grapes .is-sage {
-  background: var(--leaf-500);
-}
-.bento-grapes .is-empty {
-  border: 2px dashed var(--leaf-500);
-  opacity: 0.45;
+.bento-bunch circle.is-empty {
+  fill: #fff;
+  stroke: var(--grape-200);
+  stroke-width: 1.6;
 }
 @keyframes bento-drop {
   from {
     opacity: 0;
-    transform: translateY(-16px);
+    transform: translateY(-8px) scale(0.6);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bento-grapes i {
+  .bento-bunch circle {
     animation: none;
   }
 }

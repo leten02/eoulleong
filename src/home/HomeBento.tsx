@@ -14,7 +14,29 @@ function useMinute() {
   return now;
 }
 
-const grapeTones = ["grape", "apricot", "sage"] as const;
+// A bunch of ten: rows of 4, 3, 2, 1 under a leaf. Grapes fill from the top as meetings happen;
+// past ten, every grape is full and the count in the tile says the rest.
+const bunch = [4, 3, 2, 1].flatMap((n, row) =>
+  Array.from({ length: n }, (_, i) => ({ x: 32 - (n - 1) * 7.5 + i * 15, y: 22 + row * 13 })),
+);
+function GrapeBunch({ filled }: { filled: number }) {
+  return (
+    <svg className="bento-bunch" viewBox="0 0 64 72" aria-hidden="true">
+      <path d="M32 15 C31 10 33 6 36 3" className="bunch-stem" />
+      <path d="M34 9 C40 2 50 3 53 8 C47 12 40 13 34 9 Z" className="bunch-leaf" />
+      {bunch.map((g, i) => (
+        <circle
+          key={i}
+          cx={g.x}
+          cy={g.y}
+          r={7.4}
+          className={i < filled ? "is-full" : "is-empty"}
+          style={{ ["--i" as string]: i }}
+        />
+      ))}
+    </svg>
+  );
+}
 
 // Top of home: a 2x2 summary (one row on desktop). Each tile is a label, one line that matters,
 // and a short note; tapping goes where the detail lives. Only real numbers, no big zeros.
@@ -100,22 +122,9 @@ export default function HomeBento({
       )}
       <button type="button" className="bento-tile bento-jar" onClick={onMine}>
         <span className="bento-hand">내 포도알</span>
-        <span className="bento-grapes" aria-hidden="true">
-          {Array.from({ length: Math.max(grapes.length, 6) }, (_, i) => (
-            <i
-              key={i}
-              className={i < grapes.length ? `is-${grapeTones[i % 3]}` : "is-empty"}
-              style={{ ["--i" as string]: i }}
-            />
-          ))}
-        </span>
-        <small>
-          {grapes.length
-            ? `다녀온 약속 ${grapes.length}번`
-            : signedIn
-              ? "첫 약속에서 열려요"
-              : "만날 때마다 한 알씩"}
-        </small>
+        <strong>{grapes.length ? `${grapes.length}알` : "아직 빈 송이"}</strong>
+        <GrapeBunch filled={grapes.length} />
+        <small>{signedIn ? "다녀온 약속마다 한 알" : "만날 때마다 한 알씩"}</small>
       </button>
     </section>
   );

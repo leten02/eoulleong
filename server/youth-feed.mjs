@@ -8,6 +8,7 @@ import { chatProvider, chatRequest } from "./ai-provider.mjs";
 import { database } from "./community-db.mjs";
 import { validateOperation } from "./community-validation.mjs";
 import { runWeeklyQuestion } from "./weekly-question.mjs";
+import { runEdulifeFeed } from "./edulife-feed.mjs";
 
 const SITE = "https://www.youthcenter.go.kr";
 export const POLICY_AUTHOR = "system:policy-editorial";
@@ -408,11 +409,20 @@ export function createYouthFeedHandler(env = process.env) {
         console.error("Weekly question failed", { message: e?.message });
         return null;
       });
+      // Official classes from the county portal; a portal outage does not stop the policy feed.
+      const classes =
+        env.EDULIFE_FEED_ENABLED === "false"
+          ? null
+          : await runEdulifeFeed(env, sql).catch((e) => {
+              console.error("Edulife feed failed", { message: e?.message });
+              return null;
+            });
       const posted = await runYouthFeed(env, query);
       return send(200, {
         policies: posted.policies.length,
         content: posted.content.length,
         question: question?.week || null,
+        classes: classes?.published ?? null,
       });
     } catch (e) {
       console.error("Youth feed failed", { code: e?.code || "unknown", message: e?.message });

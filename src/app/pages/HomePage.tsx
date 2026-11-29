@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CalendarDays } from "lucide-react";
 import AmbientWeather from "../../home/AmbientWeather";
-import HomeBento, { HomePrompts, HomeRhythm } from "../../home/HomeBento";
+import HomeBento, { HomePrompts } from "../../home/HomeBento";
 import HomeHero from "../../home/HomeHero";
 import HomeInvitations from "../../home/HomeInvitations";
 import HomeMeetingBrowser from "../../home/HomeMeetingBrowser";
@@ -58,9 +58,14 @@ function HomeOverview() {
         <HomeBento
           events={companionList}
           next={nextMeeting}
+          mine={boot?.mine || []}
+          question={question}
+          signedIn={!!me}
           onOpen={open}
           onNext={() => nextMeeting && openRoom(nextMeeting.id)}
           onPropose={() => begin("create")}
+          onQuestion={(id) => go("community", id)}
+          onMine={() => go("evening")}
         />
         <HomeInvitations
           events={companionList}
@@ -72,13 +77,6 @@ function HomeOverview() {
           onPropose={() => begin("create")}
         />
         <HomePrompts onPropose={() => begin("create")} />
-        <HomeRhythm
-          mine={boot?.mine || []}
-          question={question}
-          signedIn={!!me}
-          onQuestion={(id) => go("community", id)}
-          onMine={() => go("evening")}
-        />
         <HomeNeighborhood
           news={news}
           loadingNews={!boot || (!!boot.boardEnabled && feed.news.loading)}

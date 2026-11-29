@@ -1,14 +1,14 @@
 import type { BoardPost, CommunityEvent } from "../api/community-types";
 import { koreanToday } from "../lib/time";
 import { orderState } from "../orders/shared-orders";
-import { programRecruiting } from "../meetings/official-programs";
 
 // Public home never fills empty slots with sample, cancelled or already-ended activities.
 export function homeInvitations(events: readonly CommunityEvent[], now = Date.now()) {
   return [...events]
     .filter((e) => {
       if (e.isExample || e.status !== "open") return false;
-      if (e.external) return Date.parse(e.endsAt) > now && programRecruiting(e.external, now);
+      // Selected people still look for companions after registration closes, until the program starts.
+      if (e.external) return Date.parse(e.startsAt) > now;
       if (e.order)
         return (
           ["collecting", "ready"].includes(orderState(e.order, false, now)) &&
@@ -46,4 +46,55 @@ export function homeNews(posts: readonly BoardPost[], now = Date.now()) {
         (a.policy!.deadline || "9999").localeCompare(b.policy!.deadline || "9999") ||
         Date.parse(b.createdAt) - Date.parse(a.createdAt),
     );
+}
+
+export type TimeSlot = "all" | "lunch" | "after-work" | "weekend" | "today";
+export const timeSlots: { id: TimeSlot; label: string }[] = [
+  { id: "all", label: "전체" },
+  { id: "lunch", label: "점심" },
+  { id: "after-work", label: "퇴근 직후" },
+  { id: "weekend", label: "주말" },
+  { id: "today", label: "오늘" },
+];
+/** Korea time parts of an instant: weekday (0=Sun), hour and date. */
+function kst(at: string) {
+  const d = new Date(Date.parse(at) + 9 * 3600000);
+  return { day: d.getUTCDay(), hour: d.getUTCHours(), date: d.toISOString().slice(0, 10) };
+}
+export function inTimeSlot(event: CommunityEvent, slot: TimeSlot, now = Date.now()) {
+  if (slot === "all") return true;
+  if (event.order?.scheduleTbd) return false;
+  const t = kst(event.startsAt);
+  if (slot === "today") return t.date === koreanToday(now);
+  if (slot === "weekend") return t.day === 0 || t.day === 6;
+  if (slot === "lunch") return t.day > 0 && t.day < 6 && t.hour >= 11 && t.hour < 14;
+  return t.day > 0 && t.day < 6 && t.hour >= 17 && t.hour < 21;
+}
+/** Home's "같이 갈 사람을 찾아요": meetings and official programs, not group orders. */
+export function homeCompanionList(events: readonly CommunityEvent[], now = Date.now()) {
+  return homeInvitations(events, now).filter((e) => !e.order);
+}
+
+export const weeklyQuestionPrefix = "[이번 주 질문]";
+/** 포동이's newest weekly question among the loaded stories, if any. */
+export function weeklyQuestion(posts: readonly BoardPost[]) {
+  return (
+    [...posts]
+      .filter((p) => p.title.startsWith(weeklyQuestionPrefix))
+      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0] || null
+  );
+}
+
+export type PolicyFit = { age: number | null; home: "okcheon" | "daejeon" | "other" | null };
+/**
+ * Narrows policies with what the notice itself says (age range, where you must live).
+ * It never decides eligibility; unclear notices stay in the list.
+ */
+export function policyFits(post: BoardPost, fit: PolicyFit) {
+  const text = `${post.title} ${post.policy?.eligibility || ""}`;
+  const range = /만?\s*(\d{2})\s*[~∼-]\s*(\d{2})\s*세/.exec(text);
+  if (fit.age != null && range && (fit.age < +range[1] || fit.age > +range[2])) return false;
+  const mustLiveLocal = /(옥천|충북|충청북도)[^.]{0,14}(거주|주민|전입)/.test(text);
+  if (fit.home && fit.home !== "okcheon" && mustLiveLocal) return false;
+  return true;
 }

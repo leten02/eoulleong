@@ -166,11 +166,13 @@ export default function BoardThreadView({
               <span className={"board-category category-" + post!.category}>
                 {post!.proposal
                   ? "모임 제안"
-                  : post!.recap
-                    ? "모임 후기"
-                    : post!.poll
-                      ? "밸런스 게임"
-                      : labels[post!.category]}
+                  : post!.program
+                    ? "같이 가요"
+                    : post!.recap
+                      ? "모임 후기"
+                      : post!.poll
+                        ? "밸런스 게임"
+                        : labels[post!.category]}
               </span>
               {post!.title && <h2>{post!.title}</h2>}
               <p className="board-body">{post!.body}</p>
@@ -231,7 +233,7 @@ export default function BoardThreadView({
             onLogin={onLogin}
           />
           <div className="board-replies-heading">
-            <h3>답글 {post!.commentCount}</h3>
+            <h3>{post!.commentCount ? `답글 ${post!.commentCount}` : "첫 답글을 남겨 주세요"}</h3>
             <span>{moreLoaded.current ? "새 답글은 새로고침해 주세요" : "10초마다 새로 확인"}</span>
           </div>
           {notice && (

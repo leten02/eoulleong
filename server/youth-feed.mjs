@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { chatProvider, chatRequest } from "./ai-provider.mjs";
 import { database } from "./community-db.mjs";
 import { validateOperation } from "./community-validation.mjs";
+import { runWeeklyQuestion } from "./weekly-question.mjs";
 
 const SITE = "https://www.youthcenter.go.kr";
 export const POLICY_AUTHOR = "system:policy-editorial";
@@ -401,10 +402,17 @@ export function createYouthFeedHandler(env = process.env) {
     if (env.YOUTH_FEED_ENABLED === "false") return send(200, { skipped: true });
     try {
       const sql = await database(env.DATABASE_URL);
-      const posted = await runYouthFeed(env, (text, params) => sql.unsafe(text, params));
+      const query = (text, params) => sql.unsafe(text, params);
+      // The weekly question does not depend on the youth center API being up.
+      const question = await runWeeklyQuestion(query).catch((e) => {
+        console.error("Weekly question failed", { message: e?.message });
+        return null;
+      });
+      const posted = await runYouthFeed(env, query);
       return send(200, {
         policies: posted.policies.length,
         content: posted.content.length,
+        question: question?.week || null,
       });
     } catch (e) {
       console.error("Youth feed failed", { code: e?.code || "unknown", message: e?.message });

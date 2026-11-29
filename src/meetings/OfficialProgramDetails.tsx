@@ -1,6 +1,7 @@
 import { CalendarDays, MapPin, Users } from "lucide-react";
 import type { CommunityEvent } from "../api/community-types";
 import OfficialProgramPoster from "./OfficialProgramPoster";
+import ProgramCompanions from "./ProgramCompanions";
 import MeetingCoverFigure from "./MeetingCoverFigure";
 import { officialProgramPoster } from "./official-program-posters";
 import { dateText } from "../lib/time";
@@ -13,10 +14,11 @@ export default function OfficialProgramDetails({ event }: { event: CommunityEven
   return (
     <section className="official-program-details">
       <span className="official-program-label">
-        {program.publisher} · {programStatusLabel(program)}
+        운영: {program.publisher} · 동행 찾기: 어울렁 · {programStatusLabel(program)}
       </span>
       <h3>{event.title}</h3>
       <p className="official-program-summary">{event.description}</p>
+      <ProgramCompanions event={event} />
       {officialProgramPoster(program) ? (
         <OfficialProgramPoster program={program} />
       ) : (

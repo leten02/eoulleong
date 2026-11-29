@@ -137,3 +137,129 @@
     border-radius: 16px;
   }
 }
+
+/* ---- Compact cards: the 같이 가요 action, not the poster, leads. ---- */
+.home-invitation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.home-invitation-media {
+  aspect-ratio: 4 / 3;
+}
+.home-invitation-media .meeting-cover-image,
+.home-invitation-media .meeting-cover-image > img {
+  object-fit: cover;
+  object-position: center top;
+}
+.home-invitation-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+}
+.home-invitation-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--primary, #7b3694);
+  color: #fff;
+  font: 700 14px/1 var(--font-body);
+}
+.home-invitation-go b {
+  padding: 3px 7px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 22%);
+  font-size: 12px;
+}
+.home-invitation-actions a {
+  color: var(--text-support);
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
+.home-slot-chips {
+  display: flex;
+  gap: 8px;
+  margin: -6px 0 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.home-slot-chips button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #e4dbe8;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--text-strong);
+  font: 600 14px/1 var(--font-body);
+}
+.home-slot-chips button[aria-pressed="true"] {
+  border-color: var(--primary, #7b3694);
+  background: var(--primary, #7b3694);
+  color: #fff;
+}
+.home-feed-empty > div {
+  display: flex;
+  gap: 16px;
+}
+@media (max-width: 700px) {
+  .home-invitation-grid {
+    gap: 14px;
+  }
+  .home-invitation {
+    padding: 12px;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow:
+      0 1px 0 rgb(60 36 71 / 6%),
+      0 6px 18px rgb(60 36 71 / 6%);
+  }
+  .home-invitation-open {
+    flex-direction: row;
+    gap: 14px;
+    align-items: stretch;
+  }
+  .home-invitation-media {
+    flex: none;
+    width: 92px;
+    height: 92px;
+    aspect-ratio: auto;
+    border-radius: 14px;
+  }
+  .home-invitation-copy {
+    padding: 0;
+  }
+  .home-invitation-title {
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .home-invitation-when {
+    padding-top: 4px;
+  }
+}
+@media (min-width: 701px) {
+  .home-invitation-media {
+    aspect-ratio: 16 / 10;
+  }
+}
+@media (max-width: 700px) {
+  /* Small thumbnails keep their labels readable without covering the picture. */
+  .home-invitation-media .meeting-cover-credit {
+    right: 4px;
+    bottom: 4px;
+    padding: 1px 5px;
+    font-size: 9px;
+  }
+  .home-invitation-badge {
+    top: 4px;
+    left: 4px;
+    padding: 2px 6px;
+    font-size: 10px;
+  }
+}

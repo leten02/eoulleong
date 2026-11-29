@@ -41,7 +41,7 @@ await scenario("S1 홈 둘러보기", async () => {
     await waitFor(text(".home-invitation-grid"), "배드민턴"),
     "배드민턴",
   );
-  click(".home-find");
+  click(".home-browse");
   fill(".home-browser-tools input", "배드민턴");
   check("검색한 약속만 보기", await waitFor(text(".home-browser-list"), "배드민턴"), "배드민턴");
   fill(".home-browser-tools input", "없는 취미 987");
@@ -151,7 +151,7 @@ await scenario("S4b 대화방 · 안 읽은 메시지", async () => {
 
 await scenario("S5 메뉴 고르는 함께 주문", async () => {
   await open("today");
-  click(".home-find");
+  click(".home-browse");
   fill(".home-browser-tools input", "도시락");
   await waitFor(text(".home-browser-list"), "도시락");
   click(".home-browser-list .home-invitation-open", "도시락");
@@ -386,11 +386,11 @@ await scenario("S12 모임 취소 → 참여자 알림 · 지난 탭", async () 
 await scenario("S13 만들기 · 공유 링크 · 독바", async () => {
   await open("today");
   check(
-    "홈 제안 입구 = 모임과 함께 주문",
-    await waitFor("document.querySelectorAll('.home-idea-actions button').length", "2", {
+    "홈 제안 입구 = 약속 열기 하나",
+    await waitFor("document.querySelectorAll('.home-idea-actions button').length", "1", {
       exact: true,
     }),
-    "2",
+    "1",
     { exact: true },
   );
   check(
@@ -570,7 +570,7 @@ await scenario("S17 밸런스 게임 투표: 올리기 → 고르기 → 바꾸�
 await scenario("S18 청년이랑 공식 모집: 홈 검색·상세·지도에서 외부 신청 구분", async () => {
   await login("guest");
   await open("today");
-  click(".home-find");
+  click(".home-browse");
   fill(".home-browser-tools input", "한 끼 밥상");
   await waitFor(text(".home-browser-list"), "한 끼 밥상");
   click(".home-browser-list .home-invitation-open", "한 끼 밥상");
@@ -587,6 +587,22 @@ await scenario("S18 청년이랑 공식 모집: 홈 검색·상세·지도에서
     { exact: true },
   );
   shot("s18-official-detail");
+  js(
+    `(()=>{const i=document.querySelectorAll('.program-companions-form input');const set=(el,v)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}))};set(i[0],'퇴근한동동');set(i[1],'혼자 가기 어색해요')})()`,
+  );
+  click(".program-companions-form button", "같이 가요");
+  check(
+    "같이 가요 남김",
+    await waitFor(text(".program-companions-people"), "혼자 가기 어색해요"),
+    "혼자 가기 어색해요",
+  );
+  click(".program-companions-mine button", "인사하기");
+  check(
+    "포동이가 연 인사 스레드",
+    await waitFor(text(".post-program"), "같이 가요 1명"),
+    "같이 가요 1명",
+  );
+  closeSheet();
   await open("map");
   fill(".map-page-search input", "청년이랑");
   await waitFor(text(".home-meeting-map"), "옥가락지");

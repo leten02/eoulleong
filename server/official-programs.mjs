@@ -1,5 +1,11 @@
 // Used by the operator import command, not by public write requests.
-const allowed = new Set(["www.instagram.com", "instagram.com", "form.naver.com", "linktr.ee"]);
+const allowed = new Set([
+  "www.instagram.com",
+  "instagram.com",
+  "form.naver.com",
+  "linktr.ee",
+  "www.oc.go.kr",
+]);
 function text(value, name, min = 1, max = 1500) {
   if (typeof value !== "string" || value.trim().length < min || value.trim().length > max)
     throw Error(`Invalid program ${name}`);

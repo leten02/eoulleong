@@ -1,3 +1,4 @@
+import { programRegistration } from "../meetings/official-programs";
 import type { BoardPost, CommunityEvent } from "../api/community-types";
 import { koreanToday } from "../lib/time";
 import { orderState } from "../orders/shared-orders";
@@ -128,12 +129,14 @@ export function daysUntil(date: string, now = Date.now()) {
 }
 
 /** The official program to feature: most people going, then the soonest deadline, then start. */
-export function featuredProgram(events: readonly CommunityEvent[]) {
+export function featuredProgram(events: readonly CommunityEvent[], now = Date.now()) {
+  const open = (e: CommunityEvent) => (programRegistration(e.external!, now) === "closed" ? 0 : 1);
   return (
     [...events]
       .filter((e) => e.external)
       .sort(
         (a, b) =>
+          open(b) - open(a) ||
           (b.companions?.count || 0) - (a.companions?.count || 0) ||
           (a.external!.registrationEnd || "9999").localeCompare(
             b.external!.registrationEnd || "9999",

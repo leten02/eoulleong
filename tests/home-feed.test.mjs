@@ -233,9 +233,13 @@ test("bento features the program most people go to, counts days in Korea time an
   const a = prog("a", 0, "2026-12-03", "2026-12-07T19:00:00+09:00");
   const b = prog("b", 2, "2026-12-05", "2026-12-08T19:00:00+09:00");
   const c = prog("c", 0, "2026-12-01", "2026-12-09T19:00:00+09:00");
-  assert.equal(featuredProgram([a, b, c, { id: "meet", startsAt: "x" }]).id, "b");
-  assert.equal(featuredProgram([a, c]).id, "c");
-  assert.equal(featuredProgram([{ id: "meet" }]), null);
+  const day = Date.parse("2026-11-29T12:00:00+09:00");
+  assert.equal(featuredProgram([a, b, c, { id: "meet", startsAt: "x" }], day).id, "b");
+  assert.equal(featuredProgram([a, c], day).id, "c");
+  assert.equal(featuredProgram([{ id: "meet" }], day), null);
+  // A closed program never beats one still open, even with more people going.
+  const closed = prog("z", 5, "2026-11-20", "2026-12-01T19:00:00+09:00");
+  assert.equal(featuredProgram([closed, a], day).id, "a");
   // 23:30 KST on Nov 29 is still Nov 29 in Korea.
   assert.equal(daysUntil("2026-12-03", Date.parse("2026-11-29T23:30:00+09:00")), 4);
   assert.equal(daysUntil("2026-11-29", Date.parse("2026-11-29T00:10:00+09:00")), 0);

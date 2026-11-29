@@ -17,136 +17,135 @@ function useMinute() {
 
 const grapeTones = ["grape", "apricot", "sage"] as const;
 
-// Home at a glance: only real numbers (time, deadlines, people going, meetings attended).
+// Top of home: the one official program worth going to, then my next step. Only real numbers;
+// a number that would read 0 is replaced by an invitation.
 export default function HomeBento({
   events,
-  mine,
   next,
-  question,
-  signedIn,
   onOpen,
-  onQuestion,
   onNext,
   onPropose,
-  onMine,
 }: {
   events: CommunityEvent[];
-  mine: CommunityEvent[];
   next: CommunityEvent | null;
-  question: BoardPost | null;
-  signedIn: boolean;
   onOpen: (event: CommunityEvent) => void;
-  onQuestion: (id: string) => void;
   onNext: () => void;
   onPropose: () => void;
-  onMine: () => void;
 }) {
   const now = useMinute();
   const clock = workClock(events, now);
+  const workday = clock.label === "퇴근까지";
   const program = featuredProgram(events);
   const deadline = program?.external?.registrationEnd
     ? daysUntil(program.external.registrationEnd, now)
     : null;
   const going = program?.companions?.count || 0;
-  const grapes = grapesOf(mine, now);
   const nextDays = next ? daysUntil(next.date, now) : null;
   return (
     <section className="home-bento" aria-label="오늘의 어울렁">
-      <div className={`bento-tile bento-stat${program ? "" : " bento-wide"}`}>
-        <span>{clock.label}</span>
-        <strong>{clock.value}</strong>
-      </div>
-      {program && (
-        <button type="button" className="bento-tile bento-stat" onClick={() => onOpen(program)}>
-          <span>{program.external!.publisher} 신청</span>
-          <strong>
-            {deadline == null || deadline < 0
-              ? "마감"
-              : deadline === 0
-                ? "오늘 마감"
-                : `D-${deadline}`}
-          </strong>
-        </button>
-      )}
       {program && (
         <button
           type="button"
-          className="bento-tile bento-go"
+          className="bento-tile bento-program"
           onClick={() => onOpen(program)}
           aria-label={`${program.title} 같이 갈 사람 보기`}
         >
-          <span className="bento-faces" aria-hidden="true">
-            {(program.companions?.people || []).slice(0, 3).map((p, i) => (
-              <FriendAvatar key={i} tone={p.avatar} />
-            ))}
-            {going === 0 && <FriendAvatar tone="grape" accessory="wave" />}
+          <span className="bento-program-poster">
+            <MeetingCoverImage event={program} />
           </span>
-          <strong>{going > 0 ? `같이 가요 ${going}명` : "첫 번째로 같이 가요"}</strong>
-          <small>{program.title}</small>
+          <span className="bento-program-copy">
+            <span className="bento-hand">
+              {program.external!.publisher} 신청
+              {deadline != null && deadline >= 0 && (
+                <b>{deadline === 0 ? "오늘 마감" : `D-${deadline}`}</b>
+              )}
+            </span>
+            <strong>{program.title}</strong>
+            <small>
+              {dateText(program.date)} {program.start}
+            </small>
+            <span className="bento-program-go">
+              <span className="bento-faces" aria-hidden="true">
+                {(program.companions?.people || []).slice(0, 3).map((p, i) => (
+                  <FriendAvatar key={i} tone={p.avatar} />
+                ))}
+                {going === 0 && <FriendAvatar tone="grape" accessory="wave" />}
+              </span>
+              {going > 0 ? `같이 가요 ${going}명` : "같이 갈 첫 사람 되기"}
+            </span>
+          </span>
         </button>
       )}
-      {program && (
+      {workday && (
+        <div className="bento-tile bento-clock">
+          <span className="bento-hand">퇴근까지</span>
+          <strong>{clock.value}</strong>
+        </div>
+      )}
+      {next ? (
         <button
           type="button"
-          className="bento-tile bento-poster"
-          onClick={() => onOpen(program)}
-          aria-label={`${program.title} 포스터 보기`}
+          className={`bento-tile bento-next${workday ? "" : " bento-wide"}`}
+          onClick={onNext}
         >
-          <MeetingCoverImage event={program} />
-          <span className="bento-pill">
-            {dateText(program.date)} {program.start}
-          </span>
+          <span className="bento-hand">내 다음 약속</span>
+          <strong>{nextDays === 0 ? "오늘" : nextDays === 1 ? "내일" : `D-${nextDays}`}</strong>
+          <small>{next.title}</small>
+          <FriendAvatar tone="apricot" accessory="wave" />
+        </button>
+      ) : (
+        <button
+          type="button"
+          className={`bento-tile bento-open${workday ? "" : " bento-wide"}`}
+          onClick={onPropose}
+        >
+          <span className="bento-hand">이번 주 첫 약속</span>
+          <strong>열어 볼까요?</strong>
+          <span className="bento-pill-button">약속 열기 ＋</span>
+          <FriendAvatar tone="grape" accessory="wave" />
         </button>
       )}
+    </section>
+  );
+}
+
+/** Further down: this week's question and the grapes I've earned. */
+export function HomeRhythm({
+  mine,
+  question,
+  signedIn,
+  onQuestion,
+  onMine,
+}: {
+  mine: CommunityEvent[];
+  question: BoardPost | null;
+  signedIn: boolean;
+  onQuestion: (id: string) => void;
+  onMine: () => void;
+}) {
+  const now = useMinute();
+  const grapes = grapesOf(mine, now);
+  return (
+    <section className="home-bento home-rhythm" aria-label="이번 주 어울렁">
       {question && (
         <button
           type="button"
           className="bento-tile bento-question"
           onClick={() => onQuestion(question.id)}
         >
-          <span className="bento-who">
-            <FriendAvatar tone="grape" accessory="wave" />
-            포동이
-          </span>
+          <span className="bento-hand">포동이의 이번 주 질문</span>
           <strong>{question.title.slice(weeklyQuestionPrefix.length).trim()}</strong>
           <small>
             {question.commentCount > 0 ? `답 ${question.commentCount}개` : "첫 답을 남겨 주세요"}
           </small>
         </button>
       )}
-      {next ? (
-        <button
-          type="button"
-          className={`bento-tile bento-next${question ? "" : " bento-wide"}`}
-          onClick={onNext}
-        >
-          <span>내 다음 약속</span>
-          <strong>{nextDays === 0 ? "오늘" : nextDays === 1 ? "내일" : `D-${nextDays}`}</strong>
-          <small>{next.title}</small>
-        </button>
-      ) : (
-        <button
-          type="button"
-          className={`bento-tile bento-open${question ? "" : " bento-wide"}`}
-          onClick={onPropose}
-        >
-          <span>찾는 약속이 없다면</span>
-          <strong>약속 열기 ＋</strong>
-          <small>점심 한 끼부터</small>
-        </button>
-      )}
-      <button type="button" className="bento-tile bento-jar" onClick={onMine}>
-        <span className="bento-jar-copy">
-          <span>내 포도알</span>
-          <strong>{grapes.length}</strong>
-          <small>
-            {!signedIn
-              ? "만날 때마다 한 알씩 열려요"
-              : grapes.length
-                ? "다녀온 약속만큼 열렸어요"
-                : "첫 약속에서 첫 알이 열려요"}
-          </small>
-        </span>
+      <button
+        type="button"
+        className={`bento-tile bento-jar${question ? "" : " bento-wide"}`}
+        onClick={onMine}
+      >
+        <span className="bento-hand">내 포도알</span>
         <span className="bento-grapes" aria-hidden="true">
           {Array.from({ length: Math.max(grapes.length, 7) }, (_, i) => (
             <i
@@ -156,6 +155,13 @@ export default function HomeBento({
             />
           ))}
         </span>
+        <small>
+          {grapes.length
+            ? `다녀온 약속 ${grapes.length}번`
+            : signedIn
+              ? "첫 약속에서 첫 알이 열려요"
+              : "만날 때마다 한 알씩 열려요"}
+        </small>
       </button>
     </section>
   );

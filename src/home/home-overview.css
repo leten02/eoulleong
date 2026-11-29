@@ -542,103 +542,165 @@
   background: var(--leaf-100);
   padding: 5px 10px;
   border-radius: 20px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 .official-program-details > h3 {
-  font: 700 27px/1.4 var(--font-display);
-  margin: 17px 0 12px;
+  font: 700 26px/1.35 var(--font-display);
+  margin: 14px 0 8px;
   overflow-wrap: anywhere;
 }
-.official-program-summary,
-.official-program-note {
-  font-size: 14px;
-  line-height: 1.8;
-  color: var(--text-support);
+.official-program-summary {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-body, #3f3a46);
   white-space: pre-line;
+}
+/* Four facts as tiles: label small, value large and dark. */
+.official-program-key {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0;
+}
+.official-program-key > div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #f4f2f7;
+  min-width: 0;
+}
+.official-program-key dt {
+  font-size: 13px;
+  font-weight: 600;
+  color: #5c5566;
+}
+.official-program-key dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.35;
+  color: #17151c;
+  overflow-wrap: anywhere;
+}
+.official-program-key dd a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #b9a6c6;
+}
+.official-program-key dd b {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #7d3f9e;
+  color: #fff;
+  font-size: 13px;
+}
+/* Fine print folds away; open it to read the conditions. */
+.official-program-more {
+  margin-top: 8px;
+  border-top: 1px solid #ece8f0;
+}
+.official-program-more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.official-program-more > summary::-webkit-details-marker {
+  display: none;
+}
+.official-program-more > summary::after {
+  content: "+";
+  font-size: 22px;
+  font-weight: 500;
+  color: #7d3f9e;
+}
+.official-program-more[open] > summary::after {
+  content: "−";
 }
 .official-program-facts {
   display: grid;
-  gap: 18px;
-  margin: 24px 0;
+  gap: 14px;
+  margin: 4px 0 18px;
 }
 .official-program-facts > div {
   display: grid;
-  grid-template-columns: 80px minmax(0, 1fr);
-  gap: 13px;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
 }
 .official-program-facts dt {
-  display: flex;
-  align-items: flex-start;
-  gap: 5px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 650;
-  color: var(--leaf-700);
-}
-.official-program-facts dt svg {
-  flex-shrink: 0;
-  margin-top: 3px;
+  color: #5c5566;
 }
 .official-program-facts dd {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.8;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #17151c;
   overflow-wrap: anywhere;
 }
-.official-program-facts dd small,
-.official-program-facts dd a {
-  display: block;
-  font-size: 12px;
-}
-.official-program-facts dd a {
-  color: var(--primary);
-  min-height: 36px;
-  padding-top: 5px;
-}
 .official-program-note {
-  background: var(--leaf-100);
-  padding: 14px 16px;
+  margin: 0 0 8px;
+  padding: 12px 14px;
   border-radius: 14px;
+  background: #f4f2f7;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #3f3a46;
+}
+.official-program-source {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--primary);
 }
 .official-program-actions {
   display: grid;
   gap: 10px;
   margin-top: 20px;
-  justify-items: center;
 }
 .official-program-actions > .btn {
   width: 100%;
   justify-content: center;
-  min-height: 48px;
+  gap: 8px;
+  min-height: 54px;
+  font-size: 16px;
+  font-weight: 750;
 }
-.official-program-actions .text-link {
-  min-height: 44px;
+.official-program-actions > p {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 650;
+  color: #3f3a46;
+}
+.official-program-dday {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
   font-size: 13px;
-}
-.official-program-checked {
-  display: block;
-  font-size: 11px;
-  color: var(--text-support);
-  line-height: 1.7;
-  margin-top: 12px;
 }
 @media (max-width: 700px) {
   .official-program-facts > div {
-    grid-template-columns: 71px minmax(0, 1fr);
+    grid-template-columns: 68px minmax(0, 1fr);
     gap: 10px;
   }
-  .official-program-facts dd {
-    font-size: 13px;
-  }
-  .official-program-facts dt {
-    font-size: 12px;
-  }
   .official-program-details > h3 {
-    font-size: 25px;
-  }
-  .official-program-summary,
-  .official-program-note {
-    font-size: 13px;
+    font-size: 24px;
   }
 }
 

@@ -574,7 +574,7 @@ await scenario("S18 청년이랑 공식 모집: 홈 검색·상세·지도에서
   fill(".home-browser-tools input", "한 끼 밥상");
   await waitFor(text(".home-browser-list"), "한 끼 밥상");
   click(".home-browser-list .home-invitation-open", "한 끼 밥상");
-  check("공식 모집 상세", await waitFor(text(".official-program-details"), "모집 4명"), "모집 4명");
+  check("공식 모집 상세", await waitFor(text(".official-program-key"), "4명"), "4명");
   check(
     "어울렁 참여로 오인하지 않음",
     js(text(".official-program-note")),
@@ -587,6 +587,8 @@ await scenario("S18 청년이랑 공식 모집: 홈 검색·상세·지도에서
     { exact: true },
   );
   shot("s18-official-detail");
+  click(".program-companions-open", "나도 같이 가요");
+  await waitFor(text(".program-companions-form"), "이번에 쓸 별명");
   js(
     `(()=>{const i=document.querySelectorAll('.program-companions-form input');const set=(el,v)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}))};set(i[0],'퇴근한동동');set(i[1],'혼자 가기 어색해요')})()`,
   );

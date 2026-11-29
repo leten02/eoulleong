@@ -3,7 +3,9 @@ import type { BoardPost, CommunityEvent } from "../api/community-types";
 import { FriendAvatar } from "../characters/FriendAvatar";
 import MeetingCoverImage from "../meetings/MeetingCoverImage";
 import { dateText } from "../lib/time";
-import { daysUntil, featuredProgram, grapesOf, weeklyQuestionPrefix, workClock } from "./home-feed";
+import { daysUntil } from "../lib/time";
+import { programDeadline } from "../meetings/official-programs";
+import { featuredProgram, grapesOf, weeklyQuestionPrefix, workClock } from "./home-feed";
 import "./home-bento.css";
 
 function useMinute() {
@@ -33,12 +35,10 @@ export default function HomeBento({
   onPropose: () => void;
 }) {
   const now = useMinute();
-  const clock = workClock(events, now);
-  const workday = clock.label === "퇴근까지";
-  const program = featuredProgram(events);
-  const deadline = program?.external?.registrationEnd
-    ? daysUntil(program.external.registrationEnd, now)
-    : null;
+  const clock = workClock(now);
+  const workday = clock !== null;
+  const program = featuredProgram(events, now);
+  const deadline = program?.external ? programDeadline(program.external, now) : null;
   const going = program?.companions?.count || 0;
   const nextDays = next ? daysUntil(next.date, now) : null;
   return (
@@ -56,9 +56,7 @@ export default function HomeBento({
           <span className="bento-program-copy">
             <span className="bento-hand">
               {program.external!.publisher} 신청
-              {deadline != null && deadline >= 0 && (
-                <b>{deadline === 0 ? "오늘 마감" : `D-${deadline}`}</b>
-              )}
+              {deadline && <b>{deadline}</b>}
             </span>
             <strong>{program.title}</strong>
             <small>
@@ -79,7 +77,7 @@ export default function HomeBento({
       {workday && (
         <div className="bento-tile bento-clock">
           <span className="bento-hand">퇴근까지</span>
-          <strong>{clock.value}</strong>
+          <strong>{clock}</strong>
         </div>
       )}
       {next ? (
@@ -89,7 +87,7 @@ export default function HomeBento({
           onClick={onNext}
         >
           <span className="bento-hand">내 다음 약속</span>
-          <strong>{nextDays === 0 ? "오늘" : nextDays === 1 ? "내일" : `D-${nextDays}`}</strong>
+          <strong>{nextDays! <= 0 ? "오늘" : nextDays === 1 ? "내일" : `D-${nextDays}`}</strong>
           <small>{next.title}</small>
           <FriendAvatar tone="apricot" accessory="wave" />
         </button>

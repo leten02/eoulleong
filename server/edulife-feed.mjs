@@ -2,21 +2,25 @@
 // can attend (weekday from 18:00, or a weekend), and publish them with the source link.
 // The portal is 공공누리 제1유형 (출처표시): every fact is copied from the official page, never rewritten,
 // and the source is named in the description. A program whose place cannot be found on the map is skipped.
-import { upsertOfficialPrograms } from "./official-programs.mjs";
+import { kstDay } from "./kst.mjs";
+import { officialProgram, upsertOfficialPrograms } from "./official-programs.mjs";
 
 const SITE = "https://www.oc.go.kr/edulife";
 export const EDULIFE_PUBLISHER = "옥천군 평생학습";
 const UA = { "User-Agent": "Mozilla/5.0 (compatible; eoulleong-bot; +https://eoulleong.kr)" };
 
+const named = { nbsp: " ", lt: "<", gt: ">", quot: '"', apos: "'", amp: "&" };
+// One pass, so "&amp;lt;" stays "&lt;".
 const decode = (s) =>
   s
     .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
+    .replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, e) =>
+      e[0] === "#"
+        ? String.fromCodePoint(
+            e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : Number(e.slice(1)),
+          )
+        : (named[e.toLowerCase()] ?? m),
+    );
 const clean = (s) => decode(s).replace(/\s+/g, " ").trim();
 
 /** Program numbers on a list page whose classes start today or later ("2026-11-29" in KST). */
@@ -24,9 +28,8 @@ export function listProgramNumbers(html, today) {
   const out = [];
   for (const row of html.split(/<tr[\s>]/).slice(1)) {
     const no = row.match(/progrmNo=(\d+)/)?.[1];
-    const dates = [...row.matchAll(/(\d{4}-\d{2}-\d{2})(?!\()/g)].map((m) => m[1]);
-    // Columns: 모집기간 (with times in parentheses), then 교육기간 start ~ end.
-    const classStart = dates[0];
+    // Columns: 번호, 과정분류, 프로그램명, 모집기간, 교육기간, 신청/정원, 상태.
+    const classStart = row.split(/<td[\s>]/)[5]?.match(/\d{4}-\d{2}-\d{2}/)?.[0];
     if (no && classStart && classStart >= today && !out.includes(no)) out.push(no);
   }
   return out;
@@ -80,24 +83,43 @@ export function parseProgramPage(html) {
   };
 }
 
-const weekend = /토요일|일요일|\(토\)|\(일\)|주말|[,\s(]토[,\s)·]|[,\s(]일[,\s)·]/;
-/** First session time ("19:00", "21:00") and whether a worker can make it. */
+const weekdayOf = (day) => new Date(day + "T12:00:00Z").getUTCDay();
+const nextDay = (day) =>
+  new Date(Date.parse(day + "T12:00:00Z") + 86400e3).toISOString().slice(0, 10);
+// "토요일", "(토)", "화·토", "수, 토" — a bare 토/일 needs a separator on both sides ("10일간" is not Sunday).
+const saturday = /토요일|[,\s(·~]토[,\s)·~]/;
+const sunday = /일요일|[,\s(·~]일[,\s)·~]/;
+
+/**
+ * The first session a worker can make: an evening (from 18:00) on the first class day, or else the
+ * first Saturday or Sunday the schedule names. `fits` is false for weekday-daytime classes.
+ */
 export function sessionOf(p) {
   const m = p.time.match(/(\d{1,2}):(\d{2})\s*[~\-–]\s*(\d{1,2}):(\d{2})/);
   if (!m || !/^\d{4}-\d{2}-\d{2}$/.test(p.classFrom)) return null;
   const pad = (h) => String(h).padStart(2, "0");
   const start = `${pad(m[1])}:${m[2]}`,
     end = `${pad(m[3])}:${m[4]}`;
-  const day = new Date(p.classFrom + "T12:00:00Z").getUTCDay();
-  const onWeekend = weekend.test(p.time) || (p.classFrom === p.classTo && (day === 0 || day === 6));
-  const afterWork = Number(m[1]) >= 18;
-  return { start, end, fits: afterWork || onWeekend };
+  if (Number(m[1]) >= 18) return { date: p.classFrom, start, end, fits: true };
+  const last = /^\d{4}-\d{2}-\d{2}$/.test(p.classTo) ? p.classTo : p.classFrom;
+  const text = ` ${p.time} `;
+  const days = [
+    ...(saturday.test(text) || /주말/.test(text) ? [6] : []),
+    ...(sunday.test(text) || /주말/.test(text) ? [0] : []),
+  ];
+  // A one-day class on a weekend fits even when the time line names no day.
+  if (!days.length && last === p.classFrom)
+    days.push(weekdayOf(p.classFrom) % 6 === 0 ? weekdayOf(p.classFrom) : -1);
+  for (let day = p.classFrom, n = 0; day <= last && n < 120; day = nextDay(day), n++)
+    if (days.includes(weekdayOf(day))) return { date: day, start, end, fits: true };
+  return { date: p.classFrom, start, end, fits: false };
 }
 
 /** The official program record, or null when it is not for workers or lacks a date. */
 export function programFrom(no, p, place) {
   const session = sessionOf(p);
-  if (!session?.fits || !p.title || !p.applyTo || !place) return null;
+  // No announced quota means no honest number to show, so the class waits for an operator.
+  if (!session?.fits || !p.title || !p.applyTo || !p.capacity || !place) return null;
   const url = `${SITE}/viewTnCnteduProgrmU.do?key=3890&progrmNo=${no}`;
   const schedule = `${p.classFrom}${p.classTo && p.classTo !== p.classFrom ? ` ~ ${p.classTo}` : ""} · ${p.time}`;
   return {
@@ -112,11 +134,11 @@ export function programFrom(no, p, place) {
       .join("\n")
       .slice(0, 1500),
     activity: "평생학습",
-    startsAt: `${p.classFrom}T${session.start}:00+09:00`,
-    endsAt: `${p.classFrom}T${session.end}:00+09:00`,
+    startsAt: `${session.date}T${session.start}:00+09:00`,
+    endsAt: `${session.date}T${session.end}:00+09:00`,
     meetingPoint: p.place.slice(0, 160),
     meetingLocation: place,
-    capacity: Math.min(Math.max(p.capacity || 1, 1), 10000),
+    capacity: Math.min(p.capacity, 10000),
     cost: p.fee ? `수강료 ${p.fee} (공식 안내 기준)` : "공식 안내에서 확인해 주세요.",
     sourceUrl: url,
     applyUrl: url,
@@ -188,13 +210,24 @@ export async function locate(place, key, fetcher = fetch) {
   return null;
 }
 
-const kst = (now) => new Date(now + 9 * 3600e3).toISOString().slice(0, 10);
-
-/** Reads the first list pages, then each upcoming program; publishes the ones for workers. */
-export async function runEdulifeFeed(env, sql, { now = Date.now(), fetcher = fetch } = {}) {
-  const today = kst(now);
+/**
+ * Reads the first list pages, then each upcoming program; publishes the ones for workers.
+ * One bad page or record is skipped, never the whole run, and the run stops at `budgetMs`.
+ */
+export async function runEdulifeFeed(
+  env,
+  sql,
+  { now = Date.now(), fetcher = fetch, budgetMs = 60e3 } = {},
+) {
+  if (!env.KAKAO_REST_API_KEY) {
+    console.warn("Edulife feed needs KAKAO_REST_API_KEY to place classes on the map");
+    return { checked: 0, published: 0, skipped: 0 };
+  }
+  const today = kstDay(now);
+  const until = Date.now() + budgetMs;
   const page = async (url) => {
-    const r = await fetcher(url, { headers: UA, signal: AbortSignal.timeout(15000) });
+    const left = Math.max(1000, Math.min(15000, until - Date.now()));
+    const r = await fetcher(url, { headers: UA, signal: AbortSignal.timeout(left) });
     if (!r.ok) throw Error(`edulife ${r.status}`);
     return r.text();
   };
@@ -206,15 +239,26 @@ export async function runEdulifeFeed(env, sql, { now = Date.now(), fetcher = fet
   const programs = [],
     skipped = [];
   for (const no of numbers.slice(0, 20)) {
-    const p = parseProgramPage(
-      await page(`${SITE}/viewTnCnteduProgrmU.do?key=3890&progrmNo=${no}`),
-    );
-    // Only classes a worker can attend and still apply to.
-    if (!sessionOf(p)?.fits || !p.applyTo || p.applyTo < today) continue;
-    const place = await locate(p.place, env.KAKAO_REST_API_KEY, fetcher).catch(() => null);
-    const program = programFrom(no, p, place);
-    if (program) programs.push(program);
-    else skipped.push({ no, place: p.place });
+    if (Date.now() > until) {
+      skipped.push({ no, reason: "time" });
+      continue;
+    }
+    try {
+      const p = parseProgramPage(
+        await page(`${SITE}/viewTnCnteduProgrmU.do?key=3890&progrmNo=${no}`),
+      );
+      // Only classes a worker can attend and still apply to.
+      if (!sessionOf(p)?.fits || !p.applyTo || p.applyTo < today) continue;
+      const place = await locate(p.place, env.KAKAO_REST_API_KEY, fetcher).catch(() => null);
+      const program = programFrom(no, p, place);
+      if (!program) {
+        skipped.push({ no, reason: place ? "incomplete" : "place", place: p.place });
+        continue;
+      }
+      programs.push(officialProgram(program));
+    } catch (e) {
+      skipped.push({ no, reason: e?.message || "error" });
+    }
   }
   if (skipped.length) console.warn("Edulife programs skipped", { skipped });
   // A program an operator took down stays down.

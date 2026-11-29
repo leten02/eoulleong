@@ -31,11 +31,15 @@ export default function ProgramCompanions({ event }: { event: CommunityEvent }) 
     if (next) {
       setState(next);
       setEditing(false);
+      setAsking(false);
     }
   }
   async function leave() {
     const next = await perform<Companions>("program.leave", { programId: event.id });
-    if (next) setState(next);
+    if (next) {
+      setState(next);
+      setAsking(false);
+    }
   }
   const form = !ended && (editing || (!state.me && asking));
   return (
@@ -122,6 +126,16 @@ export default function ProgramCompanions({ event }: { event: CommunityEvent }) 
           )}
           <button type="submit" className="btn primary" disabled={busy || (!!me && !name.trim())}>
             {me ? (state.me ? "고친 내용 저장" : "같이 가요 남기기") : "로그인하고 같이 가요"}
+          </button>
+          <button
+            type="button"
+            className="text-link"
+            onClick={() => {
+              setAsking(false);
+              setEditing(false);
+            }}
+          >
+            닫기
           </button>
           <small className="program-companions-note">
             신청은 공식 폼에서 각자 해요. 직장은 보이지 않아요.

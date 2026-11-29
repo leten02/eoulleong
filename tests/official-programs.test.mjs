@@ -14,7 +14,7 @@ const bundle = await build({
   write: false,
   platform: "node",
 });
-const { programRecruiting, programRegistration, programQuota } = await import(
+const { programRecruiting, programRegistration, programQuota, programDeadline } = await import(
   "data:text/javascript;base64," + Buffer.from(bundle.outputFiles[0].text).toString("base64")
 );
 const home = await build({
@@ -94,4 +94,12 @@ test("public meeting creation cannot promote itself into an official listing", (
   });
   assert.equal(input.event.source, undefined);
   assert.equal(input.event.external, undefined);
+});
+
+test("application deadline reads D-n, 오늘 마감 or 마감 in Korean days", () => {
+  const at = Date.parse("2026-11-29T23:30:00+09:00");
+  assert.equal(programDeadline({ registrationEnd: "2026-12-03" }, at), "D-4");
+  assert.equal(programDeadline({ registrationEnd: "2026-11-29" }, at), "오늘 마감");
+  assert.equal(programDeadline({ registrationEnd: "2026-11-28" }, at), "마감");
+  assert.equal(programDeadline({ registrationEnd: null }, at), null);
 });

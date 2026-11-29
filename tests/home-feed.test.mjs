@@ -194,34 +194,20 @@ test("policy fit uses the notice's age range and residence, and keeps unclear no
   assert.equal(weeklyQuestion([q("c", "그냥 글", "2026-12-01T00:00:00Z")]), null);
 });
 
-test("bento clock counts down to 18:00 on weekdays and counts open meetings otherwise", async () => {
+test("bento clock counts down to 18:00 on weekday working hours only", async () => {
   const { workClock } = await import(
     "data:text/javascript;base64," + Buffer.from(output.outputFiles[0].text).toString("base64")
   );
   const at = (iso) => Date.parse(iso);
-  assert.deepEqual(workClock([], at("2026-11-30T15:20:00+09:00")), {
-    label: "퇴근까지",
-    value: "2h 40m",
-  });
-  assert.deepEqual(workClock([], at("2026-11-30T17:35:00+09:00")), {
-    label: "퇴근까지",
-    value: "25m",
-  });
-  const tonight = { startsAt: "2026-11-30T19:00:00+09:00", endsAt: "2026-11-30T21:00:00+09:00" };
-  const past = { startsAt: "2026-11-30T12:00:00+09:00", endsAt: "2026-11-30T13:00:00+09:00" };
-  assert.deepEqual(workClock([tonight, past], at("2026-11-30T18:10:00+09:00")), {
-    label: "오늘 남은 약속",
-    value: "1개",
-  });
-  const sunday = { startsAt: "2026-12-06T14:00:00+09:00", endsAt: "2026-12-06T16:00:00+09:00" };
-  assert.deepEqual(workClock([sunday], at("2026-12-05T10:00:00+09:00")), {
-    label: "이번 주말 약속",
-    value: "1개",
-  });
+  assert.equal(workClock(at("2026-11-30T15:20:00+09:00")), "2h 40m");
+  assert.equal(workClock(at("2026-11-30T17:35:00+09:00")), "25m");
+  assert.equal(workClock(at("2026-11-30T18:10:00+09:00")), null, "after work");
+  assert.equal(workClock(at("2026-11-30T08:59:00+09:00")), null, "before work");
+  assert.equal(workClock(at("2026-12-05T10:00:00+09:00")), null, "Saturday");
 });
 
 test("bento features the program most people go to, counts days in Korea time and only real grapes", async () => {
-  const { featuredProgram, daysUntil, grapesOf } = await import(
+  const { featuredProgram, grapesOf } = await import(
     "data:text/javascript;base64," + Buffer.from(output.outputFiles[0].text).toString("base64")
   );
   const prog = (id, count, end, start) => ({
@@ -237,12 +223,10 @@ test("bento features the program most people go to, counts days in Korea time an
   assert.equal(featuredProgram([a, b, c, { id: "meet", startsAt: "x" }], day).id, "b");
   assert.equal(featuredProgram([a, c], day).id, "c");
   assert.equal(featuredProgram([{ id: "meet" }], day), null);
-  // A closed program never beats one still open, even with more people going.
+  // A closed program is never featured, even with more people going.
   const closed = prog("z", 5, "2026-11-20", "2026-12-01T19:00:00+09:00");
   assert.equal(featuredProgram([closed, a], day).id, "a");
-  // 23:30 KST on Nov 29 is still Nov 29 in Korea.
-  assert.equal(daysUntil("2026-12-03", Date.parse("2026-11-29T23:30:00+09:00")), 4);
-  assert.equal(daysUntil("2026-11-29", Date.parse("2026-11-29T00:10:00+09:00")), 0);
+  assert.equal(featuredProgram([closed], day), null);
   const now = Date.parse("2026-11-29T12:00:00+09:00");
   const mine = [
     { id: "done", status: "open", endsAt: "2026-11-28T20:00:00+09:00" },

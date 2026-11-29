@@ -9,6 +9,7 @@ import { database } from "./community-db.mjs";
 import { validateOperation } from "./community-validation.mjs";
 import { runWeeklyQuestion } from "./weekly-question.mjs";
 import { runEdulifeFeed } from "./edulife-feed.mjs";
+import { kstDay } from "./kst.mjs";
 
 const SITE = "https://www.youthcenter.go.kr";
 export const POLICY_AUTHOR = "system:policy-editorial";
@@ -26,7 +27,7 @@ const contentBoards = { 48: true, 46: true };
 
 /** "20261124" in Korean time. */
 export function kstDate(now = Date.now()) {
-  return new Date(now + 9 * 3600e3).toISOString().slice(0, 10).replaceAll("-", "");
+  return kstDay(now).replaceAll("-", "");
 }
 const dashed = (ymd) => `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6, 8)}`;
 
@@ -409,7 +410,9 @@ export function createYouthFeedHandler(env = process.env) {
         console.error("Weekly question failed", { message: e?.message });
         return null;
       });
-      // Official classes from the county portal; a portal outage does not stop the policy feed.
+      const posted = await runYouthFeed(env, query);
+      // Official classes from the county portal run last, within their own time budget,
+      // so a slow or broken portal never costs the policy feed.
       const classes =
         env.EDULIFE_FEED_ENABLED === "false"
           ? null
@@ -417,7 +420,6 @@ export function createYouthFeedHandler(env = process.env) {
               console.error("Edulife feed failed", { message: e?.message });
               return null;
             });
-      const posted = await runYouthFeed(env, query);
       return send(200, {
         policies: posted.policies.length,
         content: posted.content.length,

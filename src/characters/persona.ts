@@ -14,6 +14,16 @@ export const emptyPersona = (): ParticipationPersona => ({
   mood: "",
   accessory: "wave",
 });
+/** The persona a new join form starts from: the last one used, else the account name. */
+export function startingPersona(user: {
+  lastPersona?: ParticipationPersona | null;
+  displayName?: string | null;
+}): ParticipationPersona {
+  const last = user.lastPersona;
+  if (last?.name) return last;
+  const base = last || emptyPersona();
+  return user.displayName ? { ...base, name: user.displayName, nameMode: "name" } : base;
+}
 export const moods = ["편하게 이야기할래요", "조용히 듣고 싶어요", "새로운 걸 해볼래요"];
 export function normalizePersona(persona: ParticipationPersona): ParticipationPersona {
   return {

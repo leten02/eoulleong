@@ -452,12 +452,31 @@ await scenario(
       "y",
       { exact: true },
     );
+    check(
+      "처음 로그인이면 이름부터 받음",
+      await waitFor("document.querySelector('dialog.name-gate[open]')?'y':''", "y"),
+      "y",
+      { exact: true },
+    );
+    shot("s16-name");
+    fill("dialog.name-gate input", "새봄");
+    click("dialog.name-gate button", "시작하기");
+    check(
+      "이름 저장 후 이름 창이 닫힘",
+      await waitFor("document.querySelector('dialog.name-gate')?'open':'closed'", "closed"),
+      "closed",
+      { exact: true },
+    );
     shot("s16-join");
-    const nameField = 'dialog[open] input[placeholder^="예: 느긋"]';
-    check("처음이면 이름 입력칸", js(`document.querySelector('${nameField}')?'y':''`), "y", {
-      exact: true,
-    });
-    fill(nameField, "새봄");
+    check(
+      "참여 이름에 받은 이름이 채워짐",
+      await waitFor(
+        "[...document.querySelectorAll('dialog[open] input')].map(i=>i.value).includes('새봄')?'새봄':''",
+        "새봄",
+      ),
+      "새봄",
+      { exact: true },
+    );
     click("dialog[open] button", "참여하고 대기실로");
     check(
       "참여 후 대기실",

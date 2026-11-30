@@ -5,7 +5,7 @@ import { CharacterPrompt } from "../ui/GuidedSheet";
 import SavedIdentity from "../characters/SavedIdentity";
 import SelectField from "../ui/SelectField";
 import {
-  emptyPersona,
+  startingPersona,
   parseParticipationDraft,
   participationDraftKey,
   type ParticipationPersona,
@@ -33,8 +33,13 @@ export function LiveParticipation({
       const saved = parseParticipationDraft(sessionStorage.getItem(key), event.id);
       if (saved) return saved.persona;
     } catch {}
-    return user.lastPersona || emptyPersona();
+    return startingPersona(user);
   });
+  // The first-login name can arrive after this form opened (login → name sheet → join).
+  useEffect(() => {
+    if (user.displayName)
+      setPersona((p) => (p.name.trim() ? p : { ...p, name: user.displayName!, nameMode: "name" }));
+  }, [user.displayName]);
   useEffect(() => {
     if (!persona.name.trim()) return;
     try {

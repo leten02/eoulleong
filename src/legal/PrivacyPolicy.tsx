@@ -1,7 +1,7 @@
 // 개인정보 처리방침 (개인정보 보호법 제30조). Keep in step with what the server actually stores.
 export const legalUpdated = "2026년 11월 20일";
 // Google Analytics was added on this date; the terms keep their own date.
-const privacyUpdated = "2026년 11월 23일";
+const privacyUpdated = "2026년 12월 1일";
 export default function PrivacyPolicy() {
   return (
     <article className="legal-page">
@@ -39,6 +39,13 @@ export default function PrivacyPolicy() {
             <td>필수</td>
             <td>카카오 회원번호</td>
             <td>카카오 로그인</td>
+          </tr>
+          <tr>
+            <td>필수</td>
+            <td>어울렁에서 쓸 이름</td>
+            <td>
+              첫 로그인 때. 모임 참여 때 기본 이름으로 채우며, 모임마다 별명으로 바꿀 수 있어요
+            </td>
           </tr>
           <tr>
             <td>선택</td>

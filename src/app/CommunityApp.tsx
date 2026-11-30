@@ -15,6 +15,7 @@ import EveningPage from "./pages/EveningPage";
 import RoomArea from "./pages/RoomArea";
 import AdminPage from "./pages/AdminPage";
 import AppModals from "./pages/AppModals";
+import NameGate from "./NameGate";
 export default function CommunityApp({ config }: { config: KakaoConfig }) {
   const app = useAppState(config);
   const {
@@ -39,6 +40,7 @@ export default function CommunityApp({ config }: { config: KakaoConfig }) {
     postDetail,
     showMobileBack,
     roomData,
+    setBoot,
   } = app;
   return (
     <AppContext.Provider value={app}>
@@ -212,6 +214,13 @@ export default function CommunityApp({ config }: { config: KakaoConfig }) {
           </nav>
         </div>
         <AppModals />
+        {me && !me.displayName && (
+          <NameGate
+            onSaved={(displayName) =>
+              setBoot((b) => (b && b.me ? { ...b, me: { ...b.me, displayName } } : b))
+            }
+          />
+        )}
       </div>
     </AppContext.Provider>
   );

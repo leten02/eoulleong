@@ -1,0 +1,72 @@
+/* First-login name sheet: one prompt, one field, one button. It cannot be dismissed. */
+.name-gate {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: var(--background);
+  color: var(--text-strong);
+  word-break: keep-all;
+}
+.name-gate::backdrop {
+  background: rgba(29, 26, 36, 0.55);
+}
+.name-gate form {
+  display: grid;
+  gap: 14px;
+  padding: 28px 24px 24px;
+}
+.name-gate-hello {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.name-gate-hello .friend-avatar {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+.name-gate-hello p {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--card);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.name-gate h2 {
+  margin: 8px 0 0;
+  font: 400 26px/1.25 var(--font-display);
+}
+.name-gate-field input {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 2px solid var(--grape-200);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text-strong);
+  font: 600 18px/1.3 var(--font-body);
+}
+.name-gate-field input:focus {
+  outline: none;
+  border-color: var(--grape-500);
+}
+.name-gate-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-body);
+}
+.name-gate-error {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--danger, #c0392b);
+}
+.name-gate .btn {
+  min-height: 54px;
+  margin-top: 4px;
+}

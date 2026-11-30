@@ -162,7 +162,13 @@ test("policy fit uses the notice's age range and residence, and keeps unclear no
   );
   assert.equal(policyFits(jobs, { age: 29, home: "daejeon" }), true);
   assert.equal(policyFits(post("상담", "청년 누구나"), { age: 52, home: null }), true);
-  const q = (id, title, createdAt) => ({ id, title, createdAt });
+  const q = (id, title, createdAt) => ({
+    id,
+    title,
+    createdAt,
+    category: "policy",
+    policy: { deadline: "" },
+  });
   const today = Date.parse("2026-12-01T09:00:00+09:00");
   assert.equal(
     homeNotice(
@@ -176,4 +182,20 @@ test("policy fit uses the notice's age range and residence, and keeps unclear no
     "new",
   );
   assert.equal(homeNotice([q("old", "[공지] 지난달 안내", "2026-11-01T00:00:00Z")], today), null);
+});
+
+test("home notices only use operator-only policy posts and omit expired or future notices", () => {
+  const now = Date.parse("2026-11-30T10:00:00+09:00");
+  const notice = {
+    id: "notice",
+    category: "policy",
+    title: "[공지] 장소 변경",
+    createdAt: "2026-11-29T09:00:00Z",
+    policy: { deadline: "2026-11-30" },
+  };
+  assert.equal(homeNotice([notice], now)?.id, "notice");
+  assert.equal(homeNotice([{ ...notice, category: "story" }], now), null);
+  assert.equal(homeNotice([{ ...notice, policy: { deadline: "2026-11-29" } }], now), null);
+  assert.equal(homeNotice([{ ...notice, createdAt: "2026-12-01T09:00:00Z" }], now), null);
+  assert.deepEqual(homeNews([notice], now), [], "the same notice is not repeated below");
 });

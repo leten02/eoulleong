@@ -74,7 +74,6 @@ export function HomeMeetings({
   error,
   onOpen,
   onBrowse,
-  onPropose,
 }: {
   events: CommunityEvent[];
   joinedIds: string[];
@@ -82,15 +81,14 @@ export function HomeMeetings({
   error: boolean;
   onOpen: (event: CommunityEvent) => void;
   onBrowse: () => void;
-  onPropose: () => void;
 }) {
   return (
     <section className="home-block" aria-labelledby="home-meetings-title">
       <div className="home-block-heading">
-        <h2 id="home-meetings-title">함께할 약속, 어울렁</h2>
+        <h2 id="home-meetings-title">같이할 사람을 모집해요</h2>
         {ready && (
           <button type="button" className="text-link home-browse" onClick={onBrowse}>
-            모임 더 보기 ↗
+            모집 중인 모임 보기 ↗
           </button>
         )}
       </div>
@@ -109,10 +107,11 @@ export function HomeMeetings({
             />
           ))}
         </div>
-      ) : null}
-      <button type="button" className="home-propose" onClick={onPropose}>
-        {events.length ? "원하는 약속이 없나요? 직접 열기 ＋" : "이번 주 첫 약속 열기 ＋"}
-      </button>
+      ) : (
+        <p className="home-feed-state">
+          아직 모집 중인 모임이 없어요. 아래 클래스·행사도 둘러보세요.
+        </p>
+      )}
     </section>
   );
 }
@@ -131,13 +130,13 @@ export function HomeOpenings({
   return (
     <section className="home-block" aria-labelledby="home-openings-title">
       <div className="home-block-heading">
-        <h2 id="home-openings-title">옥천에서 열려요</h2>
+        <h2 id="home-openings-title">옥천에서 열리는 클래스·행사</h2>
         <button type="button" className="text-link" onClick={onMore}>
-          클래스·행사 더 보기 ↗
+          전체 일정 보기 ↗
         </button>
       </div>
       <div className="home-opening-list">
-        {programs.slice(0, 4).map((e) => {
+        {programs.slice(0, 2).map((e) => {
           const deadline = programDeadline(e.external!);
           const going = e.companions?.count || 0;
           return (

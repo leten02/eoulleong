@@ -38,7 +38,10 @@ export function homeNews(posts: readonly BoardPost[], now = Date.now()) {
   return posts
     .filter(
       (p) =>
-        p.category === "policy" && p.policy && (!p.policy.deadline || p.policy.deadline >= today),
+        p.category === "policy" &&
+        p.policy &&
+        !p.title.startsWith(noticePrefix) &&
+        (!p.policy.deadline || p.policy.deadline >= today),
     )
     .sort(
       (a, b) =>
@@ -54,12 +57,19 @@ export function homeCompanionList(events: readonly CommunityEvent[], now = Date.
 }
 
 export const noticePrefix = "[공지]";
-/** Newest operator notice ("[공지]" post) from the last two weeks, if any. */
+/** Policy posts are operator-only; member posts cannot impersonate a home notice. */
 export function homeNotice(posts: readonly BoardPost[], now = Date.now()) {
+  const today = koreanToday(now);
   return (
     [...posts]
       .filter(
-        (p) => p.title.startsWith(noticePrefix) && now - Date.parse(p.createdAt) < 14 * 86400000,
+        (p) =>
+          p.category === "policy" &&
+          p.policy &&
+          p.title.startsWith(noticePrefix) &&
+          Date.parse(p.createdAt) <= now &&
+          now - Date.parse(p.createdAt) < 14 * 86400000 &&
+          (!p.policy.deadline || p.policy.deadline >= today),
       )
       .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0] || null
   );

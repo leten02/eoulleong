@@ -147,7 +147,7 @@ await scenario("S4b 대화방 · 안 읽은 메시지", async () => {
 
 await scenario("S5 메뉴 고르는 함께 주문", async () => {
   await open("today");
-  click(".home-browse");
+  click(".home-search");
   fill(".home-browser-tools input", "도시락");
   await waitFor(text(".home-browser-list"), "도시락");
   click(".home-browser-list .home-invitation-open", "도시락");
@@ -566,7 +566,13 @@ await scenario("S17 밸런스 게임 투표: 올리기 → 고르기 → 바꾸�
 await scenario("S18 청년이랑 공식 모집: 홈 검색·상세·지도에서 외부 신청 구분", async () => {
   await login("guest");
   await open("today");
-  click(".home-browse");
+  click('[aria-labelledby="home-openings-title"] .text-link');
+  check(
+    "클래스 더 보기는 클래스만 탐색",
+    js("document.querySelector('.home-browser-tools select').value"),
+    "program",
+    { exact: true },
+  );
   fill(".home-browser-tools input", "한 끼 밥상");
   await waitFor(text(".home-browser-list"), "한 끼 밥상");
   click(".home-browser-list .home-invitation-open", "한 끼 밥상");

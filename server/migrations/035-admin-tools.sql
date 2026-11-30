@@ -100,6 +100,21 @@ BEGIN
     SELECT jsonb_agg(eoulleong.post_json(p,actor.id,is_admin)||jsonb_build_object('official',p.official,'pinned',true) ORDER BY p.pinned_at DESC)
     FROM (SELECT * FROM eoulleong.posts WHERE is_test=p_test AND deleted_at IS NULL AND pinned_at IS NOT NULL ORDER BY pinned_at DESC LIMIT 3) p),'[]'::jsonb));
   END IF;
+ ELSIF p_op='admin.stats' AND jsonb_typeof(response)='object' THEN
+  -- Totals only (no per-person activity): does a newcomer reach a meeting, come back, and use 같이 가요·함께 귀가?
+  response:=response||jsonb_build_object('funnel',jsonb_build_object(
+   'signedUp',(SELECT count(*) FROM eoulleong.users WHERE is_test=p_test),
+   'named',(SELECT count(*) FROM eoulleong.users WHERE is_test=p_test AND display_name IS NOT NULL),
+   'joined',(SELECT count(DISTINCT pa.user_id) FROM eoulleong.participations pa JOIN eoulleong.gatherings g ON g.id=pa.gathering_id
+     WHERE pa.status='active' AND g.is_test=p_test AND NOT g.is_example),
+   'repeat',(SELECT count(*) FROM (SELECT pa.user_id FROM eoulleong.participations pa JOIN eoulleong.gatherings g ON g.id=pa.gathering_id
+     WHERE pa.status='active' AND g.is_test=p_test AND NOT g.is_example GROUP BY pa.user_id HAVING count(DISTINCT pa.gathering_id)>=2) r),
+   'programGo',(SELECT count(*) FROM eoulleong.program_companions c JOIN eoulleong.official_programs o ON o.id=c.program_id WHERE o.is_test=p_test),
+   'programs',COALESCE((SELECT jsonb_agg(jsonb_build_object('title',t.title,'count',t.n) ORDER BY t.n DESC,t.title) FROM (
+     SELECT o.title,count(*) n FROM eoulleong.program_companions c JOIN eoulleong.official_programs o ON o.id=c.program_id
+     WHERE o.is_test=p_test GROUP BY o.id,o.title ORDER BY n DESC LIMIT 5) t),'[]'::jsonb),
+   'rides',(SELECT count(*) FROM eoulleong.return_proposals rp JOIN eoulleong.gatherings g ON g.id=rp.gathering_id
+     WHERE rp.status='accepted' AND g.is_test=p_test)));
  ELSIF p_op='board.thread' AND jsonb_typeof(response->'post')='object' THEN
   response:=jsonb_set(response,'{post}',(response->'post')||COALESCE((SELECT jsonb_build_object('official',official,'pinned',pinned_at IS NOT NULL)
    FROM eoulleong.posts WHERE id=(response->'post'->>'id')::uuid),'{}'::jsonb));

@@ -103,3 +103,55 @@
   padding: 0 16px;
   white-space: nowrap;
 }
+/* Newcomer funnel: four steps left to right, each with its share of sign-ups. */
+.admin-funnel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.admin-funnel li {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--grape-100);
+}
+.admin-funnel span {
+  font-size: 13px;
+  color: var(--grape-700);
+  font-weight: 600;
+}
+.admin-funnel b {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-strong);
+}
+.admin-funnel small {
+  font-size: 12px;
+  color: var(--text-support);
+}
+.admin-program-go {
+  margin: 4px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.admin-program-go li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line, #ece8f0);
+  font-size: 14px;
+}
+.admin-program-go b {
+  flex: none;
+  color: var(--grape-700);
+}
+@media (max-width: 600px) {
+  .admin-funnel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

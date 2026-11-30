@@ -120,6 +120,20 @@ test(
         ["admin.post.pin", "admin.role", "board.comment.delete", "board.delete"].sort(),
       );
 
+      // Funnel totals: three accounts, two gave a name, nobody has joined a meeting yet.
+      const { funnel } = await request("qa:admin:root", "admin.stats");
+      assert.deepEqual(
+        [
+          funnel.signedUp,
+          funnel.named,
+          funnel.joined,
+          funnel.repeat,
+          funnel.programGo,
+          funnel.rides,
+        ],
+        [3, 2, 0, 0, 0, 0],
+      );
+
       // Revoking 새봄 takes effect on the next request.
       await request("qa:admin:root", "admin.role", { userId: sebom, admin: false });
       assert.equal((await request("qa:admin:sebom", "bootstrap")).me.role, "member");

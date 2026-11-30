@@ -253,7 +253,7 @@ export async function open(hash) {
   const path = hash === "today" ? "" : hash;
   browse("goto", `${U}/${path}?r=${Math.random().toString(36).slice(2)}`);
   await waitFor(
-    "document.querySelector('.dock-tab,.home-search,.live-room-layout,dialog[open]')?'ready':''",
+    "document.querySelector('.dock-tab,.home-toolbar,.live-room-layout,dialog[open]')?'ready':''",
     "ready",
   );
 }

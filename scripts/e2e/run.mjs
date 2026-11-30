@@ -147,7 +147,8 @@ await scenario("S4b 대화방 · 안 읽은 메시지", async () => {
 
 await scenario("S5 메뉴 고르는 함께 주문", async () => {
   await open("today");
-  click(".home-search");
+  click('.home-block[aria-labelledby="home-openings-title"] .text-link');
+  browse("select", ".home-browser-tools select", "order");
   fill(".home-browser-tools input", "도시락");
   await waitFor(text(".home-browser-list"), "도시락");
   click(".home-browser-list .home-invitation-open", "도시락");

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { CalendarDays } from "lucide-react";
 import AmbientWeather from "../../home/AmbientWeather";
-import HomeHero from "../../home/HomeHero";
+import HomeToolbar from "../../home/HomeToolbar";
+import HomeProposal from "../../home/HomeProposal";
 import { HomeMeetings, HomeNextLine, HomeNotice, HomeOpenings } from "../../home/HomeSections";
 import HomeMeetingBrowser, { type HomeBrowseKind } from "../../home/HomeMeetingBrowser";
 import HomeStories from "../../home/HomeStories";
@@ -47,22 +48,23 @@ function HomeOverview() {
     joinedIds.includes(event.id) && !event.order ? openRoom(event.id) : details(event);
   return (
     <div className="home-live-overview">
-      <div className="home-overview-tools">
-        <button
-          type="button"
-          className="home-schedule"
-          onClick={() => go("evening")}
-          aria-label="내 일정"
-        >
-          <CalendarDays size={22} />
-          <span>내 일정</span>
-        </button>
-        {me && <NotificationBell unread={unread} onOpen={() => setShowInbox(true)} />}
-      </div>
-      <HomeHero
+      <h1 className="home-screen-title">옥천 모임과 클래스</h1>
+      <HomeToolbar
         weather={<AmbientWeather value={ambient} />}
-        scene={ambient.scene}
-        onSearch={() => setBrowse("all")}
+        tools={
+          <>
+            <button
+              type="button"
+              className="home-schedule"
+              onClick={() => go("evening")}
+              aria-label="내 일정"
+            >
+              <CalendarDays size={22} />
+              <span>내 일정</span>
+            </button>
+            {me && <NotificationBell unread={unread} onOpen={() => setShowInbox(true)} />}
+          </>
+        }
       />
       <div className="home-live-content">
         {notice && <HomeNotice post={notice} onOpen={() => go("community", notice.id)} />}
@@ -98,12 +100,7 @@ function HomeOverview() {
             onPost={(id) => go("community", id)}
           />
         </div>
-        <div className="home-proposal-line">
-          <span>하고 싶은 일이 있나요?</span>
-          <button type="button" className="home-propose" onClick={() => begin("create")}>
-            포동이와 약속 제안 ＋
-          </button>
-        </div>
+        <HomeProposal onPropose={() => begin("create")} />
       </div>
       {browse && (
         <HomeMeetingBrowser

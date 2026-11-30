@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { CalendarDays } from "lucide-react";
 import AmbientWeather from "../../home/AmbientWeather";
-import HomeBento, { HomePrompts, HomeRhythm } from "../../home/HomeBento";
 import HomeHero from "../../home/HomeHero";
-import HomeInvitations from "../../home/HomeInvitations";
+import { HomeMeetings, HomeNextLine, HomeNotice, HomeOpenings } from "../../home/HomeSections";
 import HomeMeetingBrowser from "../../home/HomeMeetingBrowser";
 import HomeNeighborhood from "../../home/HomeNeighborhood";
 import useHomeFeed from "../../home/useHomeFeed";
-import { homeCompanionList, homeInvitations, homeNews, weeklyQuestion } from "../../home/home-feed";
+import { homeCompanionList, homeInvitations, homeNews, homeNotice } from "../../home/home-feed";
 import { NotificationBell } from "../../notifications/Notifications";
 import type { CommunityEvent } from "../../api/community-types";
 import { useApp } from "../useAppState";
@@ -31,7 +30,9 @@ function HomeOverview() {
   const feed = useHomeFeed(!!boot?.boardEnabled, me?.id);
   const events = homeInvitations(boot?.events || []);
   const companionList = homeCompanionList(boot?.events || []);
-  const question = weeklyQuestion(feed.stories.posts);
+  const notice = homeNotice(feed.stories.posts);
+  const meetings = companionList.filter((e) => !e.external);
+  const programs = companionList.filter((e) => e.external);
   const news = homeNews(feed.news.posts);
   const joinedIds = (boot?.mine || []).map((e) => e.id);
   const open = (event: CommunityEvent) =>
@@ -50,20 +51,14 @@ function HomeOverview() {
         </button>
         {me && <NotificationBell unread={unread} onOpen={() => setShowInbox(true)} />}
       </div>
-      <div className="home-weather-row">
-        <AmbientWeather value={ambient} />
-      </div>
-      <HomeHero />
+      <HomeHero weather={<AmbientWeather value={ambient} />} onSearch={() => setBrowse(true)} />
       <div className="home-live-content">
-        <HomeBento
-          events={companionList}
-          next={nextMeeting}
-          onOpen={open}
-          onNext={() => nextMeeting && openRoom(nextMeeting.id)}
-          onPropose={() => begin("create")}
-        />
-        <HomeInvitations
-          events={companionList}
+        {notice && <HomeNotice post={notice} onOpen={() => go("community", notice.id)} />}
+        {nextMeeting && (
+          <HomeNextLine event={nextMeeting} onOpen={() => openRoom(nextMeeting.id)} />
+        )}
+        <HomeMeetings
+          events={meetings}
           joinedIds={joinedIds}
           ready={!!boot}
           error={!!bootError}
@@ -71,14 +66,7 @@ function HomeOverview() {
           onBrowse={() => setBrowse(true)}
           onPropose={() => begin("create")}
         />
-        <HomePrompts onPropose={() => begin("create")} />
-        <HomeRhythm
-          mine={boot?.mine || []}
-          question={question}
-          signedIn={!!me}
-          onQuestion={(id) => go("community", id)}
-          onMine={() => go("evening")}
-        />
+        <HomeOpenings programs={programs} onOpen={open} onMore={() => setBrowse(true)} />
         <HomeNeighborhood
           news={news}
           loadingNews={!boot || (!!boot.boardEnabled && feed.news.loading)}

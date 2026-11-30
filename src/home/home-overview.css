@@ -237,23 +237,8 @@
   margin-top: 8px;
 }
 .home-feed-state,
-.home-feed-empty {
-  color: var(--text-support);
-  padding: 16px 0;
-  font-size: 14px;
-  line-height: 1.8;
-}
 .home-feed-state .text-link,
-.home-feed-empty .text-link {
-  display: block;
-  min-height: 44px;
-  margin-top: 3px;
-  font-size: 13px;
-}
 .home-feed-state p,
-.home-feed-empty p {
-  margin: 0;
-}
 .home-browser-tools {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 120px;

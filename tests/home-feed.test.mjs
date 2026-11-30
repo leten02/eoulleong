@@ -8,7 +8,7 @@ const output = await build({
   format: "esm",
   platform: "node",
 });
-const { homeInvitations, homeStories, homeNews, inTimeSlot, homeCompanionList } = await import(
+const { homeInvitations, homeStories, homeNews, homeNotice, homeCompanionList } = await import(
   "data:text/javascript;base64," + Buffer.from(output.outputFiles[0].text).toString("base64")
 );
 
@@ -119,28 +119,8 @@ test("home news prioritizes Okcheon, omits expired deadlines using Korean time, 
   assert.equal(input.length, 5);
 });
 
-test("time picks sort meetings into lunch, right after work, weekend and today (Korea time)", () => {
-  const at = (startsAt) => ({ startsAt });
-  const now = Date.parse("2026-12-01T09:00:00+09:00"); // Tuesday
-  assert.equal(inTimeSlot(at("2026-12-02T12:00:00+09:00"), "lunch", now), true);
-  assert.equal(
-    inTimeSlot(at("2026-12-05T12:00:00+09:00"), "lunch", now),
-    false,
-    "Saturday lunch is weekend",
-  );
-  assert.equal(inTimeSlot(at("2026-12-02T18:30:00+09:00"), "after-work", now), true);
-  assert.equal(inTimeSlot(at("2026-12-02T21:30:00+09:00"), "after-work", now), false);
-  assert.equal(inTimeSlot(at("2026-12-06T14:00:00+09:00"), "weekend", now), true);
-  assert.equal(inTimeSlot(at("2026-12-01T19:00:00+09:00"), "today", now), true);
-  assert.equal(
-    inTimeSlot(at("2026-12-01T19:00:00Z"), "today", now),
-    false,
-    "UTC evening is the next Korean day",
-  );
-  assert.equal(
-    inTimeSlot({ ...at("2026-12-02T12:00:00+09:00"), order: { scheduleTbd: true } }, "lunch", now),
-    false,
-  );
+test("home lists meetings and programs, not group orders", () => {
+  const now = Date.parse("2026-12-01T09:00:00+09:00");
   const meet = {
     id: "m",
     status: "open",
@@ -167,7 +147,7 @@ test("time picks sort meetings into lunch, right after work, weekend and today (
 });
 
 test("policy fit uses the notice's age range and residence, and keeps unclear notices", async () => {
-  const { policyFits, weeklyQuestion } = await import(
+  const { policyFits } = await import(
     "data:text/javascript;base64," + Buffer.from(output.outputFiles[0].text).toString("base64")
   );
   const post = (title, eligibility) => ({ title, policy: { eligibility } });
@@ -183,59 +163,17 @@ test("policy fit uses the notice's age range and residence, and keeps unclear no
   assert.equal(policyFits(jobs, { age: 29, home: "daejeon" }), true);
   assert.equal(policyFits(post("상담", "청년 누구나"), { age: 52, home: null }), true);
   const q = (id, title, createdAt) => ({ id, title, createdAt });
+  const today = Date.parse("2026-12-01T09:00:00+09:00");
   assert.equal(
-    weeklyQuestion([
-      q("a", "[이번 주 질문] 혼밥하기 좋은 곳", "2026-11-23T00:00:00Z"),
-      q("b", "[이번 주 질문] 퇴근길 산책 코스", "2026-11-30T00:00:00Z"),
-      q("c", "그냥 글", "2026-12-01T00:00:00Z"),
-    ]).id,
-    "b",
+    homeNotice(
+      [
+        q("old", "[공지] 지난달 안내", "2026-11-01T00:00:00Z"),
+        q("new", "[공지] 이번 주 모임 장소 변경", "2026-11-30T00:00:00Z"),
+        q("post", "그냥 글", "2026-12-01T00:00:00Z"),
+      ],
+      today,
+    ).id,
+    "new",
   );
-  assert.equal(weeklyQuestion([q("c", "그냥 글", "2026-12-01T00:00:00Z")]), null);
-});
-
-test("bento clock counts down to 18:00 on weekday working hours only", async () => {
-  const { workClock } = await import(
-    "data:text/javascript;base64," + Buffer.from(output.outputFiles[0].text).toString("base64")
-  );
-  const at = (iso) => Date.parse(iso);
-  assert.equal(workClock(at("2026-11-30T15:20:00+09:00")), "2h 40m");
-  assert.equal(workClock(at("2026-11-30T17:35:00+09:00")), "25m");
-  assert.equal(workClock(at("2026-11-30T18:10:00+09:00")), null, "after work");
-  assert.equal(workClock(at("2026-11-30T08:59:00+09:00")), null, "before work");
-  assert.equal(workClock(at("2026-12-05T10:00:00+09:00")), null, "Saturday");
-});
-
-test("bento features the program most people go to, counts days in Korea time and only real grapes", async () => {
-  const { featuredProgram, grapesOf } = await import(
-    "data:text/javascript;base64," + Buffer.from(output.outputFiles[0].text).toString("base64")
-  );
-  const prog = (id, count, end, start) => ({
-    id,
-    startsAt: start,
-    external: { registrationEnd: end },
-    companions: { count },
-  });
-  const a = prog("a", 0, "2026-12-03", "2026-12-07T19:00:00+09:00");
-  const b = prog("b", 2, "2026-12-05", "2026-12-08T19:00:00+09:00");
-  const c = prog("c", 0, "2026-12-01", "2026-12-09T19:00:00+09:00");
-  const day = Date.parse("2026-11-29T12:00:00+09:00");
-  assert.equal(featuredProgram([a, b, c, { id: "meet", startsAt: "x" }], day).id, "b");
-  assert.equal(featuredProgram([a, c], day).id, "c");
-  assert.equal(featuredProgram([{ id: "meet" }], day), null);
-  // A closed program is never featured, even with more people going.
-  const closed = prog("z", 5, "2026-11-20", "2026-12-01T19:00:00+09:00");
-  assert.equal(featuredProgram([closed, a], day).id, "a");
-  assert.equal(featuredProgram([closed], day), null);
-  const now = Date.parse("2026-11-29T12:00:00+09:00");
-  const mine = [
-    { id: "done", status: "open", endsAt: "2026-11-28T20:00:00+09:00" },
-    { id: "cancelled", status: "cancelled", endsAt: "2026-11-28T20:00:00+09:00" },
-    { id: "official", status: "open", external: {}, endsAt: "2026-11-28T20:00:00+09:00" },
-    { id: "later", status: "open", endsAt: "2026-12-01T20:00:00+09:00" },
-  ];
-  assert.deepEqual(
-    grapesOf(mine, now).map((e) => e.id),
-    ["done"],
-  );
+  assert.equal(homeNotice([q("old", "[공지] 지난달 안내", "2026-11-01T00:00:00Z")], today), null);
 });

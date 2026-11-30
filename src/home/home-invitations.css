@@ -182,32 +182,6 @@
   font-size: 13px;
   text-underline-offset: 3px;
 }
-.home-slot-chips {
-  display: flex;
-  gap: 8px;
-  margin: -6px 0 18px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.home-slot-chips button {
-  flex: none;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid #e4dbe8;
-  border-radius: 99px;
-  background: #fff;
-  color: var(--text-strong);
-  font: 600 14px/1 var(--font-body);
-}
-.home-slot-chips button[aria-pressed="true"] {
-  border-color: var(--primary, #7b3694);
-  background: var(--primary, #7b3694);
-  color: #fff;
-}
-.home-feed-empty > div {
-  display: flex;
-  gap: 16px;
-}
 @media (max-width: 700px) {
   .home-invitation-grid {
     gap: 14px;

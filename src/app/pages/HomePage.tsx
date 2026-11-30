@@ -51,8 +51,6 @@ function HomeOverview() {
       <h1 className="home-screen-title">옥천 모임과 클래스</h1>
       <HomeToolbar
         weather={<AmbientWeather value={ambient} />}
-        scene={ambient.scene}
-        onSearch={() => setBrowse("all")}
         tools={
           <>
             <button

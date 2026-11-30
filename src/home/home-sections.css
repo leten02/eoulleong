@@ -1,54 +1,20 @@
-/* Home as real content: search tools, one-line notice and next meeting, then meetings,
+/* Home as real content: personal tools, one-line notice and next meeting, then meetings,
    Okcheon programs and neighborhood stories. Sections without content are not rendered. */
 
-/* Keep weather in the compact toolbar so the content stays on a clear surface. */
+/* The home content stays on a clear surface; the weather setting remains available. */
 .live-app .app-body:has(.main[data-page="today"]):before,
 .app-body:has(.main[data-page="today"]) > .weather-precipitation {
   display: none;
 }
-/* A single tool row replaces the welcome illustration and introductory copy. */
+/* Only personal tools remain above the activity lists. */
 .home-toolbar {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 16px;
-  padding: 10px 12px;
-  border-radius: 16px;
-  background-color: var(--scene-surface, var(--sky-100));
-  background-image: var(--weather-plate, none);
-  background-size: cover;
-  background-position: center 42%;
-}
-.home-toolbar > :not(.weather-precipitation) {
-  position: relative;
-  z-index: 1;
-}
-.home-toolbar > .weather-precipitation {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-  border-radius: inherit;
-  --precipitation-height: 100px;
-}
-.live-app .home-live-overview .home-search {
+  z-index: 3;
   display: flex;
+  justify-content: flex-end;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  max-width: 520px;
-  min-height: 46px;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--card);
-  color: var(--text-support);
-  font: 500 14px/1.4 var(--font-body);
-  text-align: left;
-  cursor: pointer;
-}
-.home-search svg {
-  flex: none;
+  gap: 12px;
+  min-height: 44px;
 }
 .home-toolbar-weather .ambient-weather {
   margin: 0;
@@ -81,7 +47,7 @@
   margin-top: 12px;
 }
 
-/* One-line rows under the welcome card. */
+/* One-line notice and next meeting, only when relevant. */
 .home-line {
   display: flex;
   align-items: center;
@@ -313,29 +279,14 @@
 
 @media (max-width: 700px) {
   .home-toolbar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 8px;
-    padding: 8px 10px 0;
+    gap: 10px;
   }
   .home-toolbar .home-overview-tools {
-    grid-column: 2;
-    grid-row: 1;
     gap: 6px;
   }
-  .home-toolbar-weather {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: end;
-  }
   .home-toolbar-weather .ambient-trigger {
-    min-height: 32px;
+    min-height: 40px;
     font-size: 11px;
-  }
-  .live-app .home-live-overview .home-search {
-    max-width: none;
-    min-height: 44px;
-    padding-inline: 12px;
-    font-size: 13px;
   }
   .home-block {
     margin-top: 22px;

@@ -79,7 +79,7 @@ export default function HomeNeighborhood({
     <div className="home-neighborhood">
       <section aria-labelledby="home-news-title">
         <div className="home-section-heading">
-          <h2 id="home-news-title">{personal ? "나한테 맞는 정책" : "옥천 청년 정책"}</h2>
+          <h2 id="home-news-title">옥천 청년에게 필요한 소식</h2>
           <button type="button" className="text-link" onClick={() => setEditing((v) => !v)}>
             {personal ? "조건 바꾸기" : "나한테 맞게 보기"}
           </button>
@@ -146,7 +146,7 @@ export default function HomeNeighborhood({
           ))}
         </div>
         <a className="home-more text-link" href="/community?view=policy">
-          청년 정책 모두 보기 ↗
+          정책·소식 보기 ↗
         </a>
       </section>
     </div>

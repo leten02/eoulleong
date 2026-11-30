@@ -38,7 +38,10 @@ export function homeNews(posts: readonly BoardPost[], now = Date.now()) {
   return posts
     .filter(
       (p) =>
-        p.category === "policy" && p.policy && (!p.policy.deadline || p.policy.deadline >= today),
+        p.category === "policy" &&
+        p.policy &&
+        !p.title.startsWith(noticePrefix) &&
+        (!p.policy.deadline || p.policy.deadline >= today),
     )
     .sort(
       (a, b) =>
@@ -48,39 +51,26 @@ export function homeNews(posts: readonly BoardPost[], now = Date.now()) {
     );
 }
 
-export type TimeSlot = "all" | "lunch" | "after-work" | "weekend" | "today";
-export const timeSlots: { id: TimeSlot; label: string }[] = [
-  { id: "all", label: "전체" },
-  { id: "lunch", label: "점심" },
-  { id: "after-work", label: "퇴근 직후" },
-  { id: "weekend", label: "주말" },
-  { id: "today", label: "오늘" },
-];
-/** Korea time parts of an instant: weekday (0=Sun), hour and date. */
-function kst(at: string) {
-  const d = new Date(Date.parse(at) + 9 * 3600000);
-  return { day: d.getUTCDay(), hour: d.getUTCHours(), date: d.toISOString().slice(0, 10) };
-}
-export function inTimeSlot(event: CommunityEvent, slot: TimeSlot, now = Date.now()) {
-  if (slot === "all") return true;
-  if (event.order?.scheduleTbd) return false;
-  const t = kst(event.startsAt);
-  if (slot === "today") return t.date === koreanToday(now);
-  if (slot === "weekend") return t.day === 0 || t.day === 6;
-  if (slot === "lunch") return t.day > 0 && t.day < 6 && t.hour >= 11 && t.hour < 14;
-  return t.day > 0 && t.day < 6 && t.hour >= 17 && t.hour < 21;
-}
-/** Home's "같이 갈 사람을 찾아요": meetings and official programs, not group orders. */
+/** Home's meetings and official programs, not group orders. */
 export function homeCompanionList(events: readonly CommunityEvent[], now = Date.now()) {
   return homeInvitations(events, now).filter((e) => !e.order);
 }
 
-export const weeklyQuestionPrefix = "[이번 주 질문]";
-/** 포동이's newest weekly question among the loaded stories, if any. */
-export function weeklyQuestion(posts: readonly BoardPost[]) {
+export const noticePrefix = "[공지]";
+/** Policy posts are operator-only; member posts cannot impersonate a home notice. */
+export function homeNotice(posts: readonly BoardPost[], now = Date.now()) {
+  const today = koreanToday(now);
   return (
     [...posts]
-      .filter((p) => p.title.startsWith(weeklyQuestionPrefix))
+      .filter(
+        (p) =>
+          p.category === "policy" &&
+          p.policy &&
+          p.title.startsWith(noticePrefix) &&
+          Date.parse(p.createdAt) <= now &&
+          now - Date.parse(p.createdAt) < 14 * 86400000 &&
+          (!p.policy.deadline || p.policy.deadline >= today),
+      )
       .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0] || null
   );
 }
@@ -97,53 +87,4 @@ export function policyFits(post: BoardPost, fit: PolicyFit) {
   const mustLiveLocal = /(옥천|충북|충청북도)[^.]{0,14}(거주|주민|전입)/.test(text);
   if (fit.home && fit.home !== "okcheon" && mustLiveLocal) return false;
   return true;
-}
-
-/**
- * The home clock tile. Weekdays before 18:00 count down to the usual 퇴근 time;
- * after that (and on weekends) it counts what is still open today or this weekend.
- */
-export function workClock(events: readonly CommunityEvent[], now = Date.now()) {
-  const d = new Date(now + 9 * 3600000);
-  const day = d.getUTCDay(),
-    minutes = d.getUTCHours() * 60 + d.getUTCMinutes();
-  const weekend = day === 0 || day === 6;
-  if (!weekend && minutes >= 9 * 60 && minutes < 18 * 60) {
-    const left = 18 * 60 - minutes;
-    return {
-      label: "퇴근까지",
-      value: left >= 60 ? `${Math.floor(left / 60)}h ${left % 60}m` : `${left}m`,
-    };
-  }
-  const slot: TimeSlot = weekend ? "weekend" : "today";
-  const count = events.filter((e) => inTimeSlot(e, slot, now) && Date.parse(e.endsAt) > now).length;
-  return { label: weekend ? "이번 주말 약속" : "오늘 남은 약속", value: `${count}개` };
-}
-
-/** Days from today (Korea) until a YYYY-MM-DD date; 0 means today. */
-export function daysUntil(date: string, now = Date.now()) {
-  return Math.round(
-    (Date.parse(date + "T00:00:00Z") - Date.parse(koreanToday(now) + "T00:00:00Z")) / 86400000,
-  );
-}
-
-/** The official program to feature: most people going, then the soonest deadline, then start. */
-export function featuredProgram(events: readonly CommunityEvent[]) {
-  return (
-    [...events]
-      .filter((e) => e.external)
-      .sort(
-        (a, b) =>
-          (b.companions?.count || 0) - (a.companions?.count || 0) ||
-          (a.external!.registrationEnd || "9999").localeCompare(
-            b.external!.registrationEnd || "9999",
-          ) ||
-          Date.parse(a.startsAt) - Date.parse(b.startsAt),
-      )[0] || null
-  );
-}
-
-/** One grape per meeting that actually happened (not an official program, not cancelled, over). */
-export function grapesOf(mine: readonly CommunityEvent[], now = Date.now()) {
-  return mine.filter((e) => !e.external && e.status !== "cancelled" && Date.parse(e.endsAt) <= now);
 }

@@ -3,7 +3,7 @@
   gap: 14px;
   padding: 18px;
   border-radius: 20px;
-  background: var(--grape-100, #f4ecf7);
+  background: var(--grape-100);
 }
 .program-companions-head {
   display: flex;
@@ -13,11 +13,11 @@
 .program-companions-head h4 {
   margin: 0;
   font: 700 22px/1.2 var(--font-display);
-  color: #3c2447;
+  color: var(--text-strong);
 }
 .program-companions-head span {
   font-weight: 700;
-  color: #7b3694;
+  color: var(--primary);
 }
 .program-companions-people {
   display: grid;
@@ -41,13 +41,13 @@
   min-width: 0;
 }
 .program-companions-people small {
-  color: var(--text-body, #4a4f57);
+  color: var(--text-body);
   overflow-wrap: anywhere;
 }
 .program-companions-empty,
 .program-companions-mine p {
   margin: 0;
-  color: var(--text-body, #4a4f57);
+  color: var(--text-body);
 }
 .program-companions-mine > div {
   display: flex;
@@ -69,7 +69,7 @@
 .program-companions-form input {
   min-height: 46px;
   padding: 0 14px;
-  border: 1px solid #e2d6e8;
+  border: 1px solid var(--grape-200);
   border-radius: 14px;
   background: #fff;
   font: inherit;
@@ -77,7 +77,7 @@
 }
 .program-companions-note {
   font-size: 13px;
-  color: #5c5566;
+  color: var(--text-support);
   line-height: 1.5;
 }
 .program-companions-open {

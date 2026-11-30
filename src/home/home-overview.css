@@ -237,23 +237,8 @@
   margin-top: 8px;
 }
 .home-feed-state,
-.home-feed-empty {
-  color: var(--text-support);
-  padding: 16px 0;
-  font-size: 14px;
-  line-height: 1.8;
-}
 .home-feed-state .text-link,
-.home-feed-empty .text-link {
-  display: block;
-  min-height: 44px;
-  margin-top: 3px;
-  font-size: 13px;
-}
 .home-feed-state p,
-.home-feed-empty p {
-  margin: 0;
-}
 .home-browser-tools {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 120px;
@@ -418,9 +403,6 @@
   .home-section-heading > .text-link {
     font-size: 11px;
   }
-  .home-third-invitation {
-    display: none;
-  }
 
   .home-neighborhood {
     grid-template-columns: 1fr;
@@ -554,7 +536,7 @@
   margin: 0;
   font-size: 15px;
   line-height: 1.65;
-  color: var(--text-body, #3f3a46);
+  color: var(--text-body);
   white-space: pre-line;
 }
 /* Four facts as tiles: label small, value large and dark. */
@@ -570,13 +552,13 @@
   gap: 2px;
   padding: 12px 14px;
   border-radius: 16px;
-  background: #f4f2f7;
+  background: var(--grape-100);
   min-width: 0;
 }
 .official-program-key dt {
   font-size: 13px;
   font-weight: 600;
-  color: #5c5566;
+  color: var(--text-support);
 }
 .official-program-key dd {
   display: flex;
@@ -587,26 +569,26 @@
   font-size: 16px;
   font-weight: 750;
   line-height: 1.35;
-  color: #17151c;
+  color: var(--text-strong);
   overflow-wrap: anywhere;
 }
 .official-program-key dd a {
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: #b9a6c6;
+  text-decoration-color: var(--grape-200);
 }
 .official-program-key dd b {
   padding: 2px 8px;
   border-radius: 999px;
-  background: #7d3f9e;
+  background: var(--primary);
   color: #fff;
   font-size: 13px;
 }
 /* Fine print folds away; open it to read the conditions. */
 .official-program-more {
   margin-top: 8px;
-  border-top: 1px solid #ece8f0;
+  border-top: 1px solid var(--grape-100);
 }
 .official-program-more > summary {
   display: flex;
@@ -625,7 +607,7 @@
   content: "+";
   font-size: 22px;
   font-weight: 500;
-  color: #7d3f9e;
+  color: var(--primary);
 }
 .official-program-more[open] > summary::after {
   content: "−";
@@ -643,23 +625,23 @@
 .official-program-facts dt {
   font-size: 14px;
   font-weight: 650;
-  color: #5c5566;
+  color: var(--text-support);
 }
 .official-program-facts dd {
   margin: 0;
   font-size: 15px;
   line-height: 1.65;
-  color: #17151c;
+  color: var(--text-strong);
   overflow-wrap: anywhere;
 }
 .official-program-note {
   margin: 0 0 8px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: #f4f2f7;
+  background: var(--grape-100);
   font-size: 14px;
   line-height: 1.6;
-  color: #3f3a46;
+  color: var(--text-body);
 }
 .official-program-source {
   display: inline-flex;
@@ -686,7 +668,7 @@
   text-align: center;
   font-size: 15px;
   font-weight: 650;
-  color: #3f3a46;
+  color: var(--text-body);
 }
 .official-program-dday {
   padding: 2px 8px;

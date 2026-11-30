@@ -2,6 +2,7 @@
 // Posted by the daily youth cron; a stable client id per week keeps retries from duplicating it.
 import { createHash } from "node:crypto";
 import { validateOperation } from "./community-validation.mjs";
+import { kstClock } from "./kst.mjs";
 
 export const PREFIX = "[이번 주 질문]";
 export const questions = [
@@ -29,7 +30,7 @@ export const questions = [
 
 /** Monday (Korea time) that starts the week containing `now`, as YYYY-MM-DD. */
 export function weekOf(now = Date.now()) {
-  const d = new Date(now + 9 * 3600000);
+  const d = kstClock(now);
   const back = (d.getUTCDay() + 6) % 7;
   return new Date(d.getTime() - back * 86400000).toISOString().slice(0, 10);
 }

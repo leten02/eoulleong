@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   kstDay,
   koreanToday,
+  daysUntil,
   dayKey,
   dateText,
   weekdayShort,
@@ -36,4 +37,11 @@ test("recent posts use relative time, older ones the date", () => {
   assert.equal(relativeTime("2026-11-22T09:00:00Z", now), "3시간 전");
   assert.equal(relativeTime("2026-11-21T10:00:00Z", now), "어제");
   assert.equal(relativeTime("2026-11-10T10:00:00Z", now), "11월 10일");
+});
+
+test("days until a date count Korean calendar days", () => {
+  // 23:30 KST on Nov 29 is still Nov 29 in Korea (14:30 UTC).
+  assert.equal(daysUntil("2026-12-03", Date.parse("2026-11-29T23:30:00+09:00")), 4);
+  assert.equal(daysUntil("2026-11-29", Date.parse("2026-11-29T00:10:00+09:00")), 0);
+  assert.equal(daysUntil("2026-11-28", Date.parse("2026-11-29T00:10:00+09:00")), -1);
 });

@@ -8,6 +8,9 @@ export const kstDay = (offset = 0, now = Date.now()) =>
   new Date(now + KST_OFFSET + offset * DAY).toISOString().slice(0, 10);
 /** Today's date in Korean time ("YYYY-MM-DD"). */
 export const koreanToday = (now = Date.now()) => kstDay(0, now);
+/** Whole days from today (Korea) until a "YYYY-MM-DD" date; 0 is today, negative is past. */
+export const daysUntil = (date: string, now = Date.now()) =>
+  Math.round((Date.parse(date + "T00:00:00Z") - Date.parse(koreanToday(now) + "T00:00:00Z")) / DAY);
 /** "YYYY-MM-DD" (Korean time) of an instant. */
 export const dayKey = (iso: string) =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: KST }).format(new Date(iso));

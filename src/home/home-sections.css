@@ -18,6 +18,13 @@
 }
 .home-toolbar-weather .ambient-weather {
   margin: 0;
+  position: static;
+}
+.home-toolbar-weather .ambient-options {
+  top: 100%;
+  right: 0;
+  width: min(300px, 100%);
+  max-width: calc(100vw - 32px);
 }
 .home-toolbar-weather .ambient-trigger {
   font-size: 12px;

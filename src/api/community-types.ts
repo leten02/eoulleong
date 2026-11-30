@@ -256,6 +256,10 @@ export type BoardPost = {
   liked: boolean;
   commentCount: number;
   poll?: PostPoll;
+  /** Written by an admin as a 운영팀 notice. */
+  official?: boolean;
+  /** Pinned above the community feed by an admin. */
+  pinned?: boolean;
 };
 export type BoardComment = {
   id: string;
@@ -266,7 +270,7 @@ export type BoardComment = {
   canEdit: boolean;
   canDelete: boolean;
 };
-export type BoardFeed = { posts: BoardPost[]; nextCursor: string | null };
+export type BoardFeed = { posts: BoardPost[]; nextCursor: string | null; pinned?: BoardPost[] };
 export type BoardThread = { post: BoardPost; comments: BoardComment[]; nextCursor: string | null };
 
 export type CoordinationSlot = { startsAt: string; count: number; hostAvailable: boolean };

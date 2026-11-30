@@ -165,6 +165,8 @@ export const readOperations = new Set([
   "block.list",
   "admin.reports",
   "admin.stats",
+  "admin.members",
+  "admin.recent",
   "notify.list",
 ]);
 function safeUrl(v, required = false) {
@@ -231,6 +233,13 @@ function coordinationTime(value) {
 export function validateOperation(op, v = {}) {
   if (!v || typeof v !== "object" || Array.isArray(v)) fail("요청 형식을 확인해 주세요.");
   if (op === "bootstrap" || op === "admin.queue") return {};
+  if (op === "admin.members") {
+    const query = typeof v.query === "string" ? v.query.trim().slice(0, 12) : "";
+    return { query };
+  }
+  if (op === "admin.recent") return {};
+  if (op === "admin.role") return { userId: uuid(v.userId), admin: boolean(v.admin) };
+  if (op === "admin.post.pin") return { postId: uuid(v.postId), pinned: boolean(v.pinned) };
   if (op === "profile.name") {
     const name = text(v.name, 1, 12, "이름");
     if (/^포동이(?:\s|[·.:]|$)/.test(name)) fail("포동이와 구분할 수 있는 이름을 써 주세요.");
@@ -351,6 +360,7 @@ export function validateOperation(op, v = {}) {
       ...(v.imageId ? { imageId: uuid(v.imageId) } : {}),
       ...(v.recapOf ? { recapOf: uuid(v.recapOf) } : {}),
       ...(v.poll ? { poll: poll(v.poll) } : {}),
+      ...(v.official === true ? { official: true } : {}),
     };
   if (op === "image.upload") {
     const data =

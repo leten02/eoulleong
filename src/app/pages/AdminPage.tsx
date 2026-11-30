@@ -1,5 +1,7 @@
 import { AdminReports } from "../../safety/Safety";
 import AdminStats from "./AdminStats";
+import { AdminContent, AdminMembers } from "./AdminTools";
+import "./admin-tools.css";
 import { useApp } from "../useAppState";
 import { Empty, ReviewCard } from "../AppParts";
 export default function AdminPage() {
@@ -11,6 +13,8 @@ export default function AdminPage() {
           <>
             <AdminStats />
             <AdminReports />
+            <AdminContent onOpenPost={(id) => go("community", id)} />
+            <AdminMembers />
             <section className="panel live-review">
               <div className="section-title">
                 <h1>참여자 확인</h1>

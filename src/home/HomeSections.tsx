@@ -82,6 +82,7 @@ export function HomeMeetings({
   onOpen: (event: CommunityEvent) => void;
   onBrowse: () => void;
 }) {
+  if (ready && !events.length) return null;
   return (
     <section className="home-block" aria-labelledby="home-meetings-title">
       <div className="home-block-heading">
@@ -96,7 +97,7 @@ export function HomeMeetings({
         <p className="home-feed-state" role="status">
           {error ? "모임 연결을 다시 확인해 주세요." : "함께할 약속을 불러오고 있어요…"}
         </p>
-      ) : events.length ? (
+      ) : (
         <div className="home-meeting-grid">
           {events.slice(0, 3).map((e) => (
             <MeetingCard
@@ -107,10 +108,6 @@ export function HomeMeetings({
             />
           ))}
         </div>
-      ) : (
-        <p className="home-feed-state">
-          아직 모집 중인 모임이 없어요. 아래 클래스·행사도 둘러보세요.
-        </p>
       )}
     </section>
   );
@@ -130,7 +127,7 @@ export function HomeOpenings({
   return (
     <section className="home-block" aria-labelledby="home-openings-title">
       <div className="home-block-heading">
-        <h2 id="home-openings-title">옥천에서 열리는 클래스·행사</h2>
+        <h2 id="home-openings-title">옥천 클래스·행사</h2>
         <button type="button" className="text-link" onClick={onMore}>
           전체 일정 보기 ↗
         </button>

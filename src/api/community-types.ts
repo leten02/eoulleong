@@ -78,6 +78,8 @@ export type CommunityUser = {
   verification: "none" | "pending" | "verified" | "rejected";
   verificationNote: string;
   lastPersona: ParticipationPersona | null;
+  /** 첫 로그인 때 받은 이름. 모임 참여 때 기본 이름으로 채운다. */
+  displayName?: string | null;
   look?: PodongiLook | null;
   activityInterests: string[];
   grapes?: number;

@@ -4,7 +4,7 @@ import { CharacterPrompt } from "../ui/GuidedSheet";
 import SavedIdentity from "../characters/SavedIdentity";
 import DisabledHint from "../ui/DisabledHint";
 import { FriendAvatar } from "../characters/FriendAvatar";
-import { emptyPersona, type ParticipationPersona } from "../characters/persona";
+import { startingPersona, type ParticipationPersona } from "../characters/persona";
 import { communityApi } from "../api/community-api";
 import { orderTemplate, type OrderTemplateId } from "./shared-orders";
 import { CreateOrderForm, type OrderDraft } from "./CreateOrderForm";
@@ -43,7 +43,7 @@ export default function OrderProposalChat({
   mapsKey: string;
   onSubmit: (data: Record<string, unknown>) => Promise<boolean>;
 }) {
-  const [persona, setPersona] = useState<ParticipationPersona>(user.lastPersona || emptyPersona());
+  const [persona, setPersona] = useState<ParticipationPersona>(startingPersona(user));
   const [step, setStep] = useState<"who" | "chat" | "form">(
     user.lastPersona?.name ? "chat" : "who",
   );

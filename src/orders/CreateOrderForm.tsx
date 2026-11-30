@@ -5,7 +5,7 @@ import DisabledHint from "../ui/DisabledHint";
 import { ArrowRight, Plus, X } from "lucide-react";
 import type { CommunityUser, ReturnPlan } from "../api/community-types";
 import type { ParticipationPersona } from "../characters/persona";
-import { emptyPersona } from "../characters/persona";
+import { startingPersona } from "../characters/persona";
 import SavedIdentity from "../characters/SavedIdentity";
 import { MeetingPlacePicker } from "../map/MeetingMap";
 import { money, orderTemplate, type OrderTemplateId } from "./shared-orders";
@@ -99,7 +99,7 @@ export function CreateOrderForm({
     }
     return d;
   });
-  const [persona, setPersona] = useState(initialPersona || user.lastPersona || emptyPersona()),
+  const [persona, setPersona] = useState(initialPersona || startingPersona(user)),
     [clientId] = useState(() => {
       try {
         const saved = JSON.parse(sessionStorage.getItem(key) || "null");

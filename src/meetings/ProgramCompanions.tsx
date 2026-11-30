@@ -11,7 +11,9 @@ export default function ProgramCompanions({ event }: { event: CommunityEvent }) 
   const [state, setState] = useState<Companions>(
     event.companions || { count: 0, me: null, people: [], threadId: null },
   );
-  const [name, setName] = useState(state.me?.name || me?.lastPersona?.name || "");
+  const [name, setName] = useState(
+    state.me?.name || me?.lastPersona?.name || me?.displayName || "",
+  );
   const [note, setNote] = useState(state.me?.note || "");
   const [editing, setEditing] = useState(false);
   const [asking, setAsking] = useState(false);

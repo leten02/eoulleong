@@ -231,6 +231,11 @@ function coordinationTime(value) {
 export function validateOperation(op, v = {}) {
   if (!v || typeof v !== "object" || Array.isArray(v)) fail("요청 형식을 확인해 주세요.");
   if (op === "bootstrap" || op === "admin.queue") return {};
+  if (op === "profile.name") {
+    const name = text(v.name, 1, 12, "이름");
+    if (/^포동이(?:\s|[·.:]|$)/.test(name)) fail("포동이와 구분할 수 있는 이름을 써 주세요.");
+    return { name };
+  }
   if (op === "profile.look") {
     const l = v.look;
     if (!l || typeof l !== "object" || Array.isArray(l)) fail("포동이 꾸미기를 다시 골라 주세요.");

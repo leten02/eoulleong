@@ -57,3 +57,11 @@ test("profile.look accepts only listed items and a known color", () => {
     false,
   );
 });
+
+test("profile.name takes a trimmed 1-12 character name that is not 포동이", () => {
+  assert.deepEqual(validateOperation("profile.name", { name: "  새봄  " }), { name: "새봄" });
+  assert.throws(() => validateOperation("profile.name", { name: "   " }));
+  assert.throws(() => validateOperation("profile.name", { name: "가".repeat(13) }));
+  assert.throws(() => validateOperation("profile.name", { name: "포동이" }));
+  assert.throws(() => validateOperation("profile.name", {}));
+});

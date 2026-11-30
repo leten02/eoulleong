@@ -4,6 +4,7 @@ import {
   emptyPersona,
   normalizePersona,
   conversationQuestions,
+  startingPersona,
 } from "../src/characters/persona.ts";
 test("real name is voluntary and uses the same explicit display field", () => {
   assert.equal(emptyPersona().nameMode, "nickname");
@@ -50,4 +51,19 @@ test("character accessories migrate old settings and reject unknown artwork choi
   const next = normalizePersona(previous);
   next.accessory = "walk";
   assert.equal(previous.accessory, "book");
+});
+
+test("a new join form starts from the last persona, else the first-login name", () => {
+  const last = { ...emptyPersona(), name: "느긋한친구", avatar: "sage" };
+  assert.equal(startingPersona({ lastPersona: last, displayName: "새봄" }).name, "느긋한친구");
+  const named = startingPersona({ lastPersona: null, displayName: "새봄" });
+  assert.equal(named.name, "새봄");
+  assert.equal(named.nameMode, "name");
+  // A look saved before any meeting leaves an empty name; the account name still fills it.
+  const looked = startingPersona({
+    lastPersona: { ...emptyPersona(), avatar: "apricot" },
+    displayName: "새봄",
+  });
+  assert.deepEqual([looked.name, looked.avatar], ["새봄", "apricot"]);
+  assert.equal(startingPersona({ lastPersona: null, displayName: null }).name, "");
 });

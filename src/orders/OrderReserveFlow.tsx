@@ -1,7 +1,11 @@
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { ArrowRight, ChevronLeft, Plus, Minus } from "lucide-react";
 import type { CommunityEvent, CommunityUser } from "../api/community-types";
-import { emptyPersona, normalizePersona, type ParticipationPersona } from "../characters/persona";
+import {
+  normalizePersona,
+  startingPersona,
+  type ParticipationPersona,
+} from "../characters/persona";
 import SavedIdentity from "../characters/SavedIdentity";
 import DisabledHint from "../ui/DisabledHint";
 import { CharacterPrompt, SheetSteps } from "../ui/GuidedSheet";
@@ -44,7 +48,7 @@ export default function OrderReserveFlow({
       Math.min(saved?.quantity || o.mine || 1, Math.max(1, maximum)),
     ),
     [persona, setPersona] = useState<ParticipationPersona>(
-      saved ? normalizePersona(saved.persona) : o.persona || user.lastPersona || emptyPersona(),
+      saved ? normalizePersona(saved.persona) : o.persona || startingPersona(user),
     ),
     [agreed, setAgreed] = useState(false),
     [note, setNote] = useState(o.myNote || ""),

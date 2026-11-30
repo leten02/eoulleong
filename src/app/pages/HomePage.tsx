@@ -1,13 +1,19 @@
 import { useState } from "react";
 import { CalendarDays } from "lucide-react";
 import AmbientWeather from "../../home/AmbientWeather";
-import HomeBento, { HomePrompts, HomeRhythm } from "../../home/HomeBento";
 import HomeHero from "../../home/HomeHero";
-import HomeInvitations from "../../home/HomeInvitations";
-import HomeMeetingBrowser from "../../home/HomeMeetingBrowser";
+import { HomeMeetings, HomeNextLine, HomeNotice, HomeOpenings } from "../../home/HomeSections";
+import HomeMeetingBrowser, { type HomeBrowseKind } from "../../home/HomeMeetingBrowser";
+import HomeStories from "../../home/HomeStories";
 import HomeNeighborhood from "../../home/HomeNeighborhood";
 import useHomeFeed from "../../home/useHomeFeed";
-import { homeCompanionList, homeInvitations, homeNews, weeklyQuestion } from "../../home/home-feed";
+import {
+  homeCompanionList,
+  homeInvitations,
+  homeNews,
+  homeNotice,
+  homeStories,
+} from "../../home/home-feed";
 import { NotificationBell } from "../../notifications/Notifications";
 import type { CommunityEvent } from "../../api/community-types";
 import { useApp } from "../useAppState";
@@ -27,11 +33,14 @@ function HomeOverview() {
     nextMeeting,
     go,
   } = useApp();
-  const [browse, setBrowse] = useState(false);
+  const [browse, setBrowse] = useState<HomeBrowseKind | null>(null);
   const feed = useHomeFeed(!!boot?.boardEnabled, me?.id);
   const events = homeInvitations(boot?.events || []);
   const companionList = homeCompanionList(boot?.events || []);
-  const question = weeklyQuestion(feed.stories.posts);
+  const notice = homeNotice(feed.news.posts);
+  const stories = homeStories(feed.stories.posts);
+  const meetings = companionList.filter((e) => !e.external);
+  const programs = companionList.filter((e) => e.external);
   const news = homeNews(feed.news.posts);
   const joinedIds = (boot?.mine || []).map((e) => e.id);
   const open = (event: CommunityEvent) =>
@@ -50,52 +59,59 @@ function HomeOverview() {
         </button>
         {me && <NotificationBell unread={unread} onOpen={() => setShowInbox(true)} />}
       </div>
-      <div className="home-weather-row">
-        <AmbientWeather value={ambient} />
-      </div>
-      <HomeHero />
+      <HomeHero
+        weather={<AmbientWeather value={ambient} />}
+        scene={ambient.scene}
+        onSearch={() => setBrowse("all")}
+      />
       <div className="home-live-content">
-        <HomeBento
-          events={companionList}
-          next={nextMeeting}
-          onOpen={open}
-          onNext={() => nextMeeting && openRoom(nextMeeting.id)}
-          onPropose={() => begin("create")}
-        />
-        <HomeInvitations
-          events={companionList}
+        {notice && <HomeNotice post={notice} onOpen={() => go("community", notice.id)} />}
+        {nextMeeting && (
+          <HomeNextLine event={nextMeeting} onOpen={() => openRoom(nextMeeting.id)} />
+        )}
+        <HomeMeetings
+          events={meetings}
           joinedIds={joinedIds}
           ready={!!boot}
           error={!!bootError}
           onOpen={open}
-          onBrowse={() => setBrowse(true)}
-          onPropose={() => begin("create")}
+          onBrowse={() => setBrowse("meet")}
         />
-        <HomePrompts onPropose={() => begin("create")} />
-        <HomeRhythm
-          mine={boot?.mine || []}
-          question={question}
-          signedIn={!!me}
-          onQuestion={(id) => go("community", id)}
-          onMine={() => go("evening")}
-        />
-        <HomeNeighborhood
-          news={news}
-          loadingNews={!boot || (!!boot.boardEnabled && feed.news.loading)}
-          newsError={!boot ? bootError : feed.news.error}
-          onRetry={() => {
-            if (!boot) void refreshBoot(true);
-            else feed.retry();
-          }}
-          onPost={(id) => go("community", id)}
-        />
+        <HomeOpenings programs={programs} onOpen={open} onMore={() => setBrowse("program")} />
+        <div className="home-community-row">
+          <HomeStories
+            posts={stories}
+            loading={!boot || (!!boot.boardEnabled && feed.stories.loading)}
+            error={!boot ? bootError : feed.stories.error}
+            onRetry={() => (!boot ? void refreshBoot(true) : feed.retry())}
+            onPost={(id) => go("community", id)}
+            onMore={() => go("community")}
+          />
+          <HomeNeighborhood
+            news={news}
+            loadingNews={!boot || (!!boot.boardEnabled && feed.news.loading)}
+            newsError={!boot ? bootError : feed.news.error}
+            onRetry={() => {
+              if (!boot) void refreshBoot(true);
+              else feed.retry();
+            }}
+            onPost={(id) => go("community", id)}
+          />
+        </div>
+        <div className="home-proposal-line">
+          <span>하고 싶은 일이 있나요?</span>
+          <button type="button" className="home-propose" onClick={() => begin("create")}>
+            포동이와 약속 제안 ＋
+          </button>
+        </div>
       </div>
       {browse && (
         <HomeMeetingBrowser
           events={events}
+          initialKind={browse}
           joinedIds={joinedIds}
           onOpen={open}
-          onClose={() => setBrowse(false)}
+          onClose={() => setBrowse(null)}
           onPropose={() => begin("create")}
         />
       )}

@@ -36,11 +36,7 @@ const closeSheet = () => js("document.querySelector('dialog[open] .icon-btn')?.c
 await scenario("S1 홈 둘러보기", async () => {
   await login("guest");
   await open("today");
-  check(
-    "실제 모집 약속 표시",
-    await waitFor(text(".home-invitation-grid"), "배드민턴"),
-    "배드민턴",
-  );
+  check("실제 모집 약속 표시", await waitFor(text(".home-meeting-grid"), "배드민턴"), "배드민턴");
   click(".home-browse");
   fill(".home-browser-tools input", "배드민턴");
   check("검색한 약속만 보기", await waitFor(text(".home-browser-list"), "배드민턴"), "배드민턴");
@@ -55,7 +51,7 @@ await scenario("S1 홈 둘러보기", async () => {
 });
 
 await scenario("S2 상세 → 참여", async () => {
-  click(".home-invitation-open", "배드민턴");
+  click(".home-meeting", "배드민턴");
   check("상세: 주최 배지", await waitFor(text("dialog[open] .detail-faces"), "주최"), "주최");
   check(
     "상세: 정보 칩",
@@ -151,7 +147,7 @@ await scenario("S4b 대화방 · 안 읽은 메시지", async () => {
 
 await scenario("S5 메뉴 고르는 함께 주문", async () => {
   await open("today");
-  click(".home-browse");
+  click(".home-search");
   fill(".home-browser-tools input", "도시락");
   await waitFor(text(".home-browser-list"), "도시락");
   click(".home-browser-list .home-invitation-open", "도시락");
@@ -386,11 +382,11 @@ await scenario("S12 모임 취소 → 참여자 알림 · 지난 탭", async () 
 await scenario("S13 만들기 · 공유 링크 · 독바", async () => {
   await open("today");
   check(
-    "홈 포동이 질문 카드 = 약속 열기 3개",
-    await waitFor("document.querySelectorAll('.home-prompt button').length", "3", {
+    "홈 약속 열기 버튼",
+    await waitFor("document.querySelectorAll('.home-propose').length", "1", {
       exact: true,
     }),
-    "3",
+    "1",
     { exact: true },
   );
   check(
@@ -570,7 +566,13 @@ await scenario("S17 밸런스 게임 투표: 올리기 → 고르기 → 바꾸�
 await scenario("S18 청년이랑 공식 모집: 홈 검색·상세·지도에서 외부 신청 구분", async () => {
   await login("guest");
   await open("today");
-  click(".home-browse");
+  click('[aria-labelledby="home-openings-title"] .text-link');
+  check(
+    "클래스 더 보기는 클래스만 탐색",
+    js("document.querySelector('.home-browser-tools select').value"),
+    "program",
+    { exact: true },
+  );
   fill(".home-browser-tools input", "한 끼 밥상");
   await waitFor(text(".home-browser-list"), "한 끼 밥상");
   click(".home-browser-list .home-invitation-open", "한 끼 밥상");
@@ -668,7 +670,7 @@ await scenario("S15 화면·팝업 넘침 (320/390/768/1280)", async () => {
     await waitFor("document.querySelector('dialog[open] .live-join-flow')?'y':''", "y");
     probe(`${size} 참여 창`);
     await open("today");
-    click(".home-prompt button");
+    click(".home-propose");
     await waitFor("document.querySelector('dialog[open]')?'y':''", "y");
     probe(`${size} 만들기`);
     closeSheet();

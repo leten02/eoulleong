@@ -4,24 +4,33 @@ import Modal from "../ui/Modal";
 import { matchesHomeSearch } from "./home-state";
 import { InvitationCard } from "./HomeInvitations";
 
+export type HomeBrowseKind = "all" | "meet" | "program" | "order";
+
 export default function HomeMeetingBrowser({
   events,
+  initialKind = "all",
   joinedIds,
   onOpen,
   onClose,
   onPropose,
 }: {
   events: CommunityEvent[];
+  initialKind?: HomeBrowseKind;
   joinedIds: string[];
   onOpen: (e: CommunityEvent) => void;
   onClose: () => void;
   onPropose: () => void;
 }) {
   const [query, setQuery] = useState("");
-  const [kind, setKind] = useState("all");
+  const [kind, setKind] = useState<HomeBrowseKind>(initialKind);
   const matches = events.filter(
     (e) =>
-      (kind === "all" || (kind === "order" ? !!e.order : !e.order)) &&
+      (kind === "all" ||
+        (kind === "order"
+          ? !!e.order
+          : kind === "program"
+            ? !!e.external
+            : !e.order && !e.external)) &&
       matchesHomeSearch(query, [e.title, e.activity, e.meetingPoint, e.description, e.hostAlias]),
   );
   return (
@@ -39,9 +48,10 @@ export default function HomeMeetingBrowser({
         </label>
         <label>
           종류
-          <select value={kind} onChange={(e) => setKind(e.target.value)}>
+          <select value={kind} onChange={(e) => setKind(e.target.value as HomeBrowseKind)}>
             <option value="all">전체</option>
             <option value="meet">모임</option>
+            <option value="program">클래스·행사</option>
             <option value="order">함께 주문</option>
           </select>
         </label>

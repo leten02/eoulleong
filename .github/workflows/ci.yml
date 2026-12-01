@@ -1,10 +1,10 @@
 name: CI
 on:
   push:
-    branches: [main, develop, 'release/**', '*-hotfix/**']
+    branches: [main, develop, "release/**", "*-hotfix/**"]
   pull_request:
     types: [opened, synchronize, reopened, edited, ready_for_review]
-    branches: [main, develop, 'release/**']
+    branches: [main, develop, "release/**"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,7 +21,7 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_PASSWORD: postgres
-        ports: ['5432:5432']
+        ports: ["5432:5432"]
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
@@ -32,6 +32,7 @@ jobs:
       ORDER_TEST_DB: postgres://postgres:postgres@127.0.0.1:5432/eoulleong_orders_test_order
       COORDINATION_TEST_DB: postgres://postgres:postgres@127.0.0.1:5432/eoulleong_orders_test_coordination
       PROGRAM_TEST_DB: postgres://postgres:postgres@127.0.0.1:5432/eoulleong_orders_test_program
+      ADMIN_TEST_DB: postgres://postgres:postgres@127.0.0.1:5432/eoulleong_orders_test_admin
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: pnpm/action-setup@v6.1.1
@@ -47,7 +48,7 @@ jobs:
       - name: Prepare empty test databases
         run: |
           psql -h 127.0.0.1 -U postgres -c "CREATE ROLE anon NOLOGIN" -c "CREATE ROLE authenticated NOLOGIN"
-          for name in board greeting ride order coordination program; do
+          for name in board greeting ride order coordination program admin; do
             psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE eoulleong_orders_test_$name"
           done
       - name: Unit and database tests (none skipped)

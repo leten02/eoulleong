@@ -15,6 +15,7 @@ import Modal from "../ui/Modal";
 import TeongEmpty from "../ui/TeongEmpty";
 import { communityApi } from "../api/community-api";
 import { relativeTime } from "../lib/time";
+import { notifyTitle } from "./notify-title";
 
 type Item = {
   id: string;
@@ -100,7 +101,7 @@ export function NotificationInbox({
                     <Icon size={18} />
                   </span>
                   <span className="notify-text">
-                    <strong>{item.title}</strong>
+                    <strong>{notifyTitle(item)}</strong>
                     {item.body && <small>{item.body}</small>}
                     <time dateTime={item.createdAt}>{relativeTime(item.createdAt)}</time>
                   </span>

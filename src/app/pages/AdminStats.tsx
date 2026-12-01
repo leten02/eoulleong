@@ -7,6 +7,15 @@ import { relativeTime } from "../../lib/time";
 type Stats = {
   members: { total: number; today: number; week: number; activeWeek: number };
   week: { posts: number; comments: number; meetings: number; orders: number; joins: number };
+  funnel?: {
+    signedUp: number;
+    named: number;
+    joined: number;
+    repeat: number;
+    programGo: number;
+    programs: { title: string; count: number }[];
+    rides: number;
+  };
   recent: {
     id: string;
     name: string;
@@ -56,6 +65,49 @@ export default function AdminStats() {
               </div>
             ))}
           </dl>
+          {stats.funnel && (
+            <>
+              <h3>처음 온 사람이 모임까지</h3>
+              <ol className="admin-funnel">
+                {[
+                  ["가입", stats.funnel.signedUp],
+                  ["이름 입력", stats.funnel.named],
+                  ["첫 참여", stats.funnel.joined],
+                  ["두 번 이상", stats.funnel.repeat],
+                ].map(([label, value], i, all) => (
+                  <li key={label}>
+                    <span>{label}</span>
+                    <b>{value}</b>
+                    {i > 0 && Number(all[0][1]) > 0 && (
+                      <small>{Math.round((Number(value) / Number(all[0][1])) * 100)}%</small>
+                    )}
+                  </li>
+                ))}
+              </ol>
+              <h3>어울렁에만 있는 기능</h3>
+              <dl className="admin-numbers small">
+                {[
+                  ["같이 가요", stats.funnel.programGo],
+                  ["함께 귀가 성사", stats.funnel.rides],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {stats.funnel.programs.length > 0 && (
+                <ul className="admin-program-go">
+                  {stats.funnel.programs.map((p) => (
+                    <li key={p.title}>
+                      <span>{p.title}</span>
+                      <b>같이 가요 {p.count}명</b>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
           <h3>최근 7일 활동</h3>
           <dl className="admin-numbers small">
             {[

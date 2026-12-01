@@ -155,6 +155,8 @@ export default function BoardThreadView({
             <div className="board-post-main">
               <header>
                 <strong>{post!.author.name}</strong>
+                {post!.official && <span className="board-badge official">운영팀</span>}
+                {post!.pinned && <span className="board-badge pinned">고정</span>}
                 <time dateTime={post!.createdAt}>{relativeTime(post!.createdAt)}</time>
                 <Manage
                   canEdit={post!.canEdit}

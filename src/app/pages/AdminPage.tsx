@@ -1,6 +1,7 @@
 import { AdminReports } from "../../safety/Safety";
 import AdminStats from "./AdminStats";
 import { AdminContent, AdminMembers } from "./AdminTools";
+import AdminTrends from "./AdminTrends";
 import "./admin-tools.css";
 import { useApp } from "../useAppState";
 import { Empty, ReviewCard } from "../AppParts";
@@ -11,6 +12,7 @@ export default function AdminPage() {
       {page === "admin" &&
         (me?.role === "admin" ? (
           <>
+            <AdminTrends />
             <AdminStats />
             <AdminReports />
             <AdminContent onOpenPost={(id) => go("community", id)} />

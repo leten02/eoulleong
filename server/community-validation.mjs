@@ -167,6 +167,7 @@ export const readOperations = new Set([
   "admin.stats",
   "admin.members",
   "admin.recent",
+  "admin.trends",
   "notify.list",
 ]);
 function safeUrl(v, required = false) {
@@ -238,6 +239,8 @@ export function validateOperation(op, v = {}) {
     return { query };
   }
   if (op === "admin.recent") return {};
+  if (op === "admin.trends")
+    return { days: Number(one(String(v.days ?? 30), ["7", "30", "90"], "기간")) };
   if (op === "admin.role") return { userId: uuid(v.userId), admin: boolean(v.admin) };
   if (op === "admin.post.pin") return { postId: uuid(v.postId), pinned: boolean(v.pinned) };
   if (op === "profile.name") {

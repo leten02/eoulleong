@@ -452,3 +452,11 @@
 .home-live-content > .home-block:first-child {
   margin-top: 12px;
 }
+/* Explicit child colors override the app's shared heading/button rules at night. */
+.live-app[data-scene="night"] .home-weather-invite .home-invite-copy h1,
+.live-app[data-scene="night"] .home-weather-invite .home-invite-action,
+.live-app[data-scene="night"] .home-weather-invite .ambient-trigger,
+.live-app[data-scene="night"] .home-weather-invite .ambient-trigger span,
+.live-app[data-scene="night"] .home-weather-invite .ambient-trigger svg {
+  color: #fff8ed;
+}

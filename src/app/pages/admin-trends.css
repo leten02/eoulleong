@@ -1,0 +1,163 @@
+/* Analytics-style trend: metric cards on top, one daily line (previous period dashed behind). */
+.admin-trends .section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.admin-range {
+  display: flex;
+  gap: 6px;
+}
+.admin-range button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line, #ece8f0);
+  border-radius: 999px;
+  background: var(--card);
+  font: 600 13px/1 var(--font-body);
+  cursor: pointer;
+}
+.admin-range button[aria-pressed="true"] {
+  border-color: var(--grape-500);
+  background: var(--grape-500);
+  color: #fff;
+}
+.trend-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--line, #ece8f0);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.trend-card {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: var(--card);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.trend-card + .trend-card {
+  border-left: 1px solid var(--line, #ece8f0);
+}
+.trend-card[aria-selected="true"] {
+  border-bottom-color: var(--grape-500);
+  background: var(--grape-100);
+}
+.trend-card span {
+  font-size: 13px;
+  color: var(--text-support);
+}
+.trend-card b {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+.trend-card small {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-body);
+}
+.trend-card small em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--text-support);
+}
+.trend-chart {
+  position: relative;
+  margin-top: 12px;
+}
+.trend-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.trend-chart .grid {
+  stroke: var(--line, #ece8f0);
+  stroke-width: 1;
+}
+.trend-chart .axis {
+  fill: var(--text-support);
+  font-size: 12px;
+}
+.trend-chart .line {
+  fill: none;
+  stroke: var(--grape-500);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.trend-chart .area {
+  fill: var(--grape-500);
+  opacity: 0.08;
+}
+.trend-chart .past {
+  fill: none;
+  stroke: #857e90;
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+.trend-chart .cross {
+  stroke: var(--text-support);
+  stroke-width: 1;
+}
+.trend-chart .dot {
+  fill: var(--grape-500);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+.trend-chart .hit {
+  fill: transparent;
+}
+.trend-tip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--text-strong);
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.trend-tip small {
+  opacity: 0.75;
+}
+.trend-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-body);
+}
+.trend-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 2px solid var(--grape-500);
+}
+.trend-legend .before::before {
+  border-top: 2px dashed #857e90;
+}
+.trend-legend small {
+  color: var(--text-support);
+}
+@media (max-width: 700px) {
+  .trend-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trend-card:nth-child(3) {
+    border-left: 0;
+  }
+}

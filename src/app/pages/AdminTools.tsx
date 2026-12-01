@@ -9,7 +9,15 @@ type Member = {
   isMe: boolean;
   admin?: boolean;
   lastSeen: string;
+  createdAt?: string;
 };
+const joined = (iso: string) =>
+  new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }).format(new Date(iso));
 const message = (e: unknown) => (e instanceof Error ? e.message : "처리하지 못했어요.");
 
 /** Admins: who has admin rights, and granting or revoking them for someone found by name. */
@@ -52,10 +60,13 @@ export function AdminMembers() {
   const row = (m: Member, isAdmin: boolean) => (
     <li key={m.id} className="admin-member">
       <span>
-        <strong>{m.displayName || "이름 없음"}</strong>
+        <strong>{m.displayName || "이름 입력 전"}</strong>
         {m.isMe && <small>나</small>}
         {isAdmin && !m.granted && <small>기본 운영자</small>}
-        <time dateTime={m.lastSeen}>{relativeTime(m.lastSeen)} 접속</time>
+        <time dateTime={m.lastSeen}>
+          {m.createdAt ? `${joined(m.createdAt)} 가입 · ` : ""}
+          {relativeTime(m.lastSeen)} 접속
+        </time>
       </span>
       {!m.isMe &&
         (isAdmin ? (

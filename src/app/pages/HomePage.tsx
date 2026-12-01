@@ -2,6 +2,8 @@ import { useState } from "react";
 import { CalendarDays } from "lucide-react";
 import AmbientWeather from "../../home/AmbientWeather";
 import HomeHero from "../../home/HomeHero";
+import HomeContentBanner from "../../home/HomeContentBanner";
+import { homeBanners } from "../../home/home-banners";
 import { HomeMeetings, HomeNextLine, HomeNotice, HomeOpenings } from "../../home/HomeSections";
 import HomeMeetingBrowser, { type HomeBrowseKind } from "../../home/HomeMeetingBrowser";
 import HomeStories from "../../home/HomeStories";
@@ -59,24 +61,31 @@ function HomeOverview() {
         </button>
         {me && <NotificationBell unread={unread} onOpen={() => setShowInbox(true)} />}
       </div>
+      <HomeContentBanner
+        banners={homeBanners(boot?.events || [], feed.news.posts)}
+        onEvent={open}
+        onPost={(id) => go("community", id)}
+      />
       <HomeHero
         weather={<AmbientWeather value={ambient} />}
         scene={ambient.scene}
-        onSearch={() => setBrowse("all")}
+        onPropose={() => begin("create")}
       />
       <div className="home-live-content">
         {notice && <HomeNotice post={notice} onOpen={() => go("community", notice.id)} />}
         {nextMeeting && (
           <HomeNextLine event={nextMeeting} onOpen={() => openRoom(nextMeeting.id)} />
         )}
-        <HomeMeetings
-          events={meetings}
-          joinedIds={joinedIds}
-          ready={!!boot}
-          error={!!bootError}
-          onOpen={open}
-          onBrowse={() => setBrowse("meet")}
-        />
+        {(!boot || bootError || meetings.length > 0) && (
+          <HomeMeetings
+            events={meetings}
+            joinedIds={joinedIds}
+            ready={!!boot}
+            error={!!bootError}
+            onOpen={open}
+            onBrowse={() => setBrowse("meet")}
+          />
+        )}
         <HomeOpenings programs={programs} onOpen={open} onMore={() => setBrowse("program")} />
         <div className="home-community-row">
           <HomeStories

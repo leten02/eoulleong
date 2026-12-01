@@ -4114,21 +4114,35 @@
   margin: 0;
   padding: 0;
   display: grid;
-}
-.notify-list li + li {
-  border-top: 1px solid #f1f2f4;
+  gap: 4px;
 }
 .notify-list button {
+  position: relative;
   display: flex;
   gap: 12px;
   width: 100%;
-  padding: 14px 4px;
+  padding: 14px 36px 14px 12px;
+  border-radius: 14px;
   text-align: left;
   color: #20262e;
 }
+/* Unread: one even tint across the whole row and a dot on the right, not a fading band. */
 .notify-list li.is-new button {
-  background: linear-gradient(90deg, var(--primary-soft), transparent 70%);
-  border-radius: 14px;
+  background: var(--primary-soft);
+}
+.notify-list li.is-new button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+.notify-list li.is-new .notify-icon {
+  background: #fff;
 }
 .notify-icon {
   display: grid;

@@ -146,7 +146,10 @@
   background: #ffffff20;
   color: #fff;
 }
-.is-center .home-banner-action {
+/* Theme text must beat the app's shared heading and paragraph ink rules. */
+.live-app .home-content-slide.is-center .home-banner-copy h2,
+.live-app .home-content-slide.is-center .home-banner-topic,
+.live-app .home-content-slide.is-center .home-banner-action {
   color: #fff7ef;
 }
 .is-center .home-banner-visual > img {

@@ -1416,3 +1416,30 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.board-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.board-badge.official {
+  background: var(--grape-500);
+  color: #fff;
+}
+.board-badge.pinned {
+  background: var(--grape-100);
+  color: var(--grape-700);
+}
+.board-official-toggle {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  align-items: center;
+  font-weight: 700;
+}
+.board-official-toggle small {
+  grid-column: 2;
+  font-weight: 500;
+  color: var(--text-support);
+}

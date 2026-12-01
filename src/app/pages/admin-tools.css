@@ -1,0 +1,157 @@
+/* Admin tools: member roles and recent content. Plain lists, one action per row. */
+.admin-tools ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-member,
+.admin-content-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line, #ece8f0);
+}
+.admin-member > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+.admin-member small {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--grape-100);
+  color: var(--grape-700);
+  font-size: 12px;
+  font-weight: 700;
+}
+.admin-member time,
+.admin-content-open small {
+  font-size: 13px;
+  color: var(--text-support);
+}
+.admin-search {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+.admin-search input {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line, #ece8f0);
+  border-radius: 12px;
+  font: inherit;
+}
+.admin-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.admin-tabs button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line, #ece8f0);
+  border-radius: 999px;
+  background: var(--card);
+  font: 600 14px/1 var(--font-body);
+  cursor: pointer;
+}
+.admin-tabs button[aria-pressed="true"] {
+  border-color: var(--grape-500);
+  background: var(--grape-500);
+  color: #fff;
+}
+.admin-content-open {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.admin-content-open span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.admin-content-open em {
+  font-style: normal;
+  flex: none;
+}
+.admin-content-open strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.admin-content-actions {
+  display: flex;
+  flex: none;
+  gap: 12px;
+}
+.admin-tools .text-link.danger {
+  color: #b3261e;
+}
+.admin-tools .btn {
+  min-height: 40px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+/* Newcomer funnel: four steps left to right, each with its share of sign-ups. */
+.admin-funnel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.admin-funnel li {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--grape-100);
+}
+.admin-funnel span {
+  font-size: 13px;
+  color: var(--grape-700);
+  font-weight: 600;
+}
+.admin-funnel b {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-strong);
+}
+.admin-funnel small {
+  font-size: 12px;
+  color: var(--text-support);
+}
+.admin-program-go {
+  margin: 4px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.admin-program-go li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line, #ece8f0);
+  font-size: 14px;
+}
+.admin-program-go b {
+  flex: none;
+  color: var(--grape-700);
+}
+@media (max-width: 600px) {
+  .admin-funnel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

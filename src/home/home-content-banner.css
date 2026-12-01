@@ -449,7 +449,7 @@
   }
 }
 
-.home-weather-invite + .home-live-content {
+.home-top + .home-live-content {
   padding-top: 12px;
 }
 .home-live-content > .home-block:first-child {
@@ -462,4 +462,46 @@
 .live-app[data-scene="night"] .home-weather-invite .ambient-trigger span,
 .live-app[data-scene="night"] .home-weather-invite .ambient-trigger svg {
   color: #fff8ed;
+}
+
+/* Wide screens: the weather invite sits beside the banner as a card, not a thin full-width strip
+   (the strip clipped the sun and left an empty middle). Its bottom lines up with the banner art. */
+@media (min-width: 1200px) {
+  .home-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 16px;
+    margin-top: 10px;
+  }
+  .home-top > .home-content-banner {
+    margin-top: 0;
+  }
+  /* The banner column is narrower here, so give it more height to keep its action visible. */
+  .home-top .home-content-slide {
+    aspect-ratio: 2.7 / 1;
+  }
+  .home-top > .home-weather-invite {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-bottom: 44px;
+    padding: 20px 22px 22px;
+    border-radius: 18px;
+    background-position: 30% bottom;
+  }
+  .home-top .home-invite-mascot {
+    width: 92px;
+  }
+  .home-top .home-invite-copy {
+    flex: none;
+  }
+  .home-top .home-invite-copy h1 {
+    font-size: 24px;
+  }
+  .home-top .home-invite-weather {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+  }
 }

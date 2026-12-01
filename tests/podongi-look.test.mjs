@@ -65,3 +65,19 @@ test("profile.name takes a trimmed 1-12 character name that is not 포동이", (
   assert.throws(() => validateOperation("profile.name", { name: "포동이" }));
   assert.throws(() => validateOperation("profile.name", {}));
 });
+
+test("admin tool operations accept only ids, flags and a short name query", () => {
+  const id = "11111111-1111-4111-8111-111111111111";
+  assert.deepEqual(validateOperation("admin.members", { query: "  새봄  " }), { query: "새봄" });
+  assert.deepEqual(validateOperation("admin.members", {}), { query: "" });
+  assert.deepEqual(validateOperation("admin.role", { userId: id, admin: true }), {
+    userId: id,
+    admin: true,
+  });
+  assert.throws(() => validateOperation("admin.role", { userId: "x", admin: true }));
+  assert.throws(() => validateOperation("admin.role", { userId: id, admin: "yes" }));
+  assert.deepEqual(validateOperation("admin.post.pin", { postId: id, pinned: false }), {
+    postId: id,
+    pinned: false,
+  });
+});

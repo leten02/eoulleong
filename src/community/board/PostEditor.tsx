@@ -58,7 +58,9 @@ export default function PostEditor({
     return d;
   });
   const [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [official, setOfficial] = useState(false);
+  const canPostOfficial = user.role === "admin" && !initial && category !== "policy";
   const quick = category !== "policy";
   useEffect(() => {
     try {
@@ -84,6 +86,7 @@ export default function PostEditor({
           mood: "",
         },
         ...(initial ? { postId: initial.id } : {}),
+        ...(canPostOfficial && official ? { official: true } : {}),
       };
       const result = await communityApi<{ id: string }>(
         initial ? "board.update" : "board.create",
@@ -199,6 +202,19 @@ export default function PostEditor({
                 </label>
               )}
             </details>
+            {canPostOfficial && (
+              <label className="board-official-toggle">
+                <input
+                  type="checkbox"
+                  checked={official}
+                  onChange={(e) => setOfficial(e.target.checked)}
+                />
+                운영팀 공지로 올리기
+                <small>
+                  작성자가 "운영팀"으로 보이고, 관리자 화면에서 맨 위에 고정할 수 있어요.
+                </small>
+              </label>
+            )}
             {error && (
               <p className="form-error" role="alert">
                 {error}

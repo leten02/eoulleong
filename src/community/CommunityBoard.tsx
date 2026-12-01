@@ -151,12 +151,17 @@ export default function CommunityBoard({
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps -- resume a pending compose once per login, not on every user object refresh.
   }, [user?.id, enabled]);
-  const visible =
-    filter === "proposal"
+  // Pinned 운영팀 notices sit on top of the unfiltered feed; the same post is not repeated below.
+  const pinned = filter === "all" && !search ? feed.pinned || [] : [];
+  const visible = [
+    ...pinned,
+    ...(filter === "proposal"
       ? feed.posts.filter((p) => p.proposal)
       : filter === "story"
         ? feed.posts.filter((p) => !p.proposal)
-        : feed.posts;
+        : feed.posts
+    ).filter((p) => !pinned.some((top) => top.id === p.id)),
+  ];
   // Chips that filter on the client keep pulling pages until something shows.
   useEffect(() => {
     if (
@@ -342,7 +347,7 @@ export default function CommunityBoard({
             <div className="board-author-column">
               <FriendAvatar
                 tone={post.author.avatar}
-                accessory={post.category === "policy" ? "staff" : undefined}
+                accessory={post.category === "policy" || post.official ? "staff" : undefined}
                 look={post.author.look}
               />
               <span aria-hidden="true" />
@@ -350,6 +355,8 @@ export default function CommunityBoard({
             <div className="board-post-main">
               <header>
                 <strong>{post.author.name}</strong>
+                {post.official && <span className="board-badge official">운영팀</span>}
+                {post.pinned && <span className="board-badge pinned">고정</span>}
                 <time dateTime={post.createdAt}>{relativeTime(post.createdAt)}</time>
                 <Manage
                   canEdit={post.canEdit}

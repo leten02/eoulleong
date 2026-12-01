@@ -56,6 +56,9 @@ test("character accessories migrate old settings and reject unknown artwork choi
 test("a new join form starts from the last persona, else the first-login name", () => {
   const last = { ...emptyPersona(), name: "느긋한친구", avatar: "sage" };
   assert.equal(startingPersona({ lastPersona: last, displayName: "새봄" }).name, "느긋한친구");
+  // A persona that used the account name follows a renamed account.
+  const real = { ...emptyPersona(), name: "새봄", nameMode: "name" };
+  assert.equal(startingPersona({ lastPersona: real, displayName: "봄이" }).name, "봄이");
   const named = startingPersona({ lastPersona: null, displayName: "새봄" });
   assert.equal(named.name, "새봄");
   assert.equal(named.nameMode, "name");

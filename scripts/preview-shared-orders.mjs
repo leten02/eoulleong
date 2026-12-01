@@ -47,13 +47,13 @@ if (process.argv.includes("--seed")) {
       persona: { name: "모아", avatar: "grape", accessory: "wave", nameMode: "nickname", mood: "" },
       plan: { mode: "self" },
       event: {
-        title: i ? "[테스트] 함께 받는 식물 분갈이" : "[테스트] 나눠 먹는 저녁 한 상",
+        title: i ? "함께 받는 식물 분갈이" : "나눠 먹는 저녁 한 상",
         activity: i ? "커피와 수다" : "같이 저녁 먹기",
         startsAt: `${day}T18:30:00+09:00`,
         endsAt: `${day}T19:30:00+09:00`,
-        meetingPoint: "테스트 공개 장소 · 옥천읍",
+        meetingPoint: "옥천읍 · 받는 곳은 대기실에서 안내",
         capacity: 30,
-        cost: "테스트 · 결제 없음",
+        cost: "예시 · 결제는 앱 밖에서",
         rideTimes: ["19:30"],
       },
       order: {
@@ -64,7 +64,7 @@ if (process.argv.includes("--seed")) {
         minimum: 3,
         maximum: 8,
         deadline: `${day}T16:00:00+09:00`,
-        supplier: "테스트 제공자",
+        supplier: "옥천 반찬가게(예시)",
       },
     });
   await request("qa:preview:host", "event.create", {
@@ -72,14 +72,14 @@ if (process.argv.includes("--seed")) {
     persona: { name: "모아", avatar: "grape", accessory: "book", nameMode: "nickname", mood: "" },
     plan: { mode: "self" },
     event: {
-      title: "[테스트] 퇴근하고 보드게임 한 판",
+      title: "퇴근하고 보드게임 한 판",
       description: "처음 하는 사람도 함께 규칙을 배워요.",
       activity: "보드게임 한 판",
       startsAt: `${day}T18:30:00+09:00`,
       endsAt: `${day}T19:30:00+09:00`,
-      meetingPoint: "옥천읍 테스트 공개 장소",
+      meetingPoint: "옥천읍 · 옥천역 근처 카페",
       capacity: 6,
-      cost: "음료 각자 부담 · 테스트 약속",
+      cost: "음료 각자 부담",
       rideTimes: ["19:30"],
     },
   });
@@ -96,20 +96,20 @@ if (process.argv.includes("--seed")) {
     clientId: "00000000-0000-4000-8000-000000000011",
     category: "story",
     title: "",
-    body: "[테스트] 퇴근하고 잠깐 들르기 좋은 곳 있나요?\n옥천에서 조용히 책 읽거나 이야기할 수 있는 곳이 궁금해요.",
+    body: "퇴근하고 잠깐 들르기 좋은 곳 있나요?\n옥천에서 조용히 책 읽거나 이야기할 수 있는 곳이 궁금해요.",
     persona,
   });
   await request("qa:preview:other", "board.create", {
     clientId: "00000000-0000-4000-8000-000000000012",
     category: "wish",
     title: "",
-    body: "[테스트] 혼자 주문하기엔 많은 메뉴, 나눠 먹고 싶어요.\n어떤 메뉴를 같이 주문해보고 싶으세요?",
+    body: "혼자 주문하기엔 많은 메뉴, 나눠 먹고 싶어요.\n어떤 메뉴를 같이 주문해보고 싶으세요?",
     persona: { ...persona, name: "마루", avatar: "sage" },
   });
   await request("qa:preview:admin", "board.create", {
     clientId: "00000000-0000-4000-8000-000000000013",
     category: "policy",
-    title: "[테스트] 운영자가 올리는 청년 정책",
+    title: "운영자가 올리는 청년 정책",
     body: "화면 확인용 정책 예시입니다. 실제 지원사업이 아니며 신청할 수 없어요. 운영자는 이곳에 공고를 하나씩 정리할 수 있어요.",
     persona: { ...persona, name: "운영자" },
     policy: {
@@ -123,7 +123,7 @@ if (process.argv.includes("--seed")) {
   await request("qa:preview:other", "board.comment.create", {
     postId: story.id,
     clientId: "00000000-0000-4000-8000-000000000014",
-    body: "[테스트] 저도 궁금해요. 괜찮은 곳 있으면 같이 가봐요.",
+    body: "저도 궁금해요. 괜찮은 곳 있으면 같이 가봐요.",
     persona: { ...persona, name: "마루", avatar: "sage" },
   });
 }

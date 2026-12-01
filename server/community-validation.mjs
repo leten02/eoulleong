@@ -157,6 +157,8 @@ export const publicReadOperations = new Set([
   "plan.get",
   "question.list",
 ]);
+// Anyone with the link can leave feedback; the database caps anonymous sends.
+export const publicWriteOperations = new Set(["feedback.send"]);
 export const readOperations = new Set([
   ...publicReadOperations,
   "snapshot",
@@ -168,6 +170,7 @@ export const readOperations = new Set([
   "admin.members",
   "admin.recent",
   "admin.trends",
+  "admin.feedback",
   "notify.list",
 ]);
 function safeUrl(v, required = false) {
@@ -238,7 +241,14 @@ export function validateOperation(op, v = {}) {
     const query = typeof v.query === "string" ? v.query.trim().slice(0, 12) : "";
     return { query };
   }
-  if (op === "admin.recent") return {};
+  if (op === "admin.recent" || op === "admin.feedback") return {};
+  if (op === "feedback.send")
+    return {
+      kind: one(v.kind, ["idea", "problem", "good"], "의견 종류"),
+      body: text(v.body, 1, 1000, "의견"),
+      contact: text(v.contact || "", 0, 100, "연락처"),
+      page: text(String(v.page || "").slice(0, 60), 0, 60, "화면"),
+    };
   if (op === "admin.trends")
     return { days: Number(one(String(v.days ?? 30), ["7", "30", "90"], "기간")) };
   if (op === "admin.role") return { userId: uuid(v.userId), admin: boolean(v.admin) };

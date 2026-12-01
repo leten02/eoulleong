@@ -1,0 +1,96 @@
+/* One prompt, one grouped card of choices, one button. */
+.feedback-page {
+  display: grid;
+  gap: 16px;
+  max-width: 560px;
+  margin: 8px auto 48px;
+  word-break: keep-all;
+}
+.feedback-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.feedback-kinds button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line, #ece8f0);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text-body);
+  font: 600 15px/1 var(--font-body);
+  cursor: pointer;
+}
+.feedback-kinds button[aria-pressed="true"] {
+  border-color: var(--grape-500);
+  background: var(--grape-100);
+  color: var(--text-strong);
+}
+.feedback-field {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+.feedback-field textarea,
+.feedback-field input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid var(--grape-200);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text-strong);
+  font: 500 16px/1.5 var(--font-body);
+  resize: vertical;
+}
+.feedback-field input {
+  min-height: 52px;
+}
+.feedback-field textarea:focus,
+.feedback-field input:focus {
+  outline: none;
+  border-color: var(--grape-500);
+}
+.feedback-field small {
+  justify-self: end;
+  color: var(--text-support);
+  font-weight: 500;
+}
+.feedback-note {
+  margin: 0;
+  color: var(--text-support);
+  font-size: 14px;
+}
+.admin-feedback ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-feedback li {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--line, #ece8f0);
+  border-radius: 14px;
+  background: var(--card);
+}
+.admin-feedback li p {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+.admin-feedback li small {
+  color: var(--text-support);
+}
+.admin-feedback .feedback-tag {
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--grape-100);
+  font-size: 12px;
+  font-weight: 700;
+}

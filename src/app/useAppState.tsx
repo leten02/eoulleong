@@ -530,6 +530,7 @@ export default function useAppState(config: KakaoConfig) {
     admin: "운영 관리",
     privacy: "개인정보 처리방침",
     terms: "이용약관",
+    feedback: "의견 보내기",
   };
   const rideDetail = page === "ride" && !!selected;
   // A post opened from the community feed (/community/<id>) goes back to the feed from the top bar.

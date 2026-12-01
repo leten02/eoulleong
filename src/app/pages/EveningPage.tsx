@@ -5,6 +5,7 @@ import { MyEoulleongHeader } from "../PageIdentity";
 import GatheringCalendar from "../../meetings/GatheringCalendar";
 import { FriendAvatar } from "../../characters/FriendAvatar";
 import PodongiCloset from "../../characters/PodongiCloset";
+import NameGate from "../NameGate";
 import { communityApi } from "../../api/community-api";
 import type { PodongiLook } from "../../characters/look";
 import type { ParticipationPersona } from "../../characters/persona";
@@ -37,6 +38,7 @@ export default function EveningPage() {
     config,
   } = useApp();
   const [closet, setCloset] = useState(false);
+  const [editName, setEditName] = useState(false);
   return (
     <>
       {page === "evening" && (
@@ -183,6 +185,13 @@ export default function EveningPage() {
             <section className="my-settings" aria-label="내 정보">
               <h2>내 정보</h2>
               <ul>
+                <li>
+                  <button type="button" onClick={() => setEditName(true)}>
+                    <span>이름</span>
+                    <em>{me.displayName || "정하기"}</em>
+                    <ChevronRight size={18} />
+                  </button>
+                </li>
                 <PushToggle publicKey={config.pushKey || ""} onNotice={setNotice} />
                 <li>
                   <button type="button" onClick={() => showModal("drop")}>
@@ -228,6 +237,12 @@ export default function EveningPage() {
                   </button>
                 </li>
                 <li>
+                  <a href="/feedback?from=내 어울렁">
+                    <span>의견 보내기</span>
+                    <ChevronRight size={18} />
+                  </a>
+                </li>
+                <li>
                   <a href="/terms">
                     <span>이용약관</span>
                     <ChevronRight size={18} />
@@ -257,6 +272,17 @@ export default function EveningPage() {
                   </button>
                 </li>
               </ul>
+              {editName && (
+                <NameGate
+                  initial={me.displayName || ""}
+                  onClose={() => setEditName(false)}
+                  onSaved={(displayName) => {
+                    setBoot((b) => (b && b.me ? { ...b, me: { ...b.me, displayName } } : b));
+                    setEditName(false);
+                    setNotice("이름을 바꿨어요.");
+                  }}
+                />
+              )}
             </section>
           )}
           <HomeIntro manual />

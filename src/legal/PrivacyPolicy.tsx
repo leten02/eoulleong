@@ -49,6 +49,11 @@ export default function PrivacyPolicy() {
           </tr>
           <tr>
             <td>선택</td>
+            <td>의견 보내기 내용과 답장 받을 연락처(적은 경우에만)</td>
+            <td>서비스 개선과 답장. 운영자만 보며, 연락처는 답장 후 요청하면 지워요</td>
+          </tr>
+          <tr>
+            <td>선택</td>
             <td>카카오 계정 성별(동의한 경우에만)</td>
             <td>함께 귀가 동성 조건 자동 입력</td>
           </tr>

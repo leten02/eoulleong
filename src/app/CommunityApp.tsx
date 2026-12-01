@@ -5,6 +5,7 @@ import { type KakaoConfig } from "../api/Kakao";
 import { FriendAvatar } from "../characters/FriendAvatar";
 import PrivacyPolicy from "../legal/PrivacyPolicy";
 import Terms from "../legal/Terms";
+import FeedbackPage from "../feedback/FeedbackPage";
 import useAppState, { AppContext } from "./useAppState";
 import { menu } from "./routing";
 import { Brand } from "./AppParts";
@@ -173,6 +174,7 @@ export default function CommunityApp({ config }: { config: KakaoConfig }) {
 
             {page === "privacy" && <PrivacyPolicy />}
             {page === "terms" && <Terms />}
+            {page === "feedback" && <FeedbackPage signedIn={!!me} />}
             <AdminPage />
           </main>
         </div>

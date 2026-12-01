@@ -5,6 +5,7 @@ import { deliverPending } from "./push.mjs";
 import {
   readOperations,
   publicReadOperations,
+  publicWriteOperations,
   validateOperation,
   InputError,
 } from "./community-validation.mjs";
@@ -97,7 +98,7 @@ export function createCommunityHandler(env = process.env, dispatch = dispatchDat
         (/^\d{1,24}$/.test(session.id) || (test && /^qa:[a-zA-Z0-9:-]{1,100}$/.test(session.id)))
           ? session.id
           : null;
-      if (!publicReadOperations.has(op) && !subject)
+      if (!publicReadOperations.has(op) && !publicWriteOperations.has(op) && !subject)
         return send(res, 401, { error: "카카오 로그인 후 이용해 주세요." });
       const isAdmin =
         !!subject &&

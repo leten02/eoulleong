@@ -1,6 +1,6 @@
 import AmbientWeather from "../home/AmbientWeather";
 import WeatherPrecipitation from "../home/WeatherPrecipitation";
-import { Bell, ChevronLeft, MapPin } from "lucide-react";
+import { Bell, ChevronLeft, MapPin, MessageSquareHeart } from "lucide-react";
 import { type KakaoConfig } from "../api/Kakao";
 import { FriendAvatar } from "../characters/FriendAvatar";
 import PrivacyPolicy from "../legal/PrivacyPolicy";
@@ -80,6 +80,10 @@ export default function CommunityApp({ config }: { config: KakaoConfig }) {
             ))}
           </nav>
           <div className="sidebar-bottom">
+            <a href="/feedback?from=메뉴" className="sidebar-feedback">
+              <MessageSquareHeart size={18} aria-hidden="true" />
+              의견 보내기
+            </a>
             {me && (
               <button onClick={() => setShowInbox(true)} className="sidebar-notify">
                 <span className="sidebar-bell">

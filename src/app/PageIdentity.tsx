@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Car, ChevronRight, House, MapPin } from "lucide-react";
+import { Car, ChevronRight, House, MapPin, PencilLine } from "lucide-react";
 import { GrapeArt } from "../ui/Illustrations";
 import MascotMotion from "../characters/MascotMotion";
 import type { CommunityEvent } from "../api/community-types";
@@ -52,9 +52,11 @@ export function MyEoulleongHeader({
   mine,
   onOpen,
   onDress,
+  onRename,
   children,
 }: {
   onDress?: () => void;
+  onRename?: () => void;
   avatar?: ReactNode;
   name?: string;
   grapes?: number;
@@ -84,7 +86,17 @@ export function MyEoulleongHeader({
           </span>
         )}
         <div className="my-eoulleong-copy">
-          <h1>{name || "내 어울렁"}</h1>
+          <h1>
+            {onRename ? (
+              <button type="button" className="my-name-edit" onClick={onRename}>
+                {name || "이름 정하기"}
+                <PencilLine size={18} aria-hidden="true" />
+                <span className="sr-only">이름 바꾸기</span>
+              </button>
+            ) : (
+              name || "내 어울렁"
+            )}
+          </h1>
           {grapes !== undefined && (
             <span className="my-grapes" title="어울렁에서 만난 횟수만큼 포도알이 열려요">
               <GrapeArt size={18} />

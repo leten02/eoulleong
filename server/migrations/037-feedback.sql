@@ -1,5 +1,6 @@
 -- 의견 보내기: 로그인하지 않아도 /feedback 링크 하나로 제안·불편·좋았던 점을 남기고, 운영자가 관리 화면에서 모아 본다.
 -- 로그인한 사람은 계정과 함께 저장(시간당 5건), 로그인하지 않은 의견은 전체 시간당 30건까지만 받는다.
+-- 함께: 사용자 추세의 방문자 합계는 날짜별 수를 더해 같은 사람이 여러 번 잡혔다. 기간 중 순 방문자(다른 사람 수)를 함께 돌려준다.
 CREATE TABLE IF NOT EXISTS eoulleong.feedback(
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  user_id uuid REFERENCES eoulleong.users ON DELETE SET NULL,
@@ -17,8 +18,17 @@ ALTER FUNCTION eoulleong.request(text,boolean,boolean,text,jsonb) RENAME TO requ
 -- migrate-breakpoint
 CREATE FUNCTION eoulleong.request(p_subject text,p_admin boolean,p_test boolean,p_op text,p_data jsonb DEFAULT '{}') RETURNS jsonb
 LANGUAGE plpgsql SET search_path=pg_catalog,eoulleong AS $fn$
-DECLARE me eoulleong.users;
+DECLARE me eoulleong.users; response jsonb; n int; today date:=(now() AT TIME ZONE 'Asia/Seoul')::date;
 BEGIN
+ IF p_op='admin.trends' THEN
+  response:=eoulleong.request_before_feedback(p_subject,p_admin,p_test,p_op,p_data);
+  n:=(p_data->>'days')::int;
+  RETURN response||jsonb_build_object('uniqueVisitors',jsonb_build_object(
+   'now',(SELECT count(DISTINCT a.user_id) FROM eoulleong.active_days a JOIN eoulleong.users u ON u.id=a.user_id
+     WHERE u.is_test=p_test AND a.day>today-n),
+   'before',(SELECT count(DISTINCT a.user_id) FROM eoulleong.active_days a JOIN eoulleong.users u ON u.id=a.user_id
+     WHERE u.is_test=p_test AND a.day>today-2*n AND a.day<=today-n)));
+ END IF;
  IF p_op='feedback.send' THEN
   IF p_subject IS NOT NULL THEN
    PERFORM eoulleong.request_before_feedback(p_subject,p_admin,p_test,'bootstrap','{}');

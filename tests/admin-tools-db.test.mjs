@@ -141,6 +141,8 @@ test(
       assert.equal(today.signups, 3);
       assert.equal(today.visitors, 3);
       assert.equal(today.posts, 1, "the deleted post is not counted");
+      // The card counts different people over the period, not visits summed per day.
+      assert.deepEqual(trends.uniqueVisitors, { now: 3, before: 0 });
       await assert.rejects(() => request("qa:admin:bori", "admin.trends", { days: 7 }), /운영자/);
       assert.ok((await request("qa:admin:root", "admin.members")).admins.every((a) => a.createdAt));
 

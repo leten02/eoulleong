@@ -11,7 +11,8 @@ export type Screen =
   | "profile"
   | "admin"
   | "privacy"
-  | "terms";
+  | "terms"
+  | "feedback";
 export type Intent = {
   action: "join" | "create" | "profile" | "interest" | "orderCreate" | "community";
   eventId?: string;
@@ -42,6 +43,7 @@ const pages: Screen[] = [
   "admin",
   "privacy",
   "terms",
+  "feedback",
 ];
 const uuid = /^[a-f0-9-]{36}$/i;
 // "/" is home; everything else is /<screen> or /<screen>/<id>. /meet/<id> opens a meeting over home.

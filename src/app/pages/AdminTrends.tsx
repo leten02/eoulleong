@@ -10,9 +10,14 @@ type Day = {
   posts: number;
   meetings: number;
 };
+type Trends = {
+  since: string | null;
+  days: Day[];
+  uniqueVisitors?: { now: number; before: number };
+};
 type Metric = "visitors" | "signups" | "joins" | "posts";
 const metrics: { id: Metric; label: string }[] = [
-  { id: "visitors", label: "방문자" },
+  { id: "visitors", label: "순 방문자" },
   { id: "signups", label: "가입" },
   { id: "joins", label: "모임 참여" },
   { id: "posts", label: "새 글" },
@@ -30,12 +35,12 @@ const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 export default function AdminTrends() {
   const [range, setRange] = useState<7 | 30 | 90>(30),
     [metric, setMetric] = useState<Metric>("visitors"),
-    [data, setData] = useState<{ since: string | null; days: Day[] } | null>(null),
+    [data, setData] = useState<Trends | null>(null),
     [hover, setHover] = useState<number | null>(null),
     [error, setError] = useState("");
   useEffect(() => {
     setData(null);
-    communityApi<{ since: string | null; days: Day[] }>("admin.trends", { days: range })
+    communityApi<Trends>("admin.trends", { days: range })
       .then((r) => {
         setData(r);
         setError("");
@@ -50,6 +55,8 @@ export default function AdminTrends() {
     const totals = Object.fromEntries(
       metrics.map((m) => [m.id, { now: sum(current, m.id), before: sum(previous, m.id) }]),
     ) as Record<Metric, { now: number; before: number }>;
+    // Visitors: different people in the period (the daily line still shows people per day).
+    if (data.uniqueVisitors) totals.visitors = data.uniqueVisitors;
     const values = current.map((r) => r[metric]),
       past = previous.map((r) => r[metric]);
     const max = Math.max(1, ...values, ...past);

@@ -144,6 +144,24 @@ test(
       await assert.rejects(() => request("qa:admin:bori", "admin.trends", { days: 7 }), /운영자/);
       assert.ok((await request("qa:admin:root", "admin.members")).admins.every((a) => a.createdAt));
 
+      // Feedback: anyone can send (no login), operators read it with the sender's name.
+      await request(null, "feedback.send", {
+        kind: "idea",
+        body: "퇴근 후 모임이 더 많았으면",
+        contact: "a@b.c",
+      });
+      await request("qa:admin:bori", "feedback.send", {
+        kind: "good",
+        body: "함께 귀가 좋아요",
+        page: "내 어울렁",
+      });
+      await assert.rejects(() => request("qa:admin:bori", "admin.feedback"), /운영자/);
+      const fb = (await request("qa:admin:root", "admin.feedback")).items;
+      assert.equal(fb.length, 2);
+      assert.equal(fb[0].author, "보리");
+      assert.equal(fb[1].signedIn, false);
+      assert.equal(fb[1].contact, "a@b.c");
+
       // Revoking 새봄 takes effect on the next request.
       await request("qa:admin:root", "admin.role", { userId: sebom, admin: false });
       assert.equal((await request("qa:admin:sebom", "bootstrap")).me.role, "member");

@@ -237,6 +237,12 @@ export default function EveningPage() {
                   </button>
                 </li>
                 <li>
+                  <a href="/feedback?from=내 어울렁">
+                    <span>의견 보내기</span>
+                    <ChevronRight size={18} />
+                  </a>
+                </li>
+                <li>
                   <a href="/terms">
                     <span>이용약관</span>
                     <ChevronRight size={18} />

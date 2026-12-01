@@ -20,6 +20,9 @@ export function startingPersona(user: {
   displayName?: string | null;
 }): ParticipationPersona {
   const last = user.lastPersona;
+  // A persona that used the account name follows it when the name is changed later.
+  if (last?.name && last.nameMode === "name" && user.displayName)
+    return { ...last, name: user.displayName };
   if (last?.name) return last;
   const base = last || emptyPersona();
   return user.displayName ? { ...base, name: user.displayName, nameMode: "name" } : base;

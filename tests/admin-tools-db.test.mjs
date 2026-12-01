@@ -134,6 +134,16 @@ test(
         [3, 2, 0, 0, 0, 0],
       );
 
+      // Trends: 14 daily points for a 7-day view (this period + the previous one), today counts everyone who visited.
+      const trends = await request("qa:admin:root", "admin.trends", { days: 7 });
+      assert.equal(trends.days.length, 14);
+      const today = trends.days.at(-1);
+      assert.equal(today.signups, 3);
+      assert.equal(today.visitors, 3);
+      assert.equal(today.posts, 1, "the deleted post is not counted");
+      await assert.rejects(() => request("qa:admin:bori", "admin.trends", { days: 7 }), /운영자/);
+      assert.ok((await request("qa:admin:root", "admin.members")).admins.every((a) => a.createdAt));
+
       // Revoking 새봄 takes effect on the next request.
       await request("qa:admin:root", "admin.role", { userId: sebom, admin: false });
       assert.equal((await request("qa:admin:sebom", "bootstrap")).me.role, "member");

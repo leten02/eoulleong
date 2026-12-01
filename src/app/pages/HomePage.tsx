@@ -3,6 +3,7 @@ import { CalendarDays } from "lucide-react";
 import AmbientWeather from "../../home/AmbientWeather";
 import HomeHero from "../../home/HomeHero";
 import HomeContentBanner from "../../home/HomeContentBanner";
+import FeedbackInvite from "../../feedback/FeedbackInvite";
 import { homeBanners } from "../../home/home-banners";
 import { HomeMeetings, HomeNextLine, HomeNotice, HomeOpenings } from "../../home/HomeSections";
 import HomeMeetingBrowser, { type HomeBrowseKind } from "../../home/HomeMeetingBrowser";
@@ -88,6 +89,7 @@ function HomeOverview() {
             onBrowse={() => setBrowse("meet")}
           />
         )}
+        <FeedbackInvite from="홈" />
         <HomeOpenings programs={programs} onOpen={open} onMore={() => setBrowse("program")} />
         <div className="home-community-row">
           <HomeStories

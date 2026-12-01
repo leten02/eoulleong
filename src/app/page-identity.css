@@ -247,3 +247,26 @@
   top: 50%;
   transform: translateY(-50%);
 }
+
+/* The name in 내 어울렁 is the account name; tapping it opens 이름 바꾸기. */
+.my-name-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.my-name-edit svg {
+  flex: none;
+  color: var(--text-support);
+}
+.my-name-edit:hover svg,
+.my-name-edit:focus-visible svg {
+  color: var(--grape-500);
+}

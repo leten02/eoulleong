@@ -43,7 +43,7 @@
   background: var(--card);
   color: var(--text-strong);
   font: 500 16px/1.5 var(--font-body);
-  resize: vertical;
+  resize: none;
 }
 .feedback-field input {
   min-height: 52px;
@@ -93,4 +93,60 @@
   background: var(--grape-100);
   font-size: 12px;
   font-weight: 700;
+}
+.feedback-invite {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 36px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: #fbf3e4;
+  color: var(--text-strong);
+  text-decoration: none;
+  word-break: keep-all;
+}
+.feedback-invite .friend-avatar {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+.feedback-invite > span {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.feedback-invite b {
+  font: 400 21px/1.3 var(--font-display);
+}
+.feedback-invite small {
+  color: var(--text-body);
+  font-size: 14px;
+}
+.feedback-invite em {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--grape-500);
+  color: #fff;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 14px;
+}
+@media (max-width: 520px) {
+  .feedback-invite {
+    flex-wrap: wrap;
+  }
+  .feedback-invite em {
+    width: 100%;
+    justify-content: center;
+  }
+}
+.sidebar-feedback {
+  text-decoration: none;
 }

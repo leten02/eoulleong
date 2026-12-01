@@ -45,7 +45,8 @@ export default function EveningPage() {
         <>
           <MyEoulleongHeader
             mine={boot?.mine || []}
-            name={me ? me.lastPersona?.name || "어울렁 이웃" : undefined}
+            name={me ? me.displayName || me.lastPersona?.name || "" : undefined}
+            onRename={me ? () => setEditName(true) : undefined}
             grapes={me ? me.grapes || 0 : undefined}
             onOpen={(event) => openRoom(event.id)}
             avatar={
@@ -66,6 +67,17 @@ export default function EveningPage() {
               </button>
             )}
           </MyEoulleongHeader>
+          {editName && me && (
+            <NameGate
+              initial={me.displayName || ""}
+              onClose={() => setEditName(false)}
+              onSaved={(displayName) => {
+                setBoot((b) => (b && b.me ? { ...b, me: { ...b.me, displayName } } : b));
+                setEditName(false);
+                setNotice("이름을 바꿨어요.");
+              }}
+            />
+          )}
           {closet && me && (
             <PodongiCloset
               tone={me.lastPersona?.avatar || "grape"}
@@ -272,17 +284,6 @@ export default function EveningPage() {
                   </button>
                 </li>
               </ul>
-              {editName && (
-                <NameGate
-                  initial={me.displayName || ""}
-                  onClose={() => setEditName(false)}
-                  onSaved={(displayName) => {
-                    setBoot((b) => (b && b.me ? { ...b, me: { ...b.me, displayName } } : b));
-                    setEditName(false);
-                    setNotice("이름을 바꿨어요.");
-                  }}
-                />
-              )}
             </section>
           )}
           <HomeIntro manual />

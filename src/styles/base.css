@@ -145,7 +145,8 @@ em {
   gap: 7px;
 }
 .desktop-nav button,
-.sidebar-bottom > button {
+.sidebar-bottom > button,
+.sidebar-bottom > a {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -158,7 +159,8 @@ em {
   min-height: 46px;
 }
 .desktop-nav button:hover,
-.sidebar-bottom > button:hover {
+.sidebar-bottom > button:hover,
+.sidebar-bottom > a:hover {
   background: #f7f6fc;
 }
 .desktop-nav button.active,
@@ -173,6 +175,7 @@ em {
   flex-direction: column;
   gap: 1px;
 }
+.sidebar-bottom > a,
 .sidebar-bottom > button {
   font-size: 13px;
   padding-block: 10px;
@@ -627,7 +630,8 @@ input[type="checkbox"] {
   color: #3d3546;
 }
 .desktop-nav button,
-.sidebar-bottom > button {
+.sidebar-bottom > button,
+.sidebar-bottom > a {
   min-height: 46px;
 }
 /* Readable status and form text on the muted surfaces. */
@@ -2122,7 +2126,8 @@ body {
     gap: 7px;
   }
   .desktop-nav button,
-  .sidebar-bottom > button {
+  .sidebar-bottom > button,
+  .sidebar-bottom > a {
     min-height: 48px;
     font-size: 15px;
     font-weight: 550;
@@ -2131,7 +2136,8 @@ body {
     color: #5c6571;
   }
   .desktop-nav button:hover,
-  .sidebar-bottom > button:hover {
+  .sidebar-bottom > button:hover,
+  .sidebar-bottom > a:hover {
     background: #f4f5f7;
   }
   .desktop-nav button.active {
@@ -2418,7 +2424,8 @@ body {
   font-size: 13px;
 }
 .sidebar .desktop-nav button:not(.active),
-.sidebar-bottom > button:not(.active) {
+.sidebar-bottom > button:not(.active),
+.sidebar-bottom > a {
   color: var(--text-body);
 }
 .optional,

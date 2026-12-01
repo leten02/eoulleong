@@ -61,16 +61,18 @@ function HomeOverview() {
         </button>
         {me && <NotificationBell unread={unread} onOpen={() => setShowInbox(true)} />}
       </div>
-      <HomeContentBanner
-        banners={homeBanners(boot?.events || [], feed.news.posts)}
-        onEvent={open}
-        onPost={(id) => go("community", id)}
-      />
-      <HomeHero
-        weather={<AmbientWeather value={ambient} />}
-        scene={ambient.scene}
-        onPropose={() => begin("create")}
-      />
+      <div className="home-top">
+        <HomeContentBanner
+          banners={homeBanners(boot?.events || [], feed.news.posts)}
+          onEvent={open}
+          onPost={(id) => go("community", id)}
+        />
+        <HomeHero
+          weather={<AmbientWeather value={ambient} />}
+          scene={ambient.scene}
+          onPropose={() => begin("create")}
+        />
+      </div>
       <div className="home-live-content">
         {notice && <HomeNotice post={notice} onOpen={() => go("community", notice.id)} />}
         {nextMeeting && (

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { CommunityEvent } from "../api/community-types";
 import MeetingCoverImage from "../meetings/MeetingCoverImage";
+import { priceLabel } from "../orders/shared-orders";
 import { daysUntil } from "../lib/time";
 import { whenShort } from "./HomeSections";
 import "./home-coming-up.css";
@@ -139,7 +140,7 @@ export default function HomeComingUp({
                 {e.external
                   ? "모집 안내 확인"
                   : e.order
-                    ? `${e.order.unitPrice.toLocaleString()}원 / ${e.order.unit}`
+                    ? `${priceLabel(e.order)} / ${e.order.unit}`
                     : `${e.count}/${e.capacity}명 · ${e.cost || "비용은 모임에서 확인"}`}
               </span>
             </button>

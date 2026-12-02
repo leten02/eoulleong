@@ -34,7 +34,26 @@ export function HomeNextLine({ event, onOpen }: { event: CommunityEvent; onOpen:
       <span>
         {whenShort(event.date)} {event.start} · {event.title}
       </span>
-      <em>{event.unread ? `새 이야기 ${event.unread}` : "대기실"} →</em>
+      <em>{event.unread ? `새 이야기 ${event.unread}` : "인사방"} →</em>
+    </button>
+  );
+}
+
+export function HomeNextCard({ event, onOpen }: { event: CommunityEvent; onOpen: () => void }) {
+  return (
+    <button type="button" className="home-next-card" onClick={onOpen}>
+      <span className="home-next-eyebrow">내 다음 약속</span>
+      <span className="home-next-date">
+        <b>{event.date.slice(8)}</b>
+        <span>
+          {Number(event.date.slice(5, 7))}월 {weekdayShort(event.date)}요일
+          <strong>{event.start}</strong>
+        </span>
+      </span>
+      <strong className="home-next-title">{event.title}</strong>
+      <span className="home-next-enter">
+        {event.unread ? `새 이야기 ${event.unread}` : "인사방 열기"} →
+      </span>
     </button>
   );
 }

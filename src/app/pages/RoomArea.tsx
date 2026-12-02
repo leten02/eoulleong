@@ -258,7 +258,7 @@ export default function RoomArea() {
                   onClick={() => openRoom(selected, "chat")}
                 >
                   <MessageCircle size={17} />
-                  대화
+                  인사방
                   {page !== "chat" && chatUnread > 0 && (
                     <span className="chat-badge">{chatUnread > 99 ? "99+" : chatUnread}</span>
                   )}

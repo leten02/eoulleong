@@ -53,7 +53,6 @@ export default function AppModals() {
     beforeLogin,
     perform,
     join,
-    details,
     detailEntry,
     roomData,
     config,
@@ -185,6 +184,7 @@ export default function AppModals() {
       {modal === "orderDetails" && detail?.order && (
         <Modal
           variant="guided"
+          className="meeting-sheet order-sheet"
           title="함께 주문"
           onClose={() => {
             if (!busy) setModal(null);
@@ -263,7 +263,8 @@ export default function AppModals() {
       {modal === "orderReserve" && detail?.order && me && (
         <Modal
           variant="guided"
-          title="함께 주문 신청"
+          className="meeting-sheet order-reserve-sheet"
+          title="수량 신청"
           onClose={() => {
             if (!busy) setModal(null);
           }}
@@ -310,6 +311,7 @@ export default function AppModals() {
       )}
       {modal === "officialDetails" && detail?.external && (
         <Modal
+          className="meeting-sheet official-sheet"
           title="공식 모집"
           onClose={() => setModal(null)}
           footer={<OfficialProgramActions event={detail} />}
@@ -318,23 +320,29 @@ export default function AppModals() {
         </Modal>
       )}
       {modal === "details" && detail && (
-        <Modal variant="guided" title="이번 어울렁" onClose={() => setModal(null)}>
+        <Modal
+          variant="guided"
+          className="meeting-sheet"
+          title="모임 살펴보기"
+          onClose={() => setModal(null)}
+        >
           <MeetingGuidedDetails
             event={detail}
             mapsKey={config.mapsKey}
             entry={detailEntry}
             onJoin={() => begin("join", detail)}
             user={me || null}
-            events={(boot?.events || []).filter((event) => !event.external)}
-            onOpen={details}
-            onCreate={() => begin("create")}
           />
         </Modal>
       )}
       {modal === "join" && detail && me && (
         <Modal
           variant="guided"
-          title="이번 어울렁 참여하기"
+          className="meeting-sheet meeting-join-sheet"
+          title="참여하기"
+          onBack={() => {
+            if (!busy) setModal("details");
+          }}
           onClose={() => {
             if (!busy) setModal(null);
           }}

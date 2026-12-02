@@ -121,7 +121,7 @@ export default function HomeContentBanner({
           return (
             <article
               key={banner.id}
-              className={`home-content-slide is-${banner.theme}`}
+              className={`home-content-slide is-${banner.theme}${banner.mobileImage ? " is-campaign" : ""}`}
               aria-roledescription="슬라이드"
               aria-label={`${index + 1} / ${count}`}
               aria-hidden={index !== current}
@@ -171,16 +171,21 @@ export default function HomeContentBanner({
                 </button>
               </div>
               <div className="home-banner-visual">
-                <img
-                  src={banner.image}
-                  alt={
-                    event
-                      ? banner.theme === "ring"
-                        ? "공식 포스터 속 옥빛 레진반지 연출 이미지"
-                        : "공식 포스터의 조리 도구 그림"
-                      : "청년이랑 개소식 자료 사진"
-                  }
-                />
+                <picture>
+                  {banner.mobileImage && (
+                    <source media="(max-width: 700px)" srcSet={banner.mobileImage} />
+                  )}
+                  <img
+                    src={banner.image}
+                    alt={
+                      event
+                        ? banner.theme === "ring"
+                          ? "옥빛 반지 배너용 연출 이미지"
+                          : "함께 만드는 저녁 배너용 연출 이미지"
+                        : "청년이랑 개소식 자료 사진"
+                    }
+                  />
+                </picture>
                 <span>{banner.credit}</span>
               </div>
             </article>

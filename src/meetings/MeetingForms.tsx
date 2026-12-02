@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import DisabledHint from "../ui/DisabledHint";
 import { ArrowRight, Clock, MapPin, Wallet } from "lucide-react";
-import { CharacterPrompt } from "../ui/GuidedSheet";
+import MeetingCoverImage from "./MeetingCoverImage";
+import "./meeting-experience.css";
 import SavedIdentity from "../characters/SavedIdentity";
 import SelectField from "../ui/SelectField";
 import {
@@ -11,7 +12,6 @@ import {
   type ParticipationPersona,
 } from "../characters/persona";
 import type { CommunityEvent, CommunityUser, ReturnPlan } from "../api/community-types";
-import { gatheringImage, type Gathering } from "./planning";
 import { dateText } from "../lib/time";
 
 const returnAreas = ["대전 동구", "대전 중구", "대전 서구", "대전 유성구", "대전 대덕구", "옥천읍"];
@@ -22,7 +22,7 @@ export function LiveParticipation({
   onSubmit,
   busy,
 }: {
-  event: Gathering;
+  event: CommunityEvent;
   user: CommunityUser;
   onSubmit: (persona: ParticipationPersona) => Promise<boolean>;
   busy: boolean;
@@ -68,9 +68,9 @@ export function LiveParticipation({
   return (
     <form className="guided-flow live-join-flow" onSubmit={submit}>
       <div className="guided-body">
-        <CharacterPrompt text={user.lastPersona?.name ? "이대로 갈까요?" : "어떤 나로 갈까요?"} />
+        <h3 className="meeting-detail-title">이 시간에 같이 가요</h3>
         <section className="guided-card join-meeting">
-          <img src={gatheringImage(event)} alt="" />
+          <MeetingCoverImage event={event} />
           <div>
             <strong>{event.title}</strong>
             <span>
@@ -91,6 +91,7 @@ export function LiveParticipation({
             nameLabel="모임에서 쓸 별명"
           />
         </section>
+        <p className="join-next">참여하면 인사방으로 이어져요.</p>
         {event.cost && (
           <p className="join-cost">
             <Wallet size={16} />
@@ -101,7 +102,7 @@ export function LiveParticipation({
       <footer className="guided-actions">
         <DisabledHint reason={!busy && !persona.name.trim() && "모임에서 쓸 별명을 적어 주세요."} />
         <button type="submit" disabled={busy || !persona.name.trim()} className="btn primary full">
-          {busy ? "참여 중…" : "참여하고 대기실로"}
+          {busy ? "참여 중…" : "이 시간에 갈게요"}
           <ArrowRight size={17} />
         </button>
       </footer>

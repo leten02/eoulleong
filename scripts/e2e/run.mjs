@@ -60,13 +60,22 @@ await scenario("S2 상세 → 참여", async () => {
   );
   click("dialog[open] .guided-actions button", "참여");
   await waitFor("document.querySelector('dialog[open] .live-join-flow')?'y':''", "y");
+  click("dialog[open] .modal-back");
+  check(
+    "참여 창에서 상세로 복귀",
+    await waitFor(text("dialog[open] .meeting-chips"), "옥천체육센터"),
+    "옥천체육센터",
+  );
+  click("dialog[open] .guided-actions button", "참여");
+  await waitFor("document.querySelector('dialog[open] .live-join-flow')?'y':''", "y");
   // 동동 already has a saved identity from the fixtures; type a name only when the field is shown.
   if (js(`document.querySelector('dialog[open] input[placeholder^="예: 느긋"]')?'y':''`) === "y")
     fill('dialog[open] input[placeholder^="예: 느긋"]', "동동");
-  click("dialog[open] button", "참여하고 대기실로");
-  check("참여 후 대기실", await waitFor("location.pathname", "/room/" + id.ex), "/room/" + id.ex, {
+  click("dialog[open] button", "이 시간에 갈게요");
+  check("참여 후 인사방", await waitFor("location.pathname", "/chat/" + id.ex), "/chat/" + id.ex, {
     exact: true,
   });
+  await open("room/" + id.ex);
   check("대기실에 내가 보임", await waitFor(text(".live-member-scene"), "동동"), "동동");
   shot("s2-room");
 });
@@ -147,7 +156,7 @@ await scenario("S4b 대화방 · 안 읽은 메시지", async () => {
 
 await scenario("S5 메뉴 고르는 함께 주문", async () => {
   await open("today");
-  click(".home-search");
+  click(".home-browse");
   fill(".home-browser-tools input", "도시락");
   await waitFor(text(".home-browser-list"), "도시락");
   click(".home-browser-list .home-invitation-open", "도시락");
@@ -477,15 +486,16 @@ await scenario(
       "새봄",
       { exact: true },
     );
-    click("dialog[open] button", "참여하고 대기실로");
+    click("dialog[open] button", "이 시간에 갈게요");
     check(
-      "참여 후 대기실",
-      await waitFor("location.pathname", "/room/" + id.ex),
-      "/room/" + id.ex,
+      "참여 후 인사방",
+      await waitFor("location.pathname", "/chat/" + id.ex),
+      "/chat/" + id.ex,
       {
         exact: true,
       },
     );
+    await open("room/" + id.ex);
     check("대기실에 새봄", await waitFor(text(".live-member-scene"), "새봄"), "새봄");
     shot("s16-room");
     await open("chat/" + id.ex);
@@ -585,7 +595,8 @@ await scenario("S17 밸런스 게임 투표: 올리기 → 고르기 → 바꾸�
 await scenario("S18 청년이랑 공식 모집: 홈 검색·상세·지도에서 외부 신청 구분", async () => {
   await login("guest");
   await open("today");
-  click('[aria-labelledby="home-openings-title"] .text-link');
+  click(".coming-filters button", "클래스·행사");
+  click(".home-browse");
   check(
     "클래스 더 보기는 클래스만 탐색",
     js("document.querySelector('.home-browser-tools select').value"),

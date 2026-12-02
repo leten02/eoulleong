@@ -1,22 +1,14 @@
 import { trackEvent } from "../lib/analytics";
 import { useState } from "react";
-import { ArrowRight, Car, Clock, MapPin, Share2, Users, Wallet } from "lucide-react";
-import { CharacterPrompt } from "../ui/GuidedSheet";
+import { ArrowRight, Clock, MapPin, Share2, Users, Wallet } from "lucide-react";
+import MeetingCoverImage from "./MeetingCoverImage";
+import "./meeting-experience.css";
 import { askReport } from "../safety/Safety";
 import MeetingMap from "../map/MeetingMap";
 import { parsePublicPlace } from "../map/places";
-import { gatheringImage } from "./planning";
-import { MeetingFaces, PlaceActions, SimilarMeetings } from "./MeetingDetailExtras";
+import { MeetingFaces, PlaceActions } from "./MeetingDetailExtras";
 import type { CommunityEvent, CommunityUser } from "../api/community-types";
 import { dateText } from "../lib/time";
-
-const prompts: Record<string, string> = {
-  "같이 저녁 먹기": "같이 밥 먹을래요?",
-  "보드게임 한 판": "한 판 같이 할래요?",
-  "동네 한 바퀴": "같이 걸을래요?",
-  "커피와 수다": "커피 한 잔 할래요?",
-  "같이 운동하기": "같이 땀 흘려요!",
-};
 
 // Meeting details in the guided-sheet style: Podongi asks, white cards group what you need to decide, one button at the bottom.
 export default function MeetingGuidedDetails({
@@ -25,18 +17,12 @@ export default function MeetingGuidedDetails({
   entry,
   onJoin,
   user,
-  events,
-  onOpen,
-  onCreate,
 }: {
   event: CommunityEvent;
   mapsKey: string;
   entry: { label: string; disabled: boolean };
   onJoin: () => void;
   user: CommunityUser | null;
-  events: CommunityEvent[];
-  onOpen: (e: CommunityEvent) => void;
-  onCreate: () => void;
 }) {
   const left = Math.max(0, event.capacity - event.count),
     [copied, setCopied] = useState(false);
@@ -67,10 +53,11 @@ export default function MeetingGuidedDetails({
   return (
     <section className="guided-flow meeting-detail">
       <div className="guided-body">
-        <CharacterPrompt text={prompts[event.activity] || "같이 어울렁 할래요?"} />
-        <article className="guided-card meeting-hero">
-          <img src={gatheringImage(event)} alt={event.activity + " 그림"} />
-          <div className="meeting-hero-copy">
+        <div className="meeting-detail-layout">
+          <div className="meeting-detail-visual">
+            <MeetingCoverImage event={event} />
+          </div>
+          <div className="meeting-detail-copy">
             <div className="meeting-kind-row">
               <span className="meeting-kind">
                 {event.activity}
@@ -83,55 +70,75 @@ export default function MeetingGuidedDetails({
                 </button>
               )}
             </div>
-            <h3>{event.title}</h3>
-            {event.description && <p>{event.description}</p>}
+            <h3 className="meeting-detail-title">{event.title}</h3>
+            {event.description &&
+              (event.description.length > 180 ? (
+                <details className="meeting-more">
+                  <summary>모임 소개 보기</summary>
+                  <p>{event.description}</p>
+                </details>
+              ) : (
+                <p className="meeting-description">{event.description}</p>
+              ))}
             <ul className="meeting-chips">
               <li>
-                <Clock size={16} />
-                {dateText(event.date)} {event.start}–{event.end}
+                <Clock size={18} />
+                <span>
+                  {dateText(event.date)} {event.start}–{event.end}
+                </span>
               </li>
               <li>
-                <MapPin size={16} />
-                {event.meetingPoint}
+                <MapPin size={18} />
+                <span>{event.meetingPoint}</span>
               </li>
               <li>
-                <Users size={16} />
-                {event.count}/{event.capacity}명
+                <Users size={18} />
+                <span>
+                  {event.count}/{event.capacity}명
+                </span>
               </li>
               {event.cost && (
                 <li>
-                  <Wallet size={16} />
-                  {event.cost}
-                </li>
-              )}
-              {event.rideTimes.length > 0 && (
-                <li>
-                  <Car size={16} />
-                  {event.rideTimes.join(" · ")} 귀가
+                  <Wallet size={18} />
+                  <span>{event.cost}</span>
                 </li>
               )}
             </ul>
+            {!!event.faces?.length && (
+              <div className="meeting-detail-people">
+                <MeetingFaces event={event} />
+              </div>
+            )}
+            <details className="meeting-more">
+              <summary>장소 자세히 보기</summary>
+              <MeetingMap
+                mapsKey={mapsKey}
+                name={event.meetingPoint}
+                place={event.meetingLocation}
+              />
+              <PlaceActions place={parsePublicPlace(event.meetingLocation)} />
+            </details>
+            <details className="meeting-more">
+              <summary>참여 안내</summary>
+              <p>모임에서는 별명으로 인사해요. 직장과 집 주소는 다른 참여자에게 공개하지 않아요.</p>
+              {event.rideTimes.length > 0 && (
+                <p>함께 귀가는 참여 후 선택해요. 출발 시간: {event.rideTimes.join(" · ")}</p>
+              )}
+              <p>사진은 모임 주제를 표현한 연출 이미지예요.</p>
+              {user && !event.isExample && (
+                <button
+                  type="button"
+                  className="text-link detail-report"
+                  onClick={() =>
+                    askReport({ kind: "meeting", targetId: event.id, name: event.title })
+                  }
+                >
+                  이 모임 신고하기
+                </button>
+              )}
+            </details>
           </div>
-        </article>
-        {!!event.faces?.length && (
-          <article className="guided-card">
-            <MeetingFaces event={event} />
-          </article>
-        )}
-        <article className="guided-card meeting-place">
-          <MeetingMap mapsKey={mapsKey} name={event.meetingPoint} place={event.meetingLocation} />
-          <PlaceActions place={parsePublicPlace(event.meetingLocation)} />
-        </article>
-        <SimilarMeetings event={event} events={events} onOpen={onOpen} onCreate={onCreate} />
-        {user && !event.isExample && (
-          <button
-            type="button"
-            className="text-link detail-report"
-            onClick={() => askReport({ kind: "meeting", targetId: event.id, name: event.title })}
-          >
-            이 모임 신고하기
-          </button>
-        )}
+        </div>
       </div>
       <footer className="guided-actions">
         <button className="btn primary full" disabled={entry.disabled} onClick={onJoin}>

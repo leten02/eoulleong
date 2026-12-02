@@ -5,6 +5,7 @@ import { communityApi, CommunityError } from "../../api/community-api";
 import type { CommunityUser, PostCoordination } from "../../api/community-types";
 import { emptyPersona } from "../../characters/persona";
 import "./greetings.css";
+import "../../meetings/meeting-experience.css";
 import { timeLabel } from "../../lib/time";
 
 type Message = {
@@ -190,7 +191,12 @@ export default function GreetingRoom({
     ).values(),
   ];
   return (
-    <Modal variant="guided" title="인사방" onClose={onClose}>
+    <Modal
+      variant="guided"
+      className="meeting-sheet greeting-sheet"
+      title="인사방"
+      onClose={onClose}
+    >
       <section className="guided-flow">
         <div className="guided-body">
           <section className="greeting-summary">
@@ -313,7 +319,6 @@ export default function GreetingRoom({
                 <Sparkles size={16} />
                 {calling ? "포동이 호출 취소" : "포동이 부르기"}
               </button>
-              {calling && <small>아래 메시지를 포동이에게 보내요. 개인 정보는 적지 마세요.</small>}
               <div className="greeting-composer">
                 <input
                   aria-label={calling ? "포동이에게 할 말" : "인사 메시지"}

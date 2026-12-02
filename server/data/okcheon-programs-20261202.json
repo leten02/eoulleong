@@ -1,0 +1,60 @@
+{
+  "checkedDate": "2026-12-02",
+  "placeSource": "Kakao 키워드 검색 2026-12-02 (옥천문화예술회관, 충북도립대학교)",
+  "programs": [
+    {
+      "slug": "okcheon-arts-2026-12-12-tap",
+      "publisher": "옥천문화예술회관",
+      "title": "현대무용극 〈탑〉 · 안다미로아트컴퍼니",
+      "description": "‘탑을 오르면 뭐가 있을까’를 춤으로 풀어낸 60분 현대무용극이에요. 옥천문화예술회관 대극장에서 한 번 공연해요. 예매는 NOL 티켓에서 하고, 온라인 예매는 공연 전날 오후 5시에 닫혀요.",
+      "activity": "공연 보기",
+      "startsAt": "2026-12-12T15:00:00+09:00",
+      "endsAt": "2026-12-12T16:00:00+09:00",
+      "meetingPoint": "옥천문화예술회관 대극장",
+      "meetingLocation": {
+        "id": "okcheon-arts-center",
+        "name": "옥천문화예술회관",
+        "address": "충북 옥천군 옥천읍 문정1길 32",
+        "lat": 36.3037476147231,
+        "lng": 127.574113294824
+      },
+      "capacity": null,
+      "cost": "전석 10,000원",
+      "sourceUrl": "https://nol.yanolja.com/ticket/products/26016260",
+      "applyUrl": "https://nol.yanolja.com/ticket/products/26016260",
+      "registrationStart": "2026-12-02",
+      "registrationEnd": "2026-12-11",
+      "eligibility": "초등학생 이상 관람",
+      "selection": "NOL 티켓 예매 순서대로 좌석을 골라요. 예매가 열렸는지는 NOL 페이지에서 확인해 주세요.",
+      "cancellation": "취소와 환불은 NOL 티켓 규정을 따라요.",
+      "contact": "공연 문의 010-8708-4278 (포스터 표기)"
+    },
+    {
+      "slug": "cpu-lifelong-2026-12-07-cafe",
+      "publisher": "충북도립대학교 평생교육원",
+      "title": "카페사장 첫걸음 · 평생교육 프로그램",
+      "description": "카페 창업을 처음 준비하는 사람을 위한 저녁 강좌예요. 12월 7일부터 28일까지 월·화 주 2회, 모두 7번 18:30~21:30에 충북도립대 오렌지홀 1층에서 열려요. 정원의 80% 이상이 모여야 개강해요.",
+      "activity": "배우기",
+      "startsAt": "2026-12-07T18:30:00+09:00",
+      "endsAt": "2026-12-28T21:30:00+09:00",
+      "meetingPoint": "충북도립대학교 오렌지홀 1층",
+      "meetingLocation": {
+        "id": "chungbuk-provincial-univ",
+        "name": "충북도립대학교",
+        "address": "충북 옥천군 옥천읍 대학길 15",
+        "lat": 36.300940131424575,
+        "lng": 127.57380548100667
+      },
+      "capacity": 20,
+      "cost": "수강료 무료",
+      "sourceUrl": "https://www.cpu.ac.kr/lifelong/sub.do?menukey=999&mode=view&no=1004560463",
+      "applyUrl": "https://www.cpu.ac.kr/lifelong/sub.do?menukey=999&mode=view&no=1004560463",
+      "registrationStart": "2026-11-23",
+      "registrationEnd": "2026-12-06",
+      "eligibility": "만 25세 이상 성인",
+      "selection": "평생교육원 사이트에서 회원가입 후 온라인 선착순 신청(PC 권장). 정원이 차면 일찍 마감될 수 있어요.",
+      "cancellation": "수강 취소는 2회차 수업까지 가능해요.",
+      "contact": "충북도립대학교 평생교육원 043-220-5271"
+    }
+  ]
+}

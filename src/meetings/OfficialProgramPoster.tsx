@@ -26,9 +26,9 @@ export default function OfficialProgramPoster({ program }: { program: OfficialPr
         />
       </a>
       <figcaption>
-        <span>모집 포스터 · {poster.credit}</span>
+        <span>공식 포스터 · {poster.credit}</span>
         <a href={poster.sourceUrl} target="_blank" rel="noopener noreferrer">
-          인스타 원문 ↗
+          {poster.sourceUrl.includes("instagram.com") ? "인스타 원문" : "공식 안내"} ↗
         </a>
       </figcaption>
     </figure>

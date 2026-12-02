@@ -2,8 +2,15 @@
 import { readFile } from "node:fs/promises";
 import { database } from "../server/community-db.mjs";
 import { officialProgram, upsertOfficialPrograms } from "../server/official-programs.mjs";
+// node scripts/import-official-programs.mjs [server/data/<file>.json] [--apply]
+const file = process.argv.slice(2).find((a) => a.endsWith(".json"));
 const source = JSON.parse(
-  await readFile(new URL("../server/data/ok-youth-20261128.json", import.meta.url), "utf8"),
+  await readFile(
+    file
+      ? new URL(file, `file://${process.cwd()}/`)
+      : new URL("../server/data/ok-youth-20261128.json", import.meta.url),
+    "utf8",
+  ),
 );
 const programs = source.programs.map(officialProgram);
 if (new Set(programs.map((p) => p.slug)).size !== programs.length)

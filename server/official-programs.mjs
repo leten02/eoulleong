@@ -5,6 +5,10 @@ const allowed = new Set([
   "form.naver.com",
   "linktr.ee",
   "www.oc.go.kr",
+  "oc.go.kr",
+  "www.cpu.ac.kr",
+  "nol.yanolja.com",
+  "tickets.interpark.com",
 ]);
 function text(value, name, min = 1, max = 1500) {
   if (typeof value !== "string" || value.trim().length < min || value.trim().length > max)
@@ -59,7 +63,11 @@ export function officialProgram(value) {
     p.lng > 132
   )
     throw Error("Invalid program place");
-  if (!Number.isInteger(value.capacity) || value.capacity < 1 || value.capacity > 10000)
+  // Some public programs (performances, open classes) publish no headcount; show "공식 안내 확인".
+  if (
+    value.capacity !== null &&
+    (!Number.isInteger(value.capacity) || value.capacity < 1 || value.capacity > 10000)
+  )
     throw Error("Invalid program quota");
   return {
     slug,

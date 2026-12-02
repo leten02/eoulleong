@@ -189,10 +189,14 @@ createServer(async (req, res) => {
       const fromCookie = (req.headers.cookie || "").match(/(?:^|; )qa_actor=(\w+)/)?.[1];
       const asked = url.searchParams.get("actor") || fromCookie;
       const actor = actors.includes(asked) ? asked : "guest";
-      const subject = "qa:preview:" + actor;
+      // ?demo=haneul signs in as a person seeded by scripts/seed-demo-video.mjs --test.
+      const demo = url.searchParams.get("demo");
+      const subject =
+        demo && /^[a-z]{2,12}$/.test(demo) ? "qa:demo:" + demo : "qa:preview:" + actor;
       await request(subject, "bootstrap");
       // Every QA actor except "newcomer" already went through the first-login name step.
-      if (actor !== "newcomer") await request(subject, "profile.name", { name: actor });
+      if (!subject.startsWith("qa:demo:") && actor !== "newcomer")
+        await request(subject, "profile.name", { name: actor });
       res.setHeader(
         "Set-Cookie",
         `eoulleong_session=${seal({ id: subject, exp: Date.now() + 3600000 }, secret)}; Path=/; HttpOnly; SameSite=Lax`,

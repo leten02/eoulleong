@@ -8,6 +8,7 @@ export type HomeBanner = {
   theme: "ring" | "meal" | "center";
   title: [string, string];
   image: string;
+  mobileImage?: string;
   credit: string;
 } & ({ event: CommunityEvent; post?: never } | { post: BoardPost; event?: never });
 
@@ -28,8 +29,9 @@ export function homeBanners(
       id: event.id,
       theme: ring ? "ring" : "meal",
       title: ring ? ["내 손으로 만드는", "나만의 옥빛 반지."] : ["함께 만들고,", "같이 먹는 저녁."],
-      image: poster.src,
-      credit: ring ? "공식 포스터 · 연출 이미지" : "청년이랑 모집 포스터",
+      image: `/home/campaigns/${ring ? "ring" : "meal"}-web.webp`,
+      mobileImage: `/home/campaigns/${ring ? "ring" : "meal"}-mobile.webp`,
+      credit: "배너용 연출 이미지",
       event,
     });
   }

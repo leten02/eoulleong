@@ -446,8 +446,8 @@ export default function useAppState(config: KakaoConfig) {
       plan: { mode: "self" },
     });
     if (!result) return false;
-    openRoom(result.id);
-    setNotice("참여했어요. 대기실에서 인사를 나눠요.");
+    openRoom(result.id, "chat");
+    setNotice("참여했어요. 먼저 인사해 보세요.");
     return true;
   }
   useEffect(() => {

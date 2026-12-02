@@ -3,6 +3,7 @@ import OfficialProgramPoster from "./OfficialProgramPoster";
 import ProgramCompanions from "./ProgramCompanions";
 import MeetingCoverFigure from "./MeetingCoverFigure";
 import { officialProgramPoster } from "./official-program-posters";
+import "./meeting-experience.css";
 import { dateText } from "../lib/time";
 import { kakaoPlaceLink } from "../map/places";
 import { programDeadline, programStatusLabel } from "./official-programs";
@@ -16,6 +17,14 @@ export default function OfficialProgramDetails({ event }: { event: CommunityEven
   const deadline = programDeadline(program);
   return (
     <section className="official-program-details">
+      <div className="official-detail-visual">
+        {" "}
+        {officialProgramPoster(program) ? (
+          <OfficialProgramPoster program={program} />
+        ) : (
+          <MeetingCoverFigure event={event} />
+        )}
+      </div>
       <span className="official-program-label">
         {program.publisher} · {programStatusLabel(program)}
       </span>
@@ -53,11 +62,6 @@ export default function OfficialProgramDetails({ event }: { event: CommunityEven
         </div>
       </dl>
       <ProgramCompanions event={event} />
-      {officialProgramPoster(program) ? (
-        <OfficialProgramPoster program={program} />
-      ) : (
-        <MeetingCoverFigure event={event} />
-      )}
       <details className="official-program-more">
         <summary>대상·참가비·선정 자세히</summary>
         <dl className="official-program-facts">

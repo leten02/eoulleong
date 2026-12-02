@@ -8,7 +8,7 @@ import {
 } from "../characters/persona";
 import SavedIdentity from "../characters/SavedIdentity";
 import DisabledHint from "../ui/DisabledHint";
-import { CharacterPrompt, SheetSteps } from "../ui/GuidedSheet";
+import { SheetSteps } from "../ui/GuidedSheet";
 import { money, hasMenu, itemsTotal, itemsText } from "./shared-orders";
 export default function OrderReserveFlow({
   event,
@@ -95,9 +95,9 @@ export default function OrderReserveFlow({
         <h3 className="sr-only" tabIndex={-1} ref={prompt}>
           {step === 1 ? "필요한 수량 선택" : "신청 내용 확인"}
         </h3>
-        <CharacterPrompt
-          text={step === 1 ? (menu ? "뭐 먹을래요?" : "얼마나 필요해요?") : "이렇게 같이 만나요."}
-        />
+        <h3 className="meeting-detail-title">
+          {step === 1 ? (menu ? "뭐 먹을까요?" : "몇 개 함께할까요?") : "신청 내용을 확인해요"}
+        </h3>
         {step === 1 ? (
           <section className="guided-card">
             <h3>{o.item}</h3>

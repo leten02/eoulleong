@@ -91,6 +91,7 @@ export default function ProposalChat({
 
   return (
     <Modal
+      className="meeting-sheet proposal-sheet"
       variant="guided"
       title={review ? "약속 조건 확인" : "포동이와 약속 제안"}
       onClose={() => !busy && onClose()}

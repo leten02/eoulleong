@@ -10,7 +10,8 @@ import {
   itemsTotal,
   itemsText,
 } from "./shared-orders";
-import { CharacterPrompt, SheetSteps } from "../ui/GuidedSheet";
+import MeetingCoverImage from "../meetings/MeetingCoverImage";
+import "../meetings/meeting-experience.css";
 import { orderTime } from "../lib/time";
 type Props = {
   event: CommunityEvent;
@@ -40,11 +41,10 @@ export default function OrderGuidedDetails({
     canConfirm = isHost && ["ready", "full"].includes(state);
   return (
     <section className="guided-flow">
-      <SheetSteps current={0} />
       <div className="guided-body">
-        <CharacterPrompt
-          text={o.kind === "split" ? "필요한 만큼 나눠요." : "우리 동네에서 같이 받아요."}
-        />
+        <div className="order-detail-cover">
+          <MeetingCoverImage event={event} />
+        </div>
         <section className="guided-card">
           <span className={"order-status status-" + state}>{orderLabels[state]}</span>
           <h3>{event.title}</h3>
@@ -115,9 +115,7 @@ export default function OrderGuidedDetails({
           </dl>
           {event.description && <p className="order-description">{event.description}</p>}
         </details>
-        <p className="order-payment-note">
-          앱에서는 결제하지 않아요. 제공자 협의 후 제안자가 진행을 확정해요.
-        </p>
+        <p className="order-payment-note">앱에서는 결제하지 않아요.</p>
         {o.mine > 0 && (
           <p className="guided-order-state">
             내 신청 {itemsText(o, o.myItems) || `${o.mine}${o.unit}`} · 예상{" "}

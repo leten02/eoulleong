@@ -23,7 +23,8 @@ export function homeBanners(
     const program = event.external;
     if (!program || !programRecruiting(program, now)) continue;
     const poster = officialProgramPoster(program);
-    if (!poster) continue;
+    // Campaign art exists only for 청년이랑's meal and ring classes; other programs stay in the lists.
+    if (!poster || !/\/ok-youth\/(meal|ring)\.jpg$/.test(poster.src)) continue;
     const ring = poster.src.endsWith("/ring.jpg");
     result.push({
       id: event.id,

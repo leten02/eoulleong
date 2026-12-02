@@ -522,3 +522,18 @@
     display: flex;
   }
 }
+@media (max-width: 700px) {
+  .home-live-overview > .home-weather-invite .home-invite-copy h1 {
+    max-width: calc(100% - 46px);
+    white-space: normal;
+    word-break: keep-all;
+  }
+  .home-live-overview > .home-weather-invite .home-invite-weather .ambient-trigger {
+    gap: 5px;
+    min-width: 36px;
+    justify-content: center;
+  }
+  .home-live-overview > .home-weather-invite .home-invite-weather .ambient-trigger > span {
+    display: none;
+  }
+}

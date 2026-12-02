@@ -21,7 +21,7 @@ export default function HomeHero({
         <MascotMotion action="wave" />
       </div>
       <div className="home-invite-copy">
-        <h1 id="home-invite-title">하고 싶은 모임이 있나요?</h1>
+        <h1 id="home-invite-title">오늘도, 같이 어울렁.</h1>
         <button type="button" className="home-invite-action" onClick={onPropose}>
           포동이랑 열기 <ArrowRight size={15} aria-hidden="true" />
         </button>

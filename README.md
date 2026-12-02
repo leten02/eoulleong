@@ -124,4 +124,4 @@ AIQ-beta의 Pretendard, 인디고 `#534feb`, 표면·포커스 토큰을 유지�
 
 ## 개발 참여와 Git 운영
 
-브랜치·커밋·PR 규칙과 CI는 [CONTRIBUTING.md](CONTRIBUTING.md)를 확인하세요.
+브랜치·커밋·PR 규칙과 CI는 [CONTRIBUTING.md](CONTRIBUTING.md)를 확인하세요. 운영팀 예시 글의 미리보기·등록·보관 절차는 [초기 커뮤니티 예시 콘텐츠](docs/community-starter.md)를 참고하세요.

@@ -53,6 +53,13 @@ test("verified official inputs preserve published quotas and links without fabri
     { capacity: 0 },
   ])
     assert.throws(() => officialProgram({ ...source.programs[0], ...change }));
+  // A performance or open class may publish no headcount; that is stored as unknown, not 0.
+  assert.equal(officialProgram({ ...source.programs[0], capacity: null }).capacity, null);
+  assert.equal(
+    officialProgram({ ...source.programs[0], sourceUrl: "https://www.cpu.ac.kr/lifelong/x" })
+      .sourceUrl,
+    "https://www.cpu.ac.kr/lifelong/x",
+  );
 });
 
 test("official recruitment uses Korea's calendar and never presents quota as remaining seats", () => {

@@ -28,6 +28,8 @@ import {
 import PostPoll from "./board/PostPoll";
 import TeongEmpty from "../ui/TeongEmpty";
 import "./community-board.css";
+import OkcheonPlaces from "./guide/OkcheonPlaces";
+import OkcheonSupport from "./guide/OkcheonSupport";
 import { relativeTime } from "../lib/time";
 type BoardProps = {
   coordination: CoordinationAccess;
@@ -50,14 +52,19 @@ export default function CommunityBoard({
   meetings = [],
 }: BoardProps) {
   const [recapFor, setRecapFor] = useState<string | null>(null);
-  const [filter, setFilter] = useState<"all" | "proposal" | "story" | "wish" | "policy">(() =>
-      new URLSearchParams(location.search).get("view") === "policy" ? "policy" : "all",
+  const [filter, setFilter] = useState<"all" | "proposal" | "story" | "places" | "wish" | "policy">(
+      () => {
+        const view = new URLSearchParams(location.search).get("view");
+        return view === "policy" || view === "places" ? view : "all";
+      },
     ),
     [query, setQuery] = useState(""),
     [search, setSearch] = useState("");
   const policyOnly = filter === "policy";
+  // 동네 공간 is a fixed guide, not a feed: no request, composer or search.
+  const placesView = filter === "places";
   // One feed with chips: 모임 제안 are story posts that carry a proposal.
-  const category = filter === "proposal" ? "story" : filter;
+  const category = filter === "proposal" || placesView ? "story" : filter;
   const [feed, setFeed] = useState<BoardFeed>({ posts: [], nextCursor: null }),
     [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
@@ -82,7 +89,7 @@ export default function CommunityBoard({
   }, [query]);
   const load = useCallback(
     async (append = false) => {
-      if (!enabled) return;
+      if (!enabled || placesView) return;
       flight.current?.abort();
       const controller = new AbortController();
       flight.current = controller;
@@ -117,7 +124,7 @@ export default function CommunityBoard({
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload the feed when the person logs in or out (liked/canEdit change).
-    [enabled, category, search, user?.id],
+    [enabled, placesView, category, search, user?.id],
   );
   useEffect(() => {
     setFeed({ posts: [], nextCursor: null });
@@ -248,210 +255,217 @@ export default function CommunityBoard({
     <section className="community-board" aria-label="커뮤니티 피드">
       <div className="board-tools">
         <div className="board-filters" aria-label="글 종류">
-          {(["all", "proposal", "story", "wish", "policy"] as const).map((value, i) => (
+          {(["all", "proposal", "story", "places", "wish", "policy"] as const).map((value, i) => (
             <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>
-              {["전체", "모임 소식", "동네 이야기", "함께 주문", "청년 정책"][i]}
+              {["전체", "모임 소식", "동네 이야기", "동네 공간", "함께 주문", "청년 정책"][i]}
             </button>
           ))}
         </div>
       </div>
-      {!policyOnly && (
-        <ThreadComposer
-          user={user}
-          enabled={enabled}
-          meetings={meetings}
-          initialRecap={recapFor}
-          onLogin={onLogin}
-          onNeedProfile={(c) => begin(c)}
-          onPosted={() => {
-            setRecapFor(null);
-            setNotice("올렸어요.");
-            void load();
-          }}
-        />
-      )}
-      {policyOnly && user?.role === "admin" && (
-        <button
-          className="btn outlined board-policy-add"
-          disabled={!enabled}
-          onClick={() => begin("policy")}
-        >
-          <Plus size={17} />
-          정책 등록
-        </button>
-      )}
-      <label className="board-search">
-        <span className="sr-only">글 검색</span>
-        <input
-          type="search"
-          value={query}
-          maxLength={80}
-          placeholder={policyOnly ? "궁금한 정책을 찾아요" : "글 찾기"}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        {query && (
-          <button aria-label="검색 지우기" onClick={() => setQuery("")}>
-            <X size={18} />
-          </button>
-        )}
-      </label>
-      {error && (
-        <div className="board-error" role="alert">
-          <p>{error}</p>
-          <button className="text-link" onClick={() => void load()}>
-            다시 불러오기
-          </button>
-        </div>
-      )}
-      {notice && (
-        <p role="status" className="board-notice">
-          {notice}
-        </p>
-      )}
-      {!enabled ? (
-        <p className="board-empty">글 공간을 준비하고 있어요.</p>
-      ) : loading && !visible.length ? (
-        <p className="board-empty" role="status">
-          글을 불러오고 있어요…
-        </p>
-      ) : !visible.length && !error ? (
-        <TeongEmpty
-          word={search ? "흠…" : "텅"}
-          line={
-            search
-              ? "찾는 글이 없어요"
-              : policyOnly
-                ? "등록된 정책이 아직 없어요"
-                : filter === "proposal"
-                  ? "아직 모임 제안이 없어요"
-                  : filter === "wish"
-                    ? "같이 주문하고 싶은 걸 남겨 봐요"
-                    : "아직 올라온 이야기가 없어요"
-          }
-          prop={search ? undefined : <ChatArt size={42} />}
-          action={
-            search || policyOnly
-              ? undefined
-              : filter === "proposal"
-                ? "모임 제안하기"
-                : "첫 글 쓰기"
-          }
-          onAction={() =>
-            filter === "proposal" ? onProposal() : begin(filter === "wish" ? "wish" : "story")
-          }
-        />
-      ) : null}
-      <div className="board-feed">
-        {visible.map((post) => (
-          <article key={post.id} className="board-post">
-            <div className="board-author-column">
-              <FriendAvatar
-                tone={post.author.avatar}
-                accessory={post.category === "policy" || post.official ? "staff" : undefined}
-                look={post.author.look}
-              />
-              <span aria-hidden="true" />
-            </div>
-            <div className="board-post-main">
-              <header>
-                <strong>{post.author.name}</strong>
-                {post.official && <span className="board-badge official">운영팀</span>}
-                {post.pinned && <span className="board-badge pinned">고정</span>}
-                <time dateTime={post.createdAt}>{relativeTime(post.createdAt)}</time>
-                <Manage
-                  canEdit={post.canEdit}
-                  canDelete={post.canDelete}
-                  onEdit={() => setEditing(post)}
-                  onDelete={() => setDeleting(post)}
-                  onReport={
-                    user
-                      ? () =>
-                          askReport({
-                            kind: "post",
-                            targetId: post.id,
-                            name: `${post.author.name}: ${post.body.slice(0, 40)}`,
-                          })
-                      : undefined
-                  }
-                />
-              </header>
-              <span className={"board-category category-" + post.category}>
-                {post.proposal ? (
-                  <GrapeArt size={16} />
-                ) : post.category === "wish" ? (
-                  <BasketArt size={16} />
-                ) : null}
-                {post.proposal
-                  ? "모임 제안"
-                  : post.program
-                    ? "같이 가요"
-                    : post.recap
-                      ? "모임 후기"
-                      : post.poll
-                        ? "밸런스 게임"
-                        : labels[post.category]}
-              </span>
-              <button
-                className="board-post-content"
-                onClick={() => onOpen(post.id)}
-                aria-label={post.title || post.body.slice(0, 60)}
-              >
-                {post.title && <h3>{post.title}</h3>}
-                <p className="board-body is-preview">{post.body}</p>
-                <PostMedia post={post} />
-                {post.proposal && (
-                  <span className="board-proposal-status">
-                    {post.proposal.activity} ·{" "}
-                    {post.proposal.status === "open"
-                      ? "시간 조율 중"
-                      : post.proposal.status === "confirmed"
-                        ? "약속 확정"
-                        : "조율 종료"}
-                  </span>
-                )}
-                {post.body.length > 240 && <span className="board-more">더 보기</span>}
+      {placesView ? (
+        <OkcheonPlaces />
+      ) : (
+        <>
+          {!policyOnly && (
+            <ThreadComposer
+              user={user}
+              enabled={enabled}
+              meetings={meetings}
+              initialRecap={recapFor}
+              onLogin={onLogin}
+              onNeedProfile={(c) => begin(c)}
+              onPosted={() => {
+                setRecapFor(null);
+                setNotice("올렸어요.");
+                void load();
+              }}
+            />
+          )}
+          {policyOnly && <OkcheonSupport />}
+          {policyOnly && user?.role === "admin" && (
+            <button
+              className="btn outlined board-policy-add"
+              disabled={!enabled}
+              onClick={() => begin("policy")}
+            >
+              <Plus size={17} />
+              정책 등록
+            </button>
+          )}
+          <label className="board-search">
+            <span className="sr-only">글 검색</span>
+            <input
+              type="search"
+              value={query}
+              maxLength={80}
+              placeholder={policyOnly ? "궁금한 정책을 찾아요" : "글 찾기"}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            {query && (
+              <button aria-label="검색 지우기" onClick={() => setQuery("")}>
+                <X size={18} />
               </button>
-              {post.poll && (
-                <PostPoll
-                  postId={post.id}
-                  poll={post.poll}
-                  signedIn={!!user}
-                  onLogin={onLogin}
-                  onChange={(poll) =>
-                    setFeed((previous) => ({
-                      ...previous,
-                      posts: previous.posts.map((p) => (p.id === post.id ? { ...p, poll } : p)),
-                    }))
-                  }
-                />
-              )}
-              {post.policy && <PolicyInfo policy={post.policy} compact />}
-              <PostActions
-                post={post}
-                busy={busy}
-                onLike={() => void like(post)}
-                onOpen={() => onOpen(post.id)}
-                onShare={() =>
-                  void copyPost(
-                    post.id,
-                    setLink,
-                    () => setNotice("글 링크를 복사했어요."),
-                    post.title || post.body.split("\n")[0],
-                  )
-                }
-              />
+            )}
+          </label>
+          {error && (
+            <div className="board-error" role="alert">
+              <p>{error}</p>
+              <button className="text-link" onClick={() => void load()}>
+                다시 불러오기
+              </button>
             </div>
-          </article>
-        ))}
-      </div>
-      {feed.nextCursor && (
-        <button
-          className="btn outlined full board-load-more"
-          disabled={loading}
-          onClick={() => void load(true)}
-        >
-          {loading ? "불러오는 중…" : "이전 글 더 보기"}
-        </button>
+          )}
+          {notice && (
+            <p role="status" className="board-notice">
+              {notice}
+            </p>
+          )}
+          {!enabled ? (
+            <p className="board-empty">글 공간을 준비하고 있어요.</p>
+          ) : loading && !visible.length ? (
+            <p className="board-empty" role="status">
+              글을 불러오고 있어요…
+            </p>
+          ) : !visible.length && !error ? (
+            <TeongEmpty
+              word={search ? "흠…" : "텅"}
+              line={
+                search
+                  ? "찾는 글이 없어요"
+                  : policyOnly
+                    ? "등록된 정책이 아직 없어요"
+                    : filter === "proposal"
+                      ? "아직 모임 제안이 없어요"
+                      : filter === "wish"
+                        ? "같이 주문하고 싶은 걸 남겨 봐요"
+                        : "아직 올라온 이야기가 없어요"
+              }
+              prop={search ? undefined : <ChatArt size={42} />}
+              action={
+                search || policyOnly
+                  ? undefined
+                  : filter === "proposal"
+                    ? "모임 제안하기"
+                    : "첫 글 쓰기"
+              }
+              onAction={() =>
+                filter === "proposal" ? onProposal() : begin(filter === "wish" ? "wish" : "story")
+              }
+            />
+          ) : null}
+          <div className="board-feed">
+            {visible.map((post) => (
+              <article key={post.id} className="board-post">
+                <div className="board-author-column">
+                  <FriendAvatar
+                    tone={post.author.avatar}
+                    accessory={post.category === "policy" || post.official ? "staff" : undefined}
+                    look={post.author.look}
+                  />
+                  <span aria-hidden="true" />
+                </div>
+                <div className="board-post-main">
+                  <header>
+                    <strong>{post.author.name}</strong>
+                    {post.official && <span className="board-badge official">운영팀</span>}
+                    {post.pinned && <span className="board-badge pinned">고정</span>}
+                    <time dateTime={post.createdAt}>{relativeTime(post.createdAt)}</time>
+                    <Manage
+                      canEdit={post.canEdit}
+                      canDelete={post.canDelete}
+                      onEdit={() => setEditing(post)}
+                      onDelete={() => setDeleting(post)}
+                      onReport={
+                        user
+                          ? () =>
+                              askReport({
+                                kind: "post",
+                                targetId: post.id,
+                                name: `${post.author.name}: ${post.body.slice(0, 40)}`,
+                              })
+                          : undefined
+                      }
+                    />
+                  </header>
+                  <span className={"board-category category-" + post.category}>
+                    {post.proposal ? (
+                      <GrapeArt size={16} />
+                    ) : post.category === "wish" ? (
+                      <BasketArt size={16} />
+                    ) : null}
+                    {post.proposal
+                      ? "모임 제안"
+                      : post.program
+                        ? "같이 가요"
+                        : post.recap
+                          ? "모임 후기"
+                          : post.poll
+                            ? "밸런스 게임"
+                            : labels[post.category]}
+                  </span>
+                  <button
+                    className="board-post-content"
+                    onClick={() => onOpen(post.id)}
+                    aria-label={post.title || post.body.slice(0, 60)}
+                  >
+                    {post.title && <h3>{post.title}</h3>}
+                    <p className="board-body is-preview">{post.body}</p>
+                    <PostMedia post={post} />
+                    {post.proposal && (
+                      <span className="board-proposal-status">
+                        {post.proposal.activity} ·{" "}
+                        {post.proposal.status === "open"
+                          ? "시간 조율 중"
+                          : post.proposal.status === "confirmed"
+                            ? "약속 확정"
+                            : "조율 종료"}
+                      </span>
+                    )}
+                    {post.body.length > 240 && <span className="board-more">더 보기</span>}
+                  </button>
+                  {post.poll && (
+                    <PostPoll
+                      postId={post.id}
+                      poll={post.poll}
+                      signedIn={!!user}
+                      onLogin={onLogin}
+                      onChange={(poll) =>
+                        setFeed((previous) => ({
+                          ...previous,
+                          posts: previous.posts.map((p) => (p.id === post.id ? { ...p, poll } : p)),
+                        }))
+                      }
+                    />
+                  )}
+                  {post.policy && <PolicyInfo policy={post.policy} compact />}
+                  <PostActions
+                    post={post}
+                    busy={busy}
+                    onLike={() => void like(post)}
+                    onOpen={() => onOpen(post.id)}
+                    onShare={() =>
+                      void copyPost(
+                        post.id,
+                        setLink,
+                        () => setNotice("글 링크를 복사했어요."),
+                        post.title || post.body.split("\n")[0],
+                      )
+                    }
+                  />
+                </div>
+              </article>
+            ))}
+          </div>
+          {feed.nextCursor && (
+            <button
+              className="btn outlined full board-load-more"
+              disabled={loading}
+              onClick={() => void load(true)}
+            >
+              {loading ? "불러오는 중…" : "이전 글 더 보기"}
+            </button>
+          )}
+        </>
       )}
       {(compose || editing) && user && (
         <PostEditor

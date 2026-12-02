@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { communityApi } from "../api/community-api";
 import { CharacterPrompt } from "../ui/GuidedSheet";
+import { feedbackSentKey } from "./FeedbackInvite";
 import "./feedback.css";
 
 export const feedbackKinds = [
@@ -31,6 +32,9 @@ export default function FeedbackPage({ signedIn }: { signedIn: boolean }) {
       const from = new URLSearchParams(location.search).get("from") || "";
       await communityApi("feedback.send", { kind, body: trimmed, contact, page: from });
       setSent(true);
+      try {
+        localStorage.setItem(feedbackSentKey, String(Date.now()));
+      } catch {}
     } catch (err) {
       setError(err instanceof Error ? err.message : "보내지 못했어요. 다시 시도해 주세요.");
     } finally {

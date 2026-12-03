@@ -2235,6 +2235,8 @@
   top: 64px;
   z-index: 0;
   height: min(52vh, 460px);
+  /* Leave room for the sheet's status, timeline and button above the bottom dock on the first screen. */
+  height: clamp(180px, calc(100dvh - 476px), min(52vh, 460px));
   background: #e9eef2;
 }
 .trip-map-canvas {
